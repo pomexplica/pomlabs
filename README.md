@@ -44,6 +44,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`channel-posts`](skills/channel-posts/SKILL.md) | "What did this Telegram channel post this week?" · "Search a public channel for `<word>`" | Telegram public channels | $0.001 per post |
 | [`company-reviews`](skills/company-reviews/SKILL.md) | "What do customers say about `<company>` on Trustpilot?" · "Get this year's 1-star reviews" | Trustpilot | $0.0005 per review |
 | [`channel-contacts`](skills/channel-contacts/SKILL.md) | "Find the business email of these YouTube channels" · "List channels about `<topic>` with contacts" | YouTube | $0.001 per channel; $0.004 per email |
+| [`glassdoor-reviews`](skills/glassdoor-reviews/SKILL.md) | "What do employees say about `<company>` on Glassdoor, in any language?" · "Compare Nubank and Itaú ratings and Software Engineer pay" | Glassdoor | $0.00004 per review |
 | [`job-listings`](skills/job-listings/SKILL.md) | "Find remote Python developer jobs in New York with salaries" · "What do data analysts earn in Chicago, by Indeed and Glassdoor?" | Indeed (62 countries), Glassdoor | $0.0001 per job |
 
 Prices are per result and are the ones shown on each Actor's page at https://apify.com/pomlabs, where the current values live. Apify's free plan comes with monthly platform credit ($5 at the time of writing, see https://apify.com/pricing), enough for about 1,600 YouTube transcripts.
