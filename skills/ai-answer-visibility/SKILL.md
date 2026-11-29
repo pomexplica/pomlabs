@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs asks AI assistants with live web search the question
 | | |
 | --- | --- |
 | Actor | `pomlabs~ai-brand-visibility` |
-| Price | $0.03 per answer delivered; $0.01 per answer when the user brings their own OpenAI or Perplexity key |
+| Price | $0.03 per answer delivered |
 | Auth | Apify connector (`https://mcp.apify.com`); the user signs in to Apify once in the browser |
 | Typical time | 5 to 30 s per run of a few questions (median 20 s in our runs) |
 
@@ -46,7 +46,6 @@ The dataset has one object per question and AI.
 | `brandDomain` | Optional: checks whether the AI cited or found a page from this site |
 | `competitors` | Names to track; the output ranks the brand among them by order of first mention |
 | `engines` | Any of `claude` (default), `chatgpt`, `perplexity` |
-| `openaiApiKey`, `perplexityApiKey`, `openaiModel` | Optional own keys: the user pays the AI provider and the Actor charges the lower price |
 
 ## Output fields worth keeping
 

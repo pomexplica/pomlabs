@@ -1,7 +1,7 @@
 {
   "name": "pomlabs-social-data",
-  "description": "Skills that get public social, business and marketplace data through Pom Labs Actors on Apify: video transcripts and downloads, comments, creator and professional profiles, company pages, job listings, community threads, short posts, product search, Google Trends, brand visibility in AI answers, web page history, image moderation and coupon checks.",
-  "version": "0.6.0",
+  "description": "Skills that call Pom Labs Actors on Apify for research: video transcripts and downloads, multi-engine web search, brand visibility in AI answers, past versions of web pages, image moderation and email verification.",
+  "version": "0.6.1",
   "author": {
     "name": "Pom Labs Data",
     "url": "https://apify.com/pomlabs"
@@ -11,18 +11,14 @@
   "license": "MIT",
   "keywords": [
     "apify",
-    "comments",
-    "company-data",
     "content-moderation",
-    "coupons",
-    "ecommerce",
+    "email-verification",
     "geo",
-    "google-trends",
     "research",
-    "social-media",
     "transcript",
     "video-download",
-    "web-archive"
+    "web-archive",
+    "web-search"
   ],
   "privacyPolicyUrl": "https://github.com/pomexplica/pomlabs/blob/main/PRIVACY.md"
 }

@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Skills that give AI agents public social and business data through Pom Labs Actors on Apify.",
-    "version": "0.6.0"
+    "version": "0.6.1"
   },
   "plugins": [
     {
       "name": "pomlabs-social-data",
       "source": "./",
-      "description": "Skills that get public social, business and marketplace data through Pom Labs Actors on Apify: video transcripts and downloads, comments, creator and professional profiles, company pages, job listings, community threads, short posts, product search, Google Trends, brand visibility in AI answers, web page history, image moderation and coupon checks.",
-      "version": "0.6.0",
+      "description": "Skills that call Pom Labs Actors on Apify for research: video transcripts and downloads, multi-engine web search, brand visibility in AI answers, past versions of web pages, image moderation and email verification.",
+      "version": "0.6.1",
       "license": "MIT"
     }
   ]

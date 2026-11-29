@@ -4,54 +4,27 @@
   "groupings": [
     {
       "title": "Video",
-      "description": "What is said in a video, what viewers say about it, and the file itself.",
+      "description": "What is said in a video, and the file itself.",
       "skills": [
         "video-transcripts",
-        "video-comments",
         "video-download"
       ]
     },
     {
-      "title": "People and companies",
-      "description": "Public numbers and background of creators, professionals and companies, and the jobs companies post.",
-      "skills": [
-        "creator-profile-stats",
-        "professional-profiles",
-        "company-pages",
-        "job-listings",
-        "glassdoor-reviews"
-      ]
-    },
-    {
-      "title": "Communities and posts",
-      "description": "Threads, comments and short posts for market and user research.",
-      "skills": [
-        "community-research",
-        "short-post-search"
-      ]
-    },
-    {
       "title": "Search, AI and the web",
-      "description": "What people search for, what AI assistants answer, and what web pages said before.",
+      "description": "Several search engines at once, what AI assistants answer, and what web pages said before.",
       "skills": [
-        "search-trends",
+        "web-search",
         "ai-answer-visibility",
         "page-history"
       ]
     },
     {
-      "title": "Commerce",
-      "description": "Product prices, sales, sellers and coupon codes.",
+      "title": "Checks",
+      "description": "Moderation for image URLs and deliverability for email addresses.",
       "skills": [
-        "marketplace-products",
-        "coupon-code-checker"
-      ]
-    },
-    {
-      "title": "Images",
-      "description": "Moderation and tags for image URLs.",
-      "skills": [
-        "nsfw-image-detector"
+        "nsfw-image-detector",
+        "email-verification"
       ]
     }
   ]

@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs saves public videos as files and returns a link to e
 | | |
 | --- | --- |
 | Actor | `pomlabs~video-downloader` |
-| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; + $0.01 per minute only when a video must be converted to H.264; + $0.012 per MB only when a site forces residential traffic |
+| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; + $0.01 per minute only when a video must be converted to H.264; + $0.012 per MB on a few sites that need it (see the Actor's page) |
 | Auth | Apify connector (`https://mcp.apify.com`); the user signs in to Apify once in the browser |
 | Sites | TikTok, Instagram, YouTube, X, Facebook, Threads, Reddit, Kwai, Vimeo, Snapchat Spotlight, Bilibili, Pinterest and others; the Actor's page has the current list |
 | Typical time | 5 to 15 s per video; YouTube takes 1 to 5 minutes per video |
