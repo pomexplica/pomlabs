@@ -1,6 +1,6 @@
 ---
-name: video-download
-description: Downloads a public video as an MP4 file, or its audio as M4A, MP3 or WAV, from TikTok, Instagram, YouTube, X, Facebook, Threads, Reddit, Vimeo and other sites, and returns a stable file link with title, author, duration, resolution and view counts. Use when the user shares a video link and wants the file saved, wants only the audio, wants a clip between two timestamps, wants a version without sound, or needs the video file as input for editing, analysis or archiving. Runs on Apify through the Apify connector in the user's own Apify account; pay per file, no login to the platforms.
+name: "video-download"
+description: "Downloads a public video as an MP4 file, or its audio as M4A, MP3 or WAV, from TikTok, Instagram, YouTube, X, Facebook, Threads, Reddit, Vimeo and other sites, and returns a stable file link with title, author, duration, resolution and view counts. Use when the user shares a video link and wants the file saved, wants only the audio, wants a clip between two timestamps, wants a version without sound, or needs the video file as input for editing, analysis or archiving. Runs on Apify through the Apify connector in the user's own Apify account; pay per file, no login to the platforms."
 license: MIT
 ---
 

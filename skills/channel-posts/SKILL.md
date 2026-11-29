@@ -1,6 +1,6 @@
 ---
-name: channel-posts
-description: Gets the posts of any public Telegram channel as JSON: text, date, views, reactions, media links, forwards, replies and polls, plus the exact subscriber count, bio and subscriber growth. No Telegram login. Use when the user gives a Telegram channel and wants its recent posts, what got the most views, posts with a keyword or in a date range, or the size of the channel. Runs on Apify through the Apify connector in the user's own Apify account; pay per post delivered.
+name: "channel-posts"
+description: "Gets the posts of any public Telegram channel as JSON: text, date, views, reactions, media links, forwards, replies and polls, plus the exact subscriber count, bio and subscriber growth. No Telegram login. Use when the user gives a Telegram channel and wants its recent posts, what got the most views, posts with a keyword or in a date range, or the size of the channel. Runs on Apify through the Apify connector in the user's own Apify account; pay per post delivered."
 license: MIT
 ---
 

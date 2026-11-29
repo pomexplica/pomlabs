@@ -1,6 +1,6 @@
 ---
-name: ai-answer-visibility
-description: Asks ChatGPT, Claude and Perplexity, with live web search, the questions buyers ask, and returns as JSON whether a brand is mentioned, in what position among competitors, which competitors appear and which sources the AI cites. Use when the user wants to know if AI assistants recommend their brand or product (GEO, AI search visibility, LLM SEO), how they compare with competitors in AI answers, or which pages the AI relies on. Runs on Apify through the Apify connector in the user's own Apify account; pay per answer.
+name: "ai-answer-visibility"
+description: "Asks ChatGPT, Claude and Perplexity, with live web search, the questions buyers ask, and returns as JSON whether a brand is mentioned, in what position among competitors, which competitors appear and which sources the AI cites. Use when the user wants to know if AI assistants recommend their brand or product (GEO, AI search visibility, LLM SEO), how they compare with competitors in AI answers, or which pages the AI relies on. Runs on Apify through the Apify connector in the user's own Apify account; pay per answer."
 license: MIT
 ---
 

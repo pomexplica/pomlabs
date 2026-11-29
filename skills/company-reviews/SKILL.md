@@ -1,6 +1,6 @@
 ---
-name: company-reviews
-description: Gets Trustpilot reviews of any company as JSON: rating, title, text, language, dates, likes, reviewer and the company's reply, with a free company row (TrustScore, total reviews, Trustpilot's AI summary). Also searches companies, browses categories and can run an AI pain-point analysis. Use when the user asks what customers say about a company, wants complaints or praise by star, language or date, wants to compare competitors, or track new reviews. Runs on Apify through the Apify connector in the user's own Apify account; pay per review delivered.
+name: "company-reviews"
+description: "Gets Trustpilot reviews of any company as JSON: rating, title, text, language, dates, likes, reviewer and the company's reply, with a free company row (TrustScore, total reviews, Trustpilot's AI summary). Also searches companies, browses categories and can run an AI pain-point analysis. Use when the user asks what customers say about a company, wants complaints or praise by star, language or date, wants to compare competitors, or track new reviews. Runs on Apify through the Apify connector in the user's own Apify account; pay per review delivered."
 license: MIT
 ---
 

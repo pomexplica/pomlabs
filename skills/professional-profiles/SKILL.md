@@ -1,6 +1,6 @@
 ---
-name: professional-profiles
-description: Gets the public LinkedIn profile of people as JSON - headline, current position and company, location, about, work experience with dates, education, languages, follower count and the similar profiles LinkedIn shows. Use when the user gives a linkedin.com/in link or a LinkedIn username and wants a person's background, current role or career history, wants to enrich a list of leads, candidates or speakers, or wants similar people to a given profile. Runs on Apify through the Apify connector in the user's own Apify account; pay per profile, no LinkedIn login or cookies.
+name: "professional-profiles"
+description: "Gets the public LinkedIn profile of people as JSON - headline, current position and company, location, about, work experience with dates, education, languages, follower count and the similar profiles LinkedIn shows. Use when the user gives a linkedin.com/in link or a LinkedIn username and wants a person's background, current role or career history, wants to enrich a list of leads, candidates or speakers, or wants similar people to a given profile. Runs on Apify through the Apify connector in the user's own Apify account; pay per profile, no LinkedIn login or cookies."
 license: MIT
 ---
 

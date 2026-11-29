@@ -1,6 +1,6 @@
 ---
-name: ad-library
-description: Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview and image links. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, or wants creative inspiration or to see who advertises in a market. Runs on Apify through the Apify connector in the user's own Apify account; pay per ad delivered.
+name: "ad-library"
+description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview and image links. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, or wants creative inspiration or to see who advertises in a market. Runs on Apify through the Apify connector in the user's own Apify account; pay per ad delivered."
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: short-post-search
-description: Gets public Threads posts and profiles as JSON - posts found by a keyword or hashtag search, the latest posts of a profile, or a single post with its replies - with likes, replies, reposts, quotes and author. Use when the user wants to know what people are posting on Threads about a topic, brand or product, wants a Threads profile's follower count and recent posts, wants the replies of a Threads post, or shares a threads.com or threads.net link. Runs on Apify through the Apify connector in the user's own Apify account; pay per post or profile, no Threads or Instagram login.
+name: "short-post-search"
+description: "Gets public Threads posts and profiles as JSON - posts found by a keyword or hashtag search, the latest posts of a profile, or a single post with its replies - with likes, replies, reposts, quotes and author. Use when the user wants to know what people are posting on Threads about a topic, brand or product, wants a Threads profile's follower count and recent posts, wants the replies of a Threads post, or shares a threads.com or threads.net link. Runs on Apify through the Apify connector in the user's own Apify account; pay per post or profile, no Threads or Instagram login."
 license: MIT
 ---
 

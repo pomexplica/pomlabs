@@ -1,6 +1,6 @@
 ---
-name: company-pages
-description: Gets the public LinkedIn page of companies as JSON - description, industry, size, employees on LinkedIn, followers, headquarters, website, founding year, specialties, recent posts and similar companies. Use when the user names a company or a linkedin.com/company link and wants firmographics, to enrich a list of accounts or leads, to size or qualify a company, to see what it has been posting, or to find similar companies. Runs on Apify through the Apify connector in the user's own Apify account; pay per company, no LinkedIn login or cookies.
+name: "company-pages"
+description: "Gets the public LinkedIn page of companies as JSON - description, industry, size, employees on LinkedIn, followers, headquarters, website, founding year, specialties, recent posts and similar companies. Use when the user names a company or a linkedin.com/company link and wants firmographics, to enrich a list of accounts or leads, to size or qualify a company, to see what it has been posting, or to find similar companies. Runs on Apify through the Apify connector in the user's own Apify account; pay per company, no LinkedIn login or cookies."
 license: MIT
 ---
 

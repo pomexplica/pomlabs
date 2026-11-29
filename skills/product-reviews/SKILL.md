@@ -1,6 +1,6 @@
 ---
-name: product-reviews
-description: Gets Amazon customer reviews with the full text from 22 Amazon sites (Amazon.com.br returns the full list with filters), plus Amazon's own AI "Customers say" summary and aspects, as JSON. Use when the user gives an ASIN or an Amazon product link and wants what buyers love and hate, critical reviews, reviews by star, keyword or date, quality trends over time, or review text for analysis. Runs on Apify through the Apify connector in the user's own Apify account; pay per review delivered.
+name: "product-reviews"
+description: "Gets Amazon customer reviews with the full text from 22 Amazon sites (Amazon.com.br returns the full list with filters), plus Amazon's own AI \"Customers say\" summary and aspects, as JSON. Use when the user gives an ASIN or an Amazon product link and wants what buyers love and hate, critical reviews, reviews by star, keyword or date, quality trends over time, or review text for analysis. Runs on Apify through the Apify connector in the user's own Apify account; pay per review delivered."
 license: MIT
 ---
 

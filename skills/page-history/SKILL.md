@@ -1,6 +1,6 @@
 ---
-name: page-history
-description: Gets past versions of any web page from the Wayback Machine, Arquivo.pt, archive.today and Common Crawl as clean text, with the lines added and removed between versions, an optional AI summary of what changed, and a check of whether the page is still online. Use when the user asks what a page (pricing, terms, a competitor's site, a deleted post or profile) said before, when something changed on it, or wants to recover text from a page that is gone. Runs on Apify through the Apify connector in the user's own Apify account; pay per version.
+name: "page-history"
+description: "Gets past versions of any web page from the Wayback Machine, Arquivo.pt, archive.today and Common Crawl as clean text, with the lines added and removed between versions, an optional AI summary of what changed, and a check of whether the page is still online. Use when the user asks what a page (pricing, terms, a competitor's site, a deleted post or profile) said before, when something changed on it, or wants to recover text from a page that is gone. Runs on Apify through the Apify connector in the user's own Apify account; pay per version."
 license: MIT
 ---
 

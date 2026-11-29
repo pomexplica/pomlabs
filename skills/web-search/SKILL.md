@@ -1,6 +1,6 @@
 ---
-name: web-search
-description: Searches Google, Bing, Yahoo, DuckDuckGo and Brave in one call and returns one merged list with real URLs and how many engines agree, plus Google's AI Overview, People Also Ask, related searches, ads, optional page text as Markdown, and optional answers from AI assistants with their sources. Use when the user needs web search results with country, date or site filters, wants to compare engines, check which pages AI assistants cite, or read the text of the top results. Runs on Apify through the Apify connector in the user's own Apify account; pay per engine that answered.
+name: "web-search"
+description: "Searches Google, Bing, Yahoo, DuckDuckGo and Brave in one call and returns one merged list with real URLs and how many engines agree, plus Google's AI Overview, People Also Ask, related searches, ads, optional page text as Markdown, and optional answers from AI assistants with their sources. Use when the user needs web search results with country, date or site filters, wants to compare engines, check which pages AI assistants cite, or read the text of the top results. Runs on Apify through the Apify connector in the user's own Apify account; pay per engine that answered."
 license: MIT
 ---
 

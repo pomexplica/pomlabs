@@ -1,6 +1,6 @@
 ---
-name: video-comments
-description: Gets the public comments and replies of YouTube videos and Shorts as JSON, with likes, reply counts and author. Use when the user shares a video link and wants to know what viewers are saying, the most liked comments, recurring questions, objections or requests, sentiment, or quotes from the audience for research or content ideas. Runs on Apify through the Apify connector in the user's own Apify account; pay per comment, no login to YouTube.
+name: "video-comments"
+description: "Gets the public comments and replies of YouTube videos and Shorts as JSON, with likes, reply counts and author. Use when the user shares a video link and wants to know what viewers are saying, the most liked comments, recurring questions, objections or requests, sentiment, or quotes from the audience for research or content ideas. Runs on Apify through the Apify connector in the user's own Apify account; pay per comment, no login to YouTube."
 license: MIT
 ---
 

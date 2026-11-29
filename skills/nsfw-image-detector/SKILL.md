@@ -1,6 +1,6 @@
 ---
-name: nsfw-image-detector
-description: Checks image URLs for nudity, sexual, violent, gory, hateful, drug, weapon and self-harm content and returns as JSON 14 scores, an allow / review / block verdict with reasons, plus the image category and content tags in the same call. Use when the user needs to moderate user-uploaded images, filter NSFW pictures from a list, check a batch of product or profile photos before publishing, or tag images by content. Runs on Apify through the Apify connector in the user's own Apify account; pay per image.
+name: "nsfw-image-detector"
+description: "Checks image URLs for nudity, sexual, violent, gory, hateful, drug, weapon and self-harm content and returns as JSON 14 scores, an allow / review / block verdict with reasons, plus the image category and content tags in the same call. Use when the user needs to moderate user-uploaded images, filter NSFW pictures from a list, check a batch of product or profile photos before publishing, or tag images by content. Runs on Apify through the Apify connector in the user's own Apify account; pay per image."
 license: MIT
 ---
 

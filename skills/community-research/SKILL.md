@@ -1,6 +1,6 @@
 ---
-name: community-research
-description: Gets Reddit posts and comments as JSON from subreddits, post links, user profiles or a search across Reddit, with date filters going back years and a flag on what moderators removed. Use when the user wants to know what people say about a product, problem or topic on Reddit, wants real user quotes, complaints, feature requests or reviews, wants the threads of a subreddit over a period, the comments of a thread, or a user's history. Runs on Apify through the Apify connector in the user's own Apify account; pay per item, no Reddit login or API key.
+name: "community-research"
+description: "Gets Reddit posts and comments as JSON from subreddits, post links, user profiles or a search across Reddit, with date filters going back years and a flag on what moderators removed. Use when the user wants to know what people say about a product, problem or topic on Reddit, wants real user quotes, complaints, feature requests or reviews, wants the threads of a subreddit over a period, the comments of a thread, or a user's history. Runs on Apify through the Apify connector in the user's own Apify account; pay per item, no Reddit login or API key."
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: coupon-code-checker
-description: Checks whether Mercado Livre or Amazon Brazil coupon codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), checked live on a real account. Use when the user has promo codes for Mercado Livre or Amazon.com.br and wants to know which ones work before sharing or using them, or wants to validate a coupon list for a deals site. Runs on Apify through the Apify connector in the user's own Apify account; pay per code.
+name: "coupon-code-checker"
+description: "Checks whether Mercado Livre or Amazon Brazil coupon codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), checked live on a real account. Use when the user has promo codes for Mercado Livre or Amazon.com.br and wants to know which ones work before sharing or using them, or wants to validate a coupon list for a deals site. Runs on Apify through the Apify connector in the user's own Apify account; pay per code."
 license: MIT
 ---
 

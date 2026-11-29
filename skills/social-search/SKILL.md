@@ -1,6 +1,6 @@
 ---
-name: social-search
-description: Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name in a city, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify through the Apify connector in the user's own Apify account; pay per result.
+name: "social-search"
+description: "Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name in a city, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify through the Apify connector in the user's own Apify account; pay per result."
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
-name: business-leads
-description: Gets businesses from Google Maps by search, city, area or link: phone (mobile and WhatsApp flagged), website and its type, address, hours, rating, owner claim, with a free filter for businesses without a website, optional emails and social profiles from their sites and Brazilian company (CNPJ) data. Use when the user wants a list of local businesses, leads for outreach or a web agency, a competitor map, or the details of a place. Runs on Apify through the Apify connector in the user's own Apify account; pay per place delivered.
+name: "business-leads"
+description: "Gets businesses from Google Maps by search, city, area or link: phone (mobile and WhatsApp flagged), website and its type, address, hours, rating, owner claim, with a free filter for businesses without a website, optional emails and social profiles from their sites and Brazilian company (CNPJ) data. Use when the user wants a list of local businesses, leads for outreach or a web agency, a competitor map, or the details of a place. Runs on Apify through the Apify connector in the user's own Apify account; pay per place delivered."
 license: MIT
 ---
 

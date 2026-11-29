@@ -1,6 +1,6 @@
 ---
-name: video-transcripts
-description: Gets the transcript of a public YouTube, Instagram, TikTok or Facebook video as text, with optional timestamps, subtitle files (SRT/VTT) and translation. Use when the user shares a video, Short or Reel link and wants it summarized, quoted, translated, turned into notes or captions, or when a batch of video URLs needs transcripts for research or RAG. Runs on Apify through the Apify connector in the user's own Apify account; pay per transcript, no login to the video platforms.
+name: "video-transcripts"
+description: "Gets the transcript of a public YouTube, Instagram, TikTok or Facebook video as text, with optional timestamps, subtitle files (SRT/VTT) and translation. Use when the user shares a video, Short or Reel link and wants it summarized, quoted, translated, turned into notes or captions, or when a batch of video URLs needs transcripts for research or RAG. Runs on Apify through the Apify connector in the user's own Apify account; pay per transcript, no login to the video platforms."
 license: MIT
 ---
 

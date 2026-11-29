@@ -1,6 +1,6 @@
 ---
-name: job-listings
-description: Gets job listings as JSON from Indeed (62 country sites) and Glassdoor by keyword and location, job link or job key - title, company, salary with yearly min and max, posted date, remote or hybrid, job type, apply link and the full description - plus optional company contacts, company details and a free salary summary per search (p25, median, p75). Use when the user wants open jobs for a role or city, salary ranges for a job, a list of companies hiring, new postings to monitor, or job data for a spreadsheet, CRM or job board. Runs on Apify through the Apify connector in the user's own Apify account; pay per job delivered.
+name: "job-listings"
+description: "Gets job listings as JSON from Indeed (62 country sites) and Glassdoor by keyword and location, job link or job key - title, company, salary with yearly min and max, posted date, remote or hybrid, job type, apply link and the full description - plus optional company contacts, company details and a free salary summary per search (p25, median, p75). Use when the user wants open jobs for a role or city, salary ranges for a job, a list of companies hiring, new postings to monitor, or job data for a spreadsheet, CRM or job board. Runs on Apify through the Apify connector in the user's own Apify account; pay per job delivered."
 license: MIT
 ---
 

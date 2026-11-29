@@ -1,6 +1,6 @@
 ---
-name: marketplace-products
-description: Gets AliExpress search results as JSON - product title, price, original price and discount, units sold, rating, store, shipping and delivery dates - for a keyword or a search page, as a shopper in a chosen country sees them. Use when the user wants AliExpress prices for a product, wants to compare suppliers or find best sellers for dropshipping or product research, wants to track the price of an item across sellers, or shares an AliExpress search link. Runs on Apify through the Apify connector in the user's own Apify account; pay per product, no AliExpress login.
+name: "marketplace-products"
+description: "Gets AliExpress search results as JSON - product title, price, original price and discount, units sold, rating, store, shipping and delivery dates - for a keyword or a search page, as a shopper in a chosen country sees them. Use when the user wants AliExpress prices for a product, wants to compare suppliers or find best sellers for dropshipping or product research, wants to track the price of an item across sellers, or shares an AliExpress search link. Runs on Apify through the Apify connector in the user's own Apify account; pay per product, no AliExpress login."
 license: MIT
 ---
 

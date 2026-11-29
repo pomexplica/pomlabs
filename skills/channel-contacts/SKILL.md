@@ -1,6 +1,6 @@
 ---
-name: channel-contacts
-description: Gets public data of YouTube channels from a URL, @handle, channel id or a keyword search: name, subscribers, videos, total views, country, joined date, description, About links and the emails written in the description and links. No YouTube login or API key. Use when the user wants creator contact emails, a lead list of channels in a niche, or to compare channel sizes. Runs on Apify through the Apify connector in the user's own Apify account; pay per channel and per email found.
+name: "channel-contacts"
+description: "Gets public data of YouTube channels from a URL, @handle, channel id or a keyword search: name, subscribers, videos, total views, country, joined date, description, About links and the emails written in the description and links. No YouTube login or API key. Use when the user wants creator contact emails, a lead list of channels in a niche, or to compare channel sizes. Runs on Apify through the Apify connector in the user's own Apify account; pay per channel and per email found."
 license: MIT
 ---
 

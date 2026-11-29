@@ -1,6 +1,6 @@
 ---
-name: glassdoor-reviews
-description: Gets Glassdoor data as JSON without login - employee reviews in every language (not only English), company profile and ratings, interviews, salaries, benefits, open jobs, offices, Community posts, company contacts and an AI pain-point report whose quotes are checked against the reviews. Also job search with every filter, company search, salary benchmark and side-by-side company comparison. Use when the user asks what employees say about a company, wants employer ratings, interview questions, pay for a job title, jobs on Glassdoor, or to compare employers or track new reviews. Runs on Apify through the Apify connector in the user's own Apify account; pay per item delivered.
+name: "glassdoor-reviews"
+description: "Gets Glassdoor data as JSON without login - employee reviews in every language (not only English), company profile and ratings, interviews, salaries, benefits, open jobs, offices, Community posts, company contacts and an AI pain-point report whose quotes are checked against the reviews. Also job search with every filter, company search, salary benchmark and side-by-side company comparison. Use when the user asks what employees say about a company, wants employer ratings, interview questions, pay for a job title, jobs on Glassdoor, or to compare employers or track new reviews. Runs on Apify through the Apify connector in the user's own Apify account; pay per item delivered."
 license: MIT
 ---
 
