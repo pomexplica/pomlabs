@@ -1,6 +1,6 @@
 ---
 name: product-reviews
-description: Gets Amazon customer reviews with the full text from 22 Amazon sites (Amazon.com.br returns the full list with filters), plus Amazon's own AI "Customers say" summary and aspects, as JSON. Use when the user gives an ASIN or an Amazon product link and wants what buyers love and hate, critical reviews, reviews by star, keyword or date, quality trends over time, or review text for analysis. Runs on Apify with the user's own APIFY_TOKEN; pay per review delivered.
+description: Gets Amazon customer reviews with the full text from 22 Amazon sites (Amazon.com.br returns the full list with filters), plus Amazon's own AI "Customers say" summary and aspects, as JSON. Use when the user gives an ASIN or an Amazon product link and wants what buyers love and hate, critical reviews, reviews by star, keyword or date, quality trends over time, or review text for analysis. Runs on Apify through the Apify connector in the user's own Apify account; pay per review delivered.
 license: MIT
 ---
 
@@ -14,37 +14,25 @@ One Apify Actor by Pom Labs returns the reviews of Amazon products, one row per 
 | --- | --- |
 | Actor | `pomlabs~amazon-reviews-deep` |
 | Price | $0.0015 per review delivered ($1.5 per 1,000); product and summary rows, wrong ASINs and blocked requests are free |
-| Auth | `Authorization: Bearer $APIFY_TOKEN` |
+| Auth | Apify connector (`https://mcp.apify.com`); the user signs in to Apify once in the browser |
 | Typical time | Seconds for a few dozen reviews; larger pulls take longer |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/amazon-reviews-deep if they matter to the user.
 
-## Two ways to run it
+## How to run it
 
-**1. Apify connector (use this when it is there).** If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/amazon-reviews-deep`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
+If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/amazon-reviews-deep`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
 
-**2. API token and `curl`.** When those tools are not available, use the setup and the `curl` calls below.
-
-Both ways bill the user's own Apify account at the prices in the table.
-
-## Setup for the token path (once)
-
-The user needs an Apify account and an API token from https://console.apify.com/account/integrations, exported as `APIFY_TOKEN`. Never print the token and never put it in a URL.
-
-```bash
-test -n "$APIFY_TOKEN" || echo "APIFY_TOKEN is not set: ask the user to create one at https://console.apify.com/account/integrations"
-```
-
-If the token is missing, stop and tell the user exactly that. Do not fall back to scraping the page yourself.
+Runs bill the user's own Apify account at the prices in the table.
 
 ## Get reviews
 
-```bash
-# ASINs or product URLs of any Amazon site; country "br" is the default for bare ASINs
-curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~amazon-reviews-deep/run-sync-get-dataset-items?timeout=280" \
-  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-  -d '{"products":["B09B8XVSDP"],"country":"br","maxReviewsPerProduct":20,"stars":["critical"],"includeProductDetails":true}'
+Input for `call-actor` with `actor` `pomlabs/amazon-reviews-deep`:
+
+ASINs or product URLs of any Amazon site; country "br" is the default for bare ASINs.
+
+```json
+{"products":["B09B8XVSDP"],"country":"br","maxReviewsPerProduct":20,"stars":["critical"],"includeProductDetails":true}
 ```
 
 The response is a JSON array: one object per review, plus free rows with the product details and the per-product summary.
@@ -77,7 +65,7 @@ On Amazon.com.br the Actor reads the full review list with every filter. On the 
 
 | What you see | Meaning | What to do |
 | --- | --- | --- |
-| HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
+| The connector asks to sign in | Not signed in to Apify | Ask the user to sign in to Apify in the browser |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | Few reviews on a non-Brazil site | Amazon shows only a few reviews to visitors who are not signed in there | Say so; use `country: br` or the product row with the AI summary |

@@ -1,6 +1,6 @@
 ---
 name: job-listings
-description: Gets job listings as JSON from Indeed (62 country sites) and Glassdoor by keyword and location, job link or job key - title, company, salary with yearly min and max, posted date, remote or hybrid, job type, apply link and the full description - plus optional company contacts, company details and a free salary summary per search (p25, median, p75). Use when the user wants open jobs for a role or city, salary ranges for a job, a list of companies hiring, new postings to monitor, or job data for a spreadsheet, CRM or job board. Runs on Apify with the user's own APIFY_TOKEN; pay per job delivered.
+description: Gets job listings as JSON from Indeed (62 country sites) and Glassdoor by keyword and location, job link or job key - title, company, salary with yearly min and max, posted date, remote or hybrid, job type, apply link and the full description - plus optional company contacts, company details and a free salary summary per search (p25, median, p75). Use when the user wants open jobs for a role or city, salary ranges for a job, a list of companies hiring, new postings to monitor, or job data for a spreadsheet, CRM or job board. Runs on Apify through the Apify connector in the user's own Apify account; pay per job delivered.
 license: MIT
 ---
 
@@ -14,45 +14,31 @@ One Apify Actor by Pom Labs reads Indeed and Glassdoor job searches. This skill 
 | --- | --- |
 | Actor | `pomlabs~indeed-jobs-scraper` |
 | Price | $0.0001 per job delivered ($0.10 per 1,000) on the free Apify plan, less on paid plans; extras: company contacts $0.045 per job with an e-mail found, search page signals $0.0009 per job, company details $0.0009 per job found; searches with no jobs are free; no start fee |
-| Auth | `Authorization: Bearer $APIFY_TOKEN` |
+| Auth | Apify connector (`https://mcp.apify.com`); the user signs in to Apify once in the browser |
 | Typical time | 6 s for 10 jobs, 8 s for 10 jobs from Indeed and Glassdoor with the summary (our runs, 27/11/2026) |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/indeed-jobs-scraper if they matter to the user.
 
-## Two ways to run it
+## How to run it
 
-**1. Apify connector (use this when it is there).** If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/indeed-jobs-scraper`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
+If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/indeed-jobs-scraper`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
 
-**2. API token and `curl`.** When those tools are not available, use the setup and the `curl` calls below.
-
-Both ways bill the user's own Apify account at the prices in the table.
-
-## Setup for the token path (once)
-
-The user needs an Apify account and an API token from https://console.apify.com/account/integrations, exported as `APIFY_TOKEN`. Never print the token and never put it in a URL.
-
-```bash
-test -n "$APIFY_TOKEN" || echo "APIFY_TOKEN is not set: ask the user to create one at https://console.apify.com/account/integrations"
-```
-
-If the token is missing, stop and tell the user exactly that. Do not fall back to scraping the page yourself.
+Runs bill the user's own Apify account at the prices in the table.
 
 ## Get jobs
 
-```bash
-curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~indeed-jobs-scraper/run-sync-get-dataset-items?timeout=280" \
-  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-  -d '{"keywords":["python developer"],"location":"New York, NY","maxItemsPerKeyword":10}'
+Input for `call-actor` with `actor` `pomlabs/indeed-jobs-scraper`:
+
+```json
+{"keywords":["python developer"],"location":"New York, NY","maxItemsPerKeyword":10}
 ```
 
 Indeed and Glassdoor together, with the free salary summary:
 
-```bash
-curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~indeed-jobs-scraper/run-sync-get-dataset-items?timeout=280" \
-  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-  -d '{"keywords":["data analyst"],"location":"Chicago, IL","sources":["indeed","glassdoor"],"maxItemsPerKeyword":5,"includeSummary":true}'
+Input for `call-actor` with `actor` `pomlabs/indeed-jobs-scraper`:
+
+```json
+{"keywords":["data analyst"],"location":"Chicago, IL","sources":["indeed","glassdoor"],"maxItemsPerKeyword":5,"includeSummary":true}
 ```
 
 The response is a JSON array: one object per job (`source` is `indeed` or `glassdoor`) and, with `includeSummary`, one object per search with `type` `summary`.
@@ -95,7 +81,7 @@ Salary can be missing on a job: not every posting shows one. Say so when summari
 
 | What you see | Meaning | What to do |
 | --- | --- | --- |
-| HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
+| The connector asks to sign in | Not signed in to Apify | Ask the user to sign in to Apify in the browser |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Fewer keywords or a smaller `maxItemsPerKeyword`, and retry once |
 | A search returns no jobs | No match for that keyword and place (it is free) | Widen the location or remove filters |

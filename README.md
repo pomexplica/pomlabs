@@ -80,14 +80,13 @@ Manual: copy a folder from `skills/` into your agent's skills directory (for Cla
 
 ## Setup
 
-You need an Apify account (the free plan is enough to start). Then one of:
+You need an Apify account (the free plan is enough to start).
 
 - **Apify connector.** Installed as a plugin, this repository declares the Apify MCP server (`https://mcp.apify.com`, see [`.mcp.json`](.mcp.json)). Your agent asks you to sign in to Apify in the browser the first time. On claude.ai, add the Apify connector.
-- **API token.** Copy your token from https://console.apify.com/account/integrations and make it available to your agent as the environment variable `APIFY_TOKEN`. The skills never print it and never place it in a URL.
 
 ## What the skills do and do not do
 
-- They run Pom Labs Actors through the Apify connector (`mcp.apify.com`) or the Apify API (`api.apify.com`), and contact nothing else. There is no telemetry and no instruction fetched from anywhere at run time: what you read in each `SKILL.md` is all there is.
+- They run Pom Labs Actors through the Apify connector (`mcp.apify.com`) and contact nothing else. There is no telemetry and no instruction fetched from anywhere at run time: what you read in each `SKILL.md` is all there is.
 - They read public pages only. Private accounts, private videos and anything behind a login are out of reach.
 - Before a large batch, the agent estimates the cost and asks you first.
 
