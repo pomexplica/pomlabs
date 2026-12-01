@@ -88,7 +88,7 @@ To read the next pages, send the same username again with the cursor from the la
 
 `relatedProfiles` and `about` (`dateJoined`, `accountBasedIn`), when requested.
 
-`followersList` and `followingList`, when requested: one object per account with `id`, `username`, `fullName`, `isPrivate`, `isVerified`, `profilePicUrl`, `profileUrl`. Next to each list: `followersHasMore` / `followingHasMore`, `followersNextCursor` / `followingNextCursor` (pass it back to continue) and `followersLimited: true` when Instagram shows only the first part of that list.
+`followersList` and `followingList`, when requested: one object per account with `id`, `username`, `fullName`, `isPrivate`, `isVerified`, `profilePicUrl`, `profileUrl`. Next to each list: `followersHasMore` / `followingHasMore`, `followersNextCursor` / `followingNextCursor` (pass it back to continue) and `followersLimited: true` when Instagram returns only a rotating sample of about 50 for that profile (verified accounts).
 
 `unavailable`: the sections you asked for that could not be read this time (for example `["followersList"]`). They were not charged; try again later.
 
@@ -99,7 +99,7 @@ To read the next pages, send the same username again with the cursor from the la
 - Judge a Reel by `multipleOfMedian`, not by raw views: 2.6M views is weak on an account whose median is 4.1M (0.63x) and huge on one whose median is 50K.
 - Engagement rate under 1% is normal for accounts with millions of followers; compare it with accounts of the same size.
 - `provisional: true` in `reelsStats` means few Reels were readable; say so instead of presenting the median as solid.
-- A followers list is a sample of the most recent followers, not the whole audience. For big or verified accounts Instagram shows only about 30 to 50 followers (`followersLimited: true`, no cursor); say that the full list is not available instead of paging.
+- A followers list is a sample, not the whole audience. For verified accounts Instagram returns only a rotating sample of about 50 followers (`followersLimited: true`, no cursor); say that the full list is not available instead of paging.
 
 ## When something fails
 
@@ -110,7 +110,7 @@ To read the next pages, send the same username again with the cursor from the la
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | Item with `status: "not_found_or_restricted"` | The profile does not exist, changed its name, or Instagram shows it only to logged-in users (age or region restricted) | Report it for that username, with the item's `error` text, and continue with the others; it was not charged |
 | `isPrivate: true` and no `reelsStats` | Private account | Report followers and bio only; Reels and the followers and following lists of private accounts are not readable |
-| `followersLimited: true` and no `followersNextCursor` | Big or verified account: Instagram shows only the first part of its followers list | Report the accounts you got and say the rest of the list is not shown; do not retry with the cursor |
+| `followersLimited: true` and no `followersNextCursor` | Verified account: Instagram returns only a rotating sample of about 50 followers | Report the accounts you got and say the rest of the list is not shown; do not retry with the cursor |
 | `unavailable` contains `followersList` or `followingList` | The list could not be read this time | Not charged; retry later |
 | Run fails with "Input error: followersCursor and followingCursor continue the list of one profile; send one username with them." | A cursor sent with several usernames | Send the cursor in a call with only that username |
 
