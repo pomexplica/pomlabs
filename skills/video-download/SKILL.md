@@ -1,6 +1,6 @@
 ---
 name: video-download
-description: Downloads a public video as an MP4 file, or its audio as M4A, MP3 or WAV, from TikTok, Instagram, YouTube, X, Facebook, Threads, Reddit, Vimeo and other sites, and returns a stable file link with title, author, duration, resolution and view counts. Use when the user shares a video link and wants the file saved, wants only the audio, wants a clip between two timestamps, wants a version without sound, or needs the video file as input for editing, analysis or archiving. Runs on Apify with the user's own APIFY_TOKEN; pay per file, no login to the platforms.
+description: Downloads a public video as an MP4 file, or its audio as M4A, MP3, WAV or FLAC, from TikTok, Instagram (Reels, Stories, Highlights), YouTube (videos, playlists, channels), X, Facebook, Threads, Reddit, Vimeo and other sites, and returns a stable file link with title, author, duration, resolution and view counts. Use when the user shares a video link and wants the file saved, wants only the audio, wants a clip between two timestamps, a version without sound, the latest videos of a playlist, channel or TikTok profile, the video's subtitles as SRT, the file resized to 9:16 or compressed to a size such as 16 MB, sent to their S3 or cloud bucket, or just the direct link or the list of formats, or needs the video file as input for editing, analysis or archiving. Works from links, not local files. Runs on Apify with the user's own APIFY_TOKEN; pay per file, no login to the platforms.
 license: MIT
 ---
 
@@ -13,12 +13,12 @@ One Apify Actor by Pom Labs saves public videos as files and returns a link to e
 | | |
 | --- | --- |
 | Actor | `pomlabs~video-downloader` |
-| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; + $0.01 per minute only when a video must be converted to H.264; + $0.012 per MB only when a site forces residential traffic |
+| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; $0.0015 per direct link (`link` mode), format list (`info` mode) or photo post; + $0.01 per started minute when a video is converted to H.264 or processed (compressed, resized, reframed); + $0.0015 per video with subtitles saved; transcript $0.01 per video with speech (up to 90 s) + $0.008 per extra minute; + $0.012 per MB only with `residentialProxy: fallback` |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Sites | TikTok, Instagram, YouTube, X, Facebook, Threads, Reddit, Kwai, Vimeo, Snapchat Spotlight, Bilibili, Pinterest and others; the Actor's page has the current list |
+| Sites | TikTok, Instagram (Reels, posts, Stories, Highlights), YouTube (videos, Shorts, playlists, channels), X, Facebook, Threads, Reddit, Kwai, Douyin, Vimeo, Snapchat Spotlight, Bilibili, Pinterest, LinkedIn, Bluesky, Twitch clips and others; the Actor's page has the current list |
 | Typical time | 5 to 15 s per video; YouTube takes 1 to 5 minutes per video |
 
-Prices are the ones on the Actor's page; check https://apify.com/pomlabs/video-downloader if they matter to the user.
+Prices are the ones on the Actor's page; check https://apify.com/pomlabs/video-downloader if they matter to the user. The transcript prices apply from 9 December 2026.
 
 ## Two ways to run it
 
@@ -58,23 +58,56 @@ curl -sS -X POST \
   -d '{"urls":["https://www.youtube.com/watch?v=jNQXAC9IVRw"],"audio":"only","audioFormat":"mp3"}'
 ```
 
+```bash
+# Ready to post: 9:16 with a blurred background, under 16 MB, with SRT subtitles
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~video-downloader/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"urls":["https://x.com/historyinmemes/status/1790637656616943991"],"aspectRatio":"9:16","fit":"blur","targetSizeMb":16,"subtitles":true}'
+```
+
+```bash
+# Only the direct links of a channel's 10 latest videos, no files ($0.0015 each)
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~video-downloader/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"urls":["https://www.tiktok.com/@scout2015"],"maxVideosPerList":10,"mode":"link"}'
+```
+
 The response is a JSON array with one object per link. `fileUrl` is a signed link that opens without a token: download the file from it directly, and share it only with whoever should have the file.
 
 ## Input fields
 
 | Field | Meaning |
 | --- | --- |
-| `urls` (required) | Array of public video links |
-| `quality` | Best resolution up to this one: `best`, `2160`, `1440`, `1080` (default), `720`, `480`, `360`, `240`, `144`, `smallest` |
+| `urls` (required) | Array of public video links. Also YouTube playlists and channels (`youtube.com/@name`), TikTok profiles (`tiktok.com/@name`), Vimeo showcases, and Instagram Stories (`instagram.com/stories/<user>/`) and Highlights |
+| `maxVideosPerList`, `listStart` | For a playlist, channel or profile: how many of its latest videos (default 20) and from which position. Reading the list is free; each video is charged as usual |
+| `mode` | `file` (default) saves the file and returns `fileUrl`; `link` returns only the direct `downloadUrl` (some platforms' links expire, see `linkExpiresAt`); `info` downloads nothing and lists every resolution and format on offer |
+| `quality` | Best resolution up to this one: `best`, `2160`, `1440`, `1080`, `720` (default), `480`, `360`, `240`, `144`, `smallest` |
 | `audio` | `video` (default, with sound), `none` (muted MP4) or `only` (just the sound) |
-| `audioFormat` | With `audio: only`: `m4a` (default, the original track), `mp3` or `wav` |
+| `audioFormat`, `audioBitrate` | With `audio: only`: `m4a` (default, the original track), `mp3`, `wav`, `aac`, `aiff`, `alac`, `flac`, `mka`, `ogg`, `opus`, `vorbis`; bitrate 64 to 320 kbps |
+| `audioLanguage` | Dubbed audio track of a YouTube video, e.g. `en`, `es` |
+| `videoFormat` | `mp4` (default), `mkv`, `mov`, `webm`, `avi`, `flv` |
 | `clipStart`, `clipEnd` | Seconds or `mm:ss`. Downloads only that part. Works best on YouTube and X |
 | `compatibleMp4` | `true` (default) prefers H.264 with AAC, which plays everywhere; conversion is charged per minute only when the platform has no H.264 version |
-| `maxFileSizeMb` | Default 500. Bigger files are skipped and not charged. Lower it to bound the cost |
+| `targetSizeMb`, `compress`, `videoBitrateKbps` | Re-encode to fit a size (e.g. 8, 16, 25 MB), a level (`low`, `medium`, `high`) or an exact bitrate. Charged per started minute of video |
+| `width`, `height`, `aspectRatio`, `fit`, `padColor` | Resize or reframe (`9:16`, `1:1`, `4:5`, `16:9` or any W:H) with `fit` `pad` (bars), `crop`, `blur` or `stretch`. Charged per started minute of video |
+| `fps`, `videoCodec`, `rotate`, `flip`, `speed`, `normalizeAudio` | Frame rate, `h264`/`h265`/`vp9`, rotation, mirror, speed 0.25 to 4, loudness to -16 LUFS. Charged per started minute of video |
+| `streamable` | Fragmented MP4 that plays while it downloads; free when used alone |
+| `subtitles`, `subtitleLanguages`, `subtitleFormat` | Also save the video's subtitles (up to 5 languages) as `srt` (default), `vtt`, `ass`, `txt` or `json` |
+| `transcript`, `transcriptLanguage`, `transcriptMode` | Also transcribe the speech of each saved file; `transcriptMode: fallback` uses the video's own subtitles when it has them and runs speech-to-text only when it has none |
+| `includeHistorical` | Instagram Stories: also return stories that already expired, from the Actor's archive, with a permanent media link |
+| `maxFileSizeMb`, `maxMinutes` | Default 1,000 MB and no duration limit. Bigger or longer videos are skipped and not charged. Lower them to bound the cost |
+| `residentialProxy` | `disabled` (default) never pays per MB; `fallback` retries through a residential IP when every server route is blocked ($0.012 per MB). `region` fetches videos only available in one country, also billed per MB |
+| `s3Bucket` and the S3 fields; `googleCloudBucketName`; `azureContainerName`; `digitalOceanBucketName` | Also copy each file to the user's own S3 or S3-compatible storage, Google Cloud Storage, Azure Blob or DigitalOcean Spaces. Keys are secret fields |
+
+The Actor also accepts `youtubeCookies` and `instagramCookies` (the user's own session, for age-restricted or members-only videos), `filenameTemplateParts` for the saved file name, `apifyKeyValueStore` to keep files in a named store, and can write each result into Notion, Todoist, Slack or another MCP connector the user authorized in the Apify Console (`outputConnector`, `deliverTarget`, `deliverMode`, `deliverMaxItems`).
 
 ## Output fields worth keeping
 
-`status` (`ok` or an error code), `platform`, `title`, `author`, `durationSeconds`, `uploadDate`, `viewCount`, `likeCount`, `commentCount`, `fileUrl`, `fileKey`, `fileSizeBytes`, `width`, `height`, `videoCodec`, `audioCodec`, `hasAudio`, `sha256`.
+`status` (`ok` or an error code), `platform`, `title`, `author`, `durationSeconds`, `uploadDate`, `viewCount`, `likeCount`, `commentCount`, `fileUrl`, `fileKey`, `fileSizeBytes`, `width`, `height`, `quality`, `availableQualities`, `videoCodec`, `audioCodec`, `hasAudio`, `sha256`, `fromList` (the playlist or profile it came from).
+
+Mode `link` returns `downloadUrl`, `downloadHeaders` and `linkExpiresAt`; mode `info` returns `formats` (each with resolution, codecs, bitrate, size and, when the site allows, its `url`). With `transcript`: `transcript`, `transcriptSegments`, `transcriptLanguage`. With processing: `processing.targetSizeMet`. With a bucket: `s3Url`, or `s3Error` if the upload failed. Instagram Stories add `contentType`, `storyId`, `postedAt`, `storyExpiresAt`; archived ones `source: "archive"`, `firstSeenAt`, `lastSeenAt`.
 
 The file lives in the run's key-value store in the user's Apify account and follows that account's retention: tell the user to save it if they need it for long. The user is responsible for having the right to download and reuse the video.
 
@@ -86,11 +119,14 @@ The file lives in the run's key-value store in the user's Apify account and foll
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Usually a YouTube link in a batch | Send that link alone and retry once |
 | `run-failed` with status `TIMED-OUT` | The run did not finish inside the timeout, seen with YouTube mixed with other links | Send YouTube links one per call |
-| Item with `status` other than `ok` | The video is private, deleted, needs login or the site is not supported | Report the item's `error` text for that link; it was not charged |
+| Item with `status` other than `ok` (`private_or_login`, `unavailable`, `unsupported`, `invalid_url`, `blocked`, `live`, `drm_protected`, `too_large`, `too_long`...) | The video is private, deleted, needs login, the site is not supported, or a limit was hit | Report the item's `error` text for that link; it was not charged |
+| `status` `over_budget` | The residential traffic the video needs is more than the run's max charge allows | Raise the max charge, choose a lower `quality`, or use `mode` `link` or `info`; it was not charged |
+| `status` `processing_failed`, `too_long_to_process` or `conversion_failed` | Compression, resizing or conversion could not finish | Retry without the processing options; for `conversion_failed` the conversion minutes are charged |
+| `login_required` on an Instagram Story | Stories could not be read this time | Try again later, or pass the user's own `instagramCookies` |
 
 ## Cost check before big batches
 
-A short clip costs $0.005 ($0.015 on YouTube). A long video costs more: about `$0.004 x (size in MB / 10)` on top. Above 50 videos, or for any video longer than 30 minutes, tell the user the estimate and wait for a yes.
+A short clip costs $0.005 ($0.015 on YouTube); a direct link costs $0.0015. A long video costs more: about `$0.004 x (size in MB / 10)` on top, plus `$0.01` per started minute when it is converted or processed, plus the transcript (`$0.01` + `$0.008` per minute after 90 s) when asked. A playlist, channel or profile is charged per video, up to `maxVideosPerList`. Above 50 videos, or for any video longer than 30 minutes, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

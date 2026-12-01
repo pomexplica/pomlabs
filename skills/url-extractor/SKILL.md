@@ -1,6 +1,6 @@
 ---
 name: url-extractor
-description: Turns the URL of a public page into JSON with one input, by sending it to the matching Pom Labs scraper: Trustpilot, Shopee, Telegram, YouTube, Instagram, LinkedIn, Facebook, Threads, Reddit, TikTok, AliExpress, Amazon, Indeed and more. Use when the user pastes a link and wants its data without choosing a scraper. Runs on Apify with the user's own APIFY_TOKEN; you pay the matching scraper's price.
+description: "Turns the URL of a public page into JSON with one input, by sending it to the matching Pom Labs scraper: Trustpilot, Shopee, Telegram, YouTube, Instagram, LinkedIn, Facebook, Threads, Reddit, TikTok, AliExpress, Amazon, Indeed and more. Use when the user pastes a link and wants its data without choosing a scraper. Runs on Apify with the user's own APIFY_TOKEN; you pay the matching scraper's price."
 license: MIT
 ---
 

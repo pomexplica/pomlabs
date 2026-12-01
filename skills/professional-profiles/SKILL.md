@@ -1,6 +1,6 @@
 ---
 name: professional-profiles
-description: Gets the public LinkedIn profile of people as JSON - headline, current position and company, location, about, work experience with dates, education, languages, follower count and the similar profiles LinkedIn shows. Use when the user gives a linkedin.com/in link or a LinkedIn username and wants a person's background, current role or career history, wants to enrich a list of leads, candidates or speakers, or wants similar people to a given profile. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no LinkedIn login or cookies.
+description: Gets the public LinkedIn profile of people as JSON - headline, current position and company (optionally with the company's website, industry and size), location, about, work experience with dates, education, skills, certifications, languages, recommendations, recent posts and articles, follower count and the similar profiles LinkedIn shows. Use when the user gives a linkedin.com/in link or a LinkedIn username and wants a person's background, current role or career history, what a person has posted on LinkedIn lately, wants to enrich a list of leads, candidates or speakers, or wants similar people to a given profile. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no LinkedIn login or cookies.
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs returns what a logged-out visitor sees on a LinkedIn
 | | |
 | --- | --- |
 | Actor | `pomlabs~linkedin-profile-scraper` |
-| Price | $0.002 per profile ($2 per 1,000). Profiles not found or refused are not charged |
+| Price | $0.002 per profile ($2 per 1,000), posts and articles included; $0.0009 more per profile with `includeCompanyDetails`. Profiles not found or refused are not charged |
 | Auth | `Authorization: Bearer $APIFY_TOKEN`. No LinkedIn account or cookie is used |
 | Typical time | 3 to 10 s per profile |
 
@@ -48,6 +48,14 @@ curl -sS -X POST \
   -d '{"profiles":["https://www.linkedin.com/in/satyanadella"],"includeSimilarProfiles":true}'
 ```
 
+```bash
+# Lead enrichment: profile plus the current company's website, industry and size, without posts
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~linkedin-profile-scraper/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"profiles":["williamhgates","jeffweiner08"],"includeCompanyDetails":true,"includePosts":false,"includeSimilarProfiles":false}'
+```
+
 The response is a JSON array with one object per profile.
 
 ## Input fields
@@ -56,10 +64,16 @@ The response is a JSON array with one object per profile.
 | --- | --- |
 | `profiles` | Array of profile URLs (`linkedin.com/in/...`) or usernames |
 | `includeSimilarProfiles` | `true` (default) adds the similar profiles LinkedIn shows next to each one. Set `false` for plain enrichment to save tokens |
+| `includePosts` | `true` (default) adds the person's recent posts and articles as the public page shows them. No extra charge; set `false` to save tokens |
+| `includeCompanyDetails` | `false` by default. `true` also reads the current company's LinkedIn page: website, industry, size, employees on LinkedIn, headquarters, founding year, specialties, followers ($0.0009 per profile with details; each company page is read once per run) |
 
 ## Output fields worth keeping
 
 `status` (`ok` or an error code), `name`, `headline`, `location`, `countryCode`, `about`, `currentPosition`, `currentCompany`, `followers`, `connections` (LinkedIn's text, e.g. `500+`), `linkedinUrl`, `experience` (each with `title`, `company`, `companyUrl`, `startDate`, `endDate`, `duration`, `location`), `education` (`school`, `degree`, `startDate`, `endDate`), `languages`, `websites`, `similarProfiles` (`name`, `headline`, `location`, `url`).
+
+- Other public sections, when the person filled them: `skills`, `certifications` (issuer, date, credential link), `languagesDetailed` (with proficiency), `honorsAndAwards`, `recommendations` (author and full text), `memberId`, `sameNameProfiles`.
+- With `includePosts`: `recentPosts` (each with `url`, `postedAt`, `action` such as `posted` or `reposted`, `author`, `text`, `reactions`, `comments`) and `articles`.
+- With `includeCompanyDetails`: `currentCompany.details` (`website`, `industry`, `companySize`, `employeesOnLinkedIn`, `headquarters`, `founded` and more).
 
 `fullExperienceVisible: false` means LinkedIn showed only part of the work history to logged-out visitors: say so instead of presenting the list as complete. Only what the person made public is returned; there are no emails or phone numbers.
 
@@ -75,7 +89,7 @@ The response is a JSON array with one object per profile.
 
 ## Cost check before big batches
 
-Cost is `profiles x $0.002`. Above 2,500 profiles ($5), tell the user the estimate and wait for a yes.
+Cost is `profiles x $0.002`, plus `profiles x $0.0009` with `includeCompanyDetails` (free-plan prices; paid Apify plans pay less per profile, and company details cost the same on every plan). Above $5 in total (2,500 profiles without company details), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

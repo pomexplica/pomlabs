@@ -1,6 +1,6 @@
 ---
 name: linkedin-full-profile-data
-description: Gets full LinkedIn profiles as JSON with no cookie: headline, experience, education, skills, languages, posts, plus the current company's website, domain, industry, size and headquarters, and an optional confirmed work email. Use when the user has linkedin.com/in links and wants enrichment, lead data or job-change tracking. Runs on Apify with the user's own APIFY_TOKEN; pay per profile.
+description: "Gets full LinkedIn profiles as JSON with no cookie: headline, experience, education, skills, languages, posts, plus the current company's website, domain, industry, size and headquarters, and an optional confirmed work email. Use when the user has linkedin.com/in links and wants enrichment, lead data or job-change tracking. Runs on Apify with the user's own APIFY_TOKEN; pay per profile."
 license: MIT
 ---
 

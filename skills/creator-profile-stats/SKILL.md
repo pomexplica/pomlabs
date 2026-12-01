@@ -1,6 +1,6 @@
 ---
 name: creator-profile-stats
-description: Gets the public numbers of Instagram profiles as JSON - exact followers and posts count, bio, links, category, business address, the 12 latest posts with likes and comments, engagement rate - and, on request, related accounts, the About this account section (date joined, country) and the exact views of the latest Reels with the account's median. Use when the user names an Instagram account or profile link and wants its follower count, posts, engagement rate, bio or links, similar accounts, when it was created or where it is based, how its Reels usually perform or which recent Reel beat the account's normal, or wants to compare creators or vet an influencer. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no login to Instagram.
+description: Gets the public numbers of Instagram profiles as JSON - exact followers and posts count, bio, links, category, business address, the 12 latest posts with likes and comments, engagement rate - and, on request, related accounts, the About this account section (date joined, country) and the exact views of the latest Reels with the account's median, and the followers list and following list (who follows an account and who it follows, page by page with a cursor). Use when the user names an Instagram account or profile link and wants its follower count, posts, engagement rate, bio or links, similar accounts, when it was created or where it is based, how its Reels usually perform or which recent Reel beat the account's normal, wants a followers list or a following list (who follows them, who they follow), or wants to compare creators or vet an influencer. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no login to Instagram.
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs returns the public data of Instagram profiles. This 
 | | |
 | --- | --- |
 | Actor | `pomlabs~instagram-profile-data` |
-| Price | $0.0025 per profile (latest posts, engagement and related accounts included); + $0.0063 with About this account; + $0.003 with Reels stats |
+| Price | $0.0025 per profile (latest posts, engagement and related accounts included); + $0.0063 with About this account; + $0.003 with Reels stats; + $0.0008 per account in the followers or following list |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | 5 to 15 s per profile, several in parallel |
 
@@ -51,6 +51,19 @@ curl -sS -X POST \
 
 The response is a JSON array with one object per profile.
 
+## Get the followers or following list
+
+Each call reads up to 2 pages of each list per profile (`maxFollowPages`): about 25 to 50 followers or up to 100 followed accounts. Several usernames can go in one call; a cursor continues one profile, so send it with a single username.
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"usernames":["sebodomessias"],"includeLatestPosts":false,"includeFollowers":true,"maxFollowPages":1}'
+```
+
+To read the next pages, send the same username again with the cursor from the last result: `"followersCursor": "<followersNextCursor>"` (or `followingCursor` with `followingNextCursor`). Stop when `followersHasMore` is `false` or there is no cursor.
+
 ## Input fields
 
 | Field | Meaning |
@@ -60,6 +73,10 @@ The response is a JSON array with one object per profile.
 | `includeRelatedProfiles` | `true` adds `relatedProfiles` (accounts Instagram shows as similar); `maxRelatedProfiles` 1 to 80, default 30. Included in the profile price |
 | `includeAboutSection` | `true` adds `about` (date joined, country, former usernames). Extra charge |
 | `includeReelsStats` | `true` adds `reelsStats`. Extra charge |
+| `includeFollowers` | `true` adds `followersList`, the accounts that follow the profile. Charged per account listed |
+| `includeFollowing` | `true` adds `followingList`, the accounts the profile follows. Charged per account listed |
+| `maxFollowPages` | Pages of each list per call, 1 or 2 (default 2) |
+| `followersCursor`, `followingCursor` | The `followersNextCursor` / `followingNextCursor` of your last result, to continue that profile's list (one username with it) |
 
 ## Output fields worth keeping
 
@@ -71,6 +88,10 @@ The response is a JSON array with one object per profile.
 
 `relatedProfiles` and `about` (`dateJoined`, `accountBasedIn`), when requested.
 
+`followersList` and `followingList`, when requested: one object per account with `id`, `username`, `fullName`, `isPrivate`, `isVerified`, `profilePicUrl`, `profileUrl`. Next to each list: `followersHasMore` / `followingHasMore`, `followersNextCursor` / `followingNextCursor` (pass it back to continue) and `followersLimited: true` when Instagram shows only the first part of that list.
+
+`unavailable`: the sections you asked for that could not be read this time (for example `["followersList"]`). They were not charged; try again later.
+
 `reelsStats`, when requested: `reelsRead` (12), `medianViews`, `averageViews`, `maxViews`, and `reels`, each with `url`, exact `views`, `likes`, `comments`, `pinned` and `multipleOfMedian` (pinned Reels are left out of the median).
 
 ## Reading the numbers
@@ -78,6 +99,7 @@ The response is a JSON array with one object per profile.
 - Judge a Reel by `multipleOfMedian`, not by raw views: 2.6M views is weak on an account whose median is 4.1M (0.63x) and huge on one whose median is 50K.
 - Engagement rate under 1% is normal for accounts with millions of followers; compare it with accounts of the same size.
 - `provisional: true` in `reelsStats` means few Reels were readable; say so instead of presenting the median as solid.
+- A followers list is a sample of the most recent followers, not the whole audience. For big or verified accounts Instagram shows only about 30 to 50 followers (`followersLimited: true`, no cursor); say that the full list is not available instead of paging.
 
 ## When something fails
 
@@ -87,11 +109,14 @@ The response is a JSON array with one object per profile.
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | Item with `status: "not_found_or_restricted"` | The profile does not exist, changed its name, or Instagram shows it only to logged-in users (age or region restricted) | Report it for that username, with the item's `error` text, and continue with the others; it was not charged |
-| `isPrivate: true` and no `reelsStats` | Private account | Report followers and bio only; Reels of private accounts are not readable |
+| `isPrivate: true` and no `reelsStats` | Private account | Report followers and bio only; Reels and the followers and following lists of private accounts are not readable |
+| `followersLimited: true` and no `followersNextCursor` | Big or verified account: Instagram shows only the first part of its followers list | Report the accounts you got and say the rest of the list is not shown; do not retry with the cursor |
+| `unavailable` contains `followersList` or `followingList` | The list could not be read this time | Not charged; retry later |
+| Run fails with "Input error: followersCursor and followingCursor continue the list of one profile; send one username with them." | A cursor sent with several usernames | Send the cursor in a call with only that username |
 
 ## Cost check before big batches
 
-Cost is `profiles x $0.0025`, plus $0.0063 per profile with About this account and $0.003 with Reels stats. Above 500 profiles, tell the user the estimate and wait for a yes.
+Cost is `profiles x $0.0025`, plus $0.0063 per profile with About this account, $0.003 with Reels stats, and $0.0008 per account in a followers or following list (2 pages of 50 cost about $0.08). Above 500 profiles, or above 10,000 listed accounts, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

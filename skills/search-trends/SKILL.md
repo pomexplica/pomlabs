@@ -1,6 +1,6 @@
 ---
 name: search-trends
-description: Gets Google Trends data as JSON for any keyword - interest over time, peak date and trend change, interest by country, region or US metro area, the top and rising related searches, and comparisons of up to 5 keywords on one scale with the leader - plus the Trending now list of any country (what people search right now, with volume, % increase and, when Google has them, news). Use when the user asks whether interest in a topic, product or brand is growing, wants to compare keywords, seasons or countries, wants related and breakout searches for content or product ideas, or asks what is trending today in a country. Runs on Apify with the user's own APIFY_TOKEN; pay per keyword or per trending topic.
+description: Gets Google Trends data as JSON for any keyword - interest over time, peak date and trend change, interest by country, region, city or US metro area, the top and rising related searches and related topics, and comparisons of up to 5 keywords on one scale with the leader - plus the Trending now list of any country (what people search right now, with volume, % increase and, when Google has them, news). Use when the user asks whether interest in a topic, product or brand is growing, wants to compare keywords, seasons or countries, wants related and breakout searches or topics for content or product ideas, or asks what is trending today in a country. Runs on Apify with the user's own APIFY_TOKEN; pay per keyword, per keyword with topics or cities, or per trending topic.
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs reads Google Trends for a list of keywords. This ski
 | | |
 | --- | --- |
 | Actor | `pomlabs~google-trends-scraper` |
-| Price | $0.002 per keyword delivered ($2 per 1,000; a comparison of N keywords counts N); $0.0009 per Trending now topic; failures and countries with no result are free |
+| Price | $0.002 per keyword delivered ($2 per 1,000; a comparison of N keywords counts N); plus $0.0034 per keyword returned with related topics and/or interest by city; $0.0009 per Trending now topic. A keyword or a Trending now country that Google keeps blocking after all retries is charged once at the same price |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | 5 to 20 s for a few keywords (median 8 s in our runs) |
 
@@ -85,6 +85,9 @@ One object per trending search: `title`, `searchVolume`, `searchVolumeText` ("50
 | `category` | Google Trends category number (0 = all) |
 | `includeRelatedQueries`, `includeInterestByRegion` | Both on by default |
 | `includeInterestByMetro` | US searches: interest by Nielsen metro area (210 DMAs), in `interestByMetro` |
+| `includeRelatedTopics` | Top and rising related topics (entities such as "Pizza Hut - Restaurant chain"), in `relatedTopicsTop` and `relatedTopicsRising`. These keywords go through a real-browser queue: about 10 to 20 s per keyword, one at a time. Not used in comparisons |
+| `includeInterestByCity` | Interest by city (name, 0 to 100 value and coordinates), in `interestByCity`; same queue and same charge as related topics (one charge per keyword for both) |
+| `topicsMaxWaitSecs` | How long to wait for that queue before delivering the keywords without topics and cities (free); 0 = automatic (2 min plus 20 s per keyword, up to 30 min) |
 | `includeInterestOverTime` | Off to skip the time series and save time |
 | `spreadsheetId` | A public Google Sheet; the first column is read as keywords |
 | `viewedFrom` | Country the request comes from (for local results) |
@@ -94,9 +97,9 @@ One object per trending search: `title`, `searchVolume`, `searchVolumeText` ("50
 
 ## Output fields worth keeping
 
-`searchTerm`, `geo`, `timeRange`, `interestOverTime` (list of `date` and `value`, 0 to 100), `average`, `peakDate`, `trendChangePercent`, `interestByRegion`, `interestByMetro`, `relatedQueriesTop`, `relatedQueriesRising` (with "Breakout" values), `trendsUrl`, `hasData`; in comparisons also `comparedTerms`, `terms` and `leader`.
+`searchTerm`, `geo`, `timeRange`, `interestOverTime` (list of `date` and `value`, 0 to 100), `average`, `peakDate`, `trendChangePercent`, `interestByRegion`, `interestByMetro`, `interestByCity` (`geoName`, `value`, `coordinates`), `relatedTopicsTop`, `relatedTopicsRising`, `relatedQueriesTop`, `relatedQueriesRising` (with "Breakout" values), `trendsUrl`, `hasData`; in comparisons also `comparedTerms`, `terms` and `leader`.
 
-Related topics: Google withholds them from automated requests; the result says `relatedTopicsStatus: withheld_by_google`. Do not promise them to the user.
+Related topics and cities: `relatedTopicsStatus` and `interestByCityStatus` say `ok`, `withheld_by_google` (Google did not give them) or `unavailable_try_again_later` (the queue was busy past `topicsMaxWaitSecs`). In the last two cases the keyword still comes with everything else and the topics charge is not applied. Ask for them only when the user needs them: they add time and cost.
 
 Google Trends values are relative (100 = the peak in that period and place), not search counts. Keywords from separate results are not on the same scale; to compare them, use one comparison entry (above).
 
@@ -108,10 +111,11 @@ Google Trends values are relative (100 = the peak in that period and place), not
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | `hasData: false` | Too little search volume for that keyword, place and period | Widen the period or the place |
+| `relatedTopicsStatus` or `interestByCityStatus` is `unavailable_try_again_later` | The real-browser queue did not reach that keyword in time | Retry later with only those keywords, or raise `topicsMaxWaitSecs` |
 
 ## Cost check before big batches
 
-Cost is `keywords x $0.002`, plus `trending topics x $0.0009`. Above 2,000 keywords ($4), tell the user the estimate and wait for a yes. Cap a run with `maxTotalChargeUsd`.
+Cost is `keywords x $0.002`, plus `keywords returned with topics or cities x $0.0034`, plus `trending topics x $0.0009`. Above 2,000 keywords ($4), tell the user the estimate and wait for a yes. Cap a run with `maxTotalChargeUsd`.
 
 ## Support, feedback and requests
 

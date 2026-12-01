@@ -1,6 +1,6 @@
 ---
 name: email-verification
-description: Verifies email addresses without sending a message: syntax, mail server, a real mailbox check, catch-all domains, disposable and role addresses, provider and typo fixes (Yahoo and Outlook by account lookup). Use when the user has a list of emails to clean, wants to know if an address exists before outreach, or wants to cut bounces. Runs on Apify with the user's own APIFY_TOKEN; pay per conclusive result.
+description: "Verifies email addresses without sending a message: syntax, mail server, a real mailbox check, catch-all domains, disposable and role addresses, provider and typo fixes (Yahoo and Outlook by account lookup). Use when the user has a list of emails to clean, wants to know if an address exists before outreach, or wants to cut bounces. Runs on Apify with the user's own APIFY_TOKEN; pay per conclusive result."
 license: MIT
 ---
 

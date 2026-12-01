@@ -1,6 +1,6 @@
 ---
 name: page-posts
-description: Gets the public posts of any Facebook page as JSON: text, date, link, total reactions and each reaction type, comments, shares, photo and video links, with optional page details, comments and video captions. No Facebook login. Use when the user gives a Facebook page (link, name or id) and wants its recent posts, what performed best, or to monitor what a brand or competitor posts. Runs on Apify with the user's own APIFY_TOKEN; pay per post delivered.
+description: "Gets the public posts of any Facebook page as JSON: text, date, link, total reactions and each reaction type, comments, shares, photo and video links, with optional page details, comments and video captions. No Facebook login. Use when the user gives a Facebook page (link, name or id) and wants its recent posts, what performed best, or to monitor what a brand or competitor posts. Runs on Apify with the user's own APIFY_TOKEN; pay per post delivered."
 license: MIT
 ---
 

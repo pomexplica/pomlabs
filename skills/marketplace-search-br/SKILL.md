@@ -1,6 +1,6 @@
 ---
 name: marketplace-search-br
-description: Gets data from Shopee Brazil without login: today's and tomorrow's flash sales with units sold and stock, shop reputation and featured product sales, shop reviews by star, product details with stock per variation, keyword suggestions and official shops. Use when the user asks what sells on Shopee Brazil, wants to check a seller or product link, find bad reviews of a shop, or research keywords buyers use. Runs on Apify with the user's own APIFY_TOKEN; pay per product, shop or review delivered.
+description: "Gets data from Shopee Brazil without login: today's and tomorrow's flash sales with units sold and stock, shop reputation and featured product sales, shop reviews by star, product details with stock per variation, keyword suggestions and official shops. Use when the user asks what sells on Shopee Brazil, wants to check a seller or product link, find bad reviews of a shop, or research keywords buyers use. Runs on Apify with the user's own APIFY_TOKEN; pay per product, shop or review delivered."
 license: MIT
 ---
 

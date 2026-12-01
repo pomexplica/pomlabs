@@ -1,6 +1,6 @@
 ---
 name: photo-geolocation
-description: Finds where a photo or video was taken, from a file or a link (Instagram, TikTok, YouTube, X, Facebook and more): best-guess place with coordinates and radius, alternatives, confidence, visual clues, GPS in the file, spoken language, plus a privacy report and a check of a claimed place. Use when the user asks where a picture or clip was taken, wants to check a claimed location, or wants to see what a photo gives away before posting it. Runs on Apify with the user's own APIFY_TOKEN; pay per photo or video analyzed.
+description: "Finds where a photo or video was taken, from a file or a link (Instagram, TikTok, YouTube, X, Facebook and more): best-guess place with coordinates and radius, alternatives, confidence, visual clues, GPS in the file, spoken language, plus a privacy report and a check of a claimed place. Use when the user asks where a picture or clip was taken, wants to check a claimed location, or wants to see what a photo gives away before posting it. Runs on Apify with the user's own APIFY_TOKEN; pay per photo or video analyzed."
 license: MIT
 ---
 

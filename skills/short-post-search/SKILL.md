@@ -1,6 +1,6 @@
 ---
 name: short-post-search
-description: Gets public Threads posts and profiles as JSON - posts found by a keyword or hashtag search, the latest posts of a profile, or a single post with its replies - with likes, replies, reposts, quotes and author. Use when the user wants to know what people are posting on Threads about a topic, brand or product, wants a Threads profile's follower count and recent posts, wants the replies of a Threads post, or shares a threads.com or threads.net link. Runs on Apify with the user's own APIFY_TOKEN; pay per post or profile, no Threads or Instagram login.
+description: Gets public Threads posts and profiles as JSON - posts found by a keyword or hashtag search (top or most recent, optionally one language and a date range), the latest posts and reposts of a profile, or a single post with its replies - with likes, replies, reposts, quotes and author. Use when the user wants to know what people are posting on Threads about a topic, brand or product, wants the most recent Threads posts on a subject or those of a period, wants a Threads profile's follower count, recent posts or what it reposted, wants the replies of a Threads post, or shares a threads.com or threads.net link. Runs on Apify with the user's own APIFY_TOKEN; pay per post or profile, no Threads or Instagram login.
 license: MIT
 ---
 
@@ -57,6 +57,14 @@ curl -sS -X POST \
   -d '{"profiles":["zuck"],"includeProfilePosts":true,"maxItems":10}'
 ```
 
+```bash
+# The most recent English posts on a topic in a date range
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~threads-scraper/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"searchQueries":["running shoes"],"searchFilter":"recent","searchLanguage":"en","startDate":"2026-11-01","endDate":"2026-11-30","maxItems":40}'
+```
+
 The response is a JSON array; each item has `type` `profile` or `post`.
 
 ## Input fields
@@ -66,12 +74,18 @@ The response is a JSON array; each item has `type` `profile` or `post`.
 | `searchQueries` | Keywords or hashtags, searched as in the app. Each search returns the public posts Threads shows for it, usually 20 to 60 |
 | `profiles` | Usernames or profile URLs (`threads.com/@username` or `threads.net/@username`) |
 | `includeProfilePosts` | `true` (default) also returns the latest posts on each public profile page, usually 4 to 10 |
+| `includeReposts` | `false` by default. `true` also returns the posts each profile reposted, with who reposted them and when; each repost counts as a post, and `maxItems` limits the reposts separately from the profile's own posts |
 | `postUrls` | Links to single posts. Returns the post and the replies shown on its public page |
 | `maxItems` | Stop after this many posts in total (0 = no limit). Profiles are not counted |
+| `searchFilter` | Order of the search results, like the tabs in the app: `top` (default) or `recent` |
+| `searchLanguage` | Only search results in this language (2-letter code such as `en`, `pt`, `es`), as Threads detects it. Empty = all |
+| `startDate`, `endDate` | Only posts created on or after / on or before these dates (`YYYY-MM-DD`) |
 
 ## Output fields worth keeping
 
 Posts: `text`, `url`, `createdAt`, `likes`, `replies`, `reposts`, `quotes`, `shares`, and `author` (`username`, `fullName`, `isVerified`). Profiles: `username`, `fullName`, `biography`, `followers`, `isVerified`, `isPrivate`, `bioLinks`, `url`, `status`.
+
+Also on posts: `mediaType`, `mediaUrls`, `hashtags`, `mentions`, `language`, poll fields (`hasPoll`, `pollOptions`, `pollVotes`). Search results add `searchKeyword` and `searchFilter`. Reposts (with `includeReposts`) carry `isRepost`, `repostedByUsername`, `repostedByUserId` and `repostedAt`. Replies read from a post link carry `repliedTo` (the post they answer).
 
 A search returns what Threads chooses to show, not every post on the topic, and a profile page shows only its latest few posts: say how many posts were read and do not present them as the full picture.
 
@@ -87,7 +101,7 @@ A search returns what Threads chooses to show, not every post on the topic, and 
 
 ## Cost check before big batches
 
-Cost is at most `maxItems x $0.002` plus `profiles x $0.002`. Above 2,500 posts ($5), tell the user the estimate and wait for a yes.
+Cost is at most `maxItems x $0.002` plus `profiles x $0.002`; with `includeReposts`, the reposts have their own `maxItems` limit, so the cap doubles for posts (`2 x maxItems x $0.002`). Prices are for the free plan; paid Apify plans pay less. Above 2,500 posts ($5), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

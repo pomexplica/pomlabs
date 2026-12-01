@@ -1,6 +1,6 @@
 ---
 name: sold-listings
-description: Gets eBay sold (completed) listings by keyword from 13 eBay sites: real sold price, sold date, condition, shipping, auction or buy-it-now, seller and link, plus a free price summary per keyword (recommended price, median, quartiles, sales per day, sell-through rate). Use when the user asks what something actually sells for on eBay, wants resale value, price trends or comparables for a product. Runs on Apify with the user's own APIFY_TOKEN; pay per sold listing.
+description: "Gets eBay sold (completed) listings by keyword from 13 eBay sites: real sold price, sold date, condition, shipping, auction or buy-it-now, seller and link, plus a free price summary per keyword (recommended price, median, quartiles, sales per day, sell-through rate). Use when the user asks what something actually sells for on eBay, wants resale value, price trends or comparables for a product. Runs on Apify with the user's own APIFY_TOKEN; pay per sold listing."
 license: MIT
 ---
 

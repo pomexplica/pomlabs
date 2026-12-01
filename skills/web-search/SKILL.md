@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs asks several search engines at once and returns one 
 | | |
 | --- | --- |
 | Actor | `pomlabs~multi-engine-web-search` |
-| Price | $0.0025 per engine that answered ($2.5 per 1,000); $0.002 per page read as Markdown ($2 per 1,000) and per AI assistant answer or lead found when those options are on (see the Actor's page); blocked or empty engines are free |
+| Price | $0.0025 per engine that answered ($2.5 per 1,000); $0.002 per page read as Markdown ($2 per 1,000); $0.18 per AI assistant answer (ChatGPT, Perplexity, Claude, Gemini, Google AI Mode or Copilot); $0.09 per lead found and $0.09 per e-mail verified, only when those options are on; blocked or empty engines are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds per query with Google and Bing; more with extra engines or page reading |
 
@@ -63,6 +63,9 @@ The response is a JSON array with one object per query.
 | `fileTypes` | Only files such as `pdf`, `xlsx` |
 | `fetchContent` | Read the main text of the top 1 to 10 pages as Markdown. Extra charge |
 | `mobileResults` | Search as a phone |
+| `aiAnswers` | Ask AI assistants the same query (`chatgpt`, `perplexity`, `claude`, `gemini`, `aimode`, `copilot`) and add their answer and cited sources. $0.18 per answer |
+| `maximumLeadsEnrichmentRecords`, `leadsEnrichmentDepartments`, `leadsMaxDomains` | Find people who work at the result sites (name, role, LinkedIn link, e-mail by the domain's pattern). `0` = off. $0.09 per lead |
+| `verifyLeadsEnrichmentEmails` | Check the e-mails found on the pages read. $0.09 per conclusive check |
 
 There are more fields on the Actor's page (https://apify.com/pomlabs/multi-engine-web-search); these are the main ones.
 
@@ -83,7 +86,7 @@ Give the URL with each claim. Search results are what the engines showed at that
 
 ## Cost check before big batches
 
-Cost is `queries x engines x pages x $0.0025` at most, more with page reading or AI answers. Above $5, tell the user the estimate and wait for a yes.
+Cost is `queries x engines x pages x $0.0025` at most, plus $0.002 per page read, $0.18 per AI assistant answer and $0.09 per lead or verified e-mail. Above $5, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

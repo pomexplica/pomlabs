@@ -1,6 +1,6 @@
 ---
 name: douyin-videos
-description: Reads Douyin (the Chinese TikTok) without a login or cookies: creator profiles with their latest posts, full video stats with comments and danmaku, videos that use a sound, the hot search boards and creator search by keyword. Use when the user wants Douyin creators, videos, comments or trends as JSON in English field names. Runs on Apify with the user's own APIFY_TOKEN; pay per result.
+description: "Reads Douyin (the Chinese TikTok) without a login or cookies: creator profiles with their latest posts, full video stats with comments and danmaku, videos that use a sound, the hot search boards and creator search by keyword. Use when the user wants Douyin creators, videos, comments or trends as JSON in English field names. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
 license: MIT
 ---
 

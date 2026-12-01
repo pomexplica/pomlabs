@@ -1,6 +1,6 @@
 ---
 name: bilibili-videos
-description: Reads Bilibili without a login: video search (also by the Chinese name of a brand), whole channels, video stats, comments and replies, danmaku (bullet comments with the second they appear), subtitles, category rankings and the trending list. Use when the user wants Bilibili videos, creators, reactions or trends as JSON. Runs on Apify with the user's own APIFY_TOKEN; pay per result.
+description: "Reads Bilibili without a login: video search (also by the Chinese name of a brand), whole channels, video stats, comments and replies, danmaku (bullet comments with the second they appear), subtitles, category rankings and the trending list. Use when the user wants Bilibili videos, creators, reactions or trends as JSON. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: reclame-aqui-complaints
-description: Reads Reclame Aqui, the Brazilian consumer complaints site: complaints with full text and company replies, reputation in five periods, search by name or CNPJ, segment rankings, Consumidor.gov.br data and optional AI theme analysis. Use when the user researches a Brazilian company's complaints. Runs on Apify with the user's own APIFY_TOKEN; pay per result.
+description: "Reads Reclame Aqui, the Brazilian consumer complaints site: complaints with full text and company replies, reputation in five periods, search by name or CNPJ, segment rankings, Consumidor.gov.br data and optional AI theme analysis. Use when the user researches a Brazilian company's complaints. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
 license: MIT
 ---
 

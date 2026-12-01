@@ -1,6 +1,6 @@
 ---
 name: social-search
-description: Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name in a city, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify with the user's own APIFY_TOKEN; pay per result.
+description: "Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name in a city, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs searches Facebook for posts, groups, people, pages a
 | | |
 | --- | --- |
 | Actor | `pomlabs~facebook-search-scraper` |
-| Price | the main events are $0.001 per post ($1 per 1,000), $0.001 per profile ($1 per 1,000), $0.001 per page ($1 per 1,000), $0.0005 per group post ($0.5 per 1,000), $0.002 per group or member ($2 per 1,000) and $0.0002 per comment or reply ($0.2 per 1,000); contact finding, AI labels and listing locations have their own small events listed on the Actor's page; errors and empty queries are free |
+| Price | the main events are $0.001 per post ($1 per 1,000), $0.001 per profile ($1 per 1,000), $0.001 per page ($1 per 1,000), $0.0005 per group post ($0.5 per 1,000), $0.002 per group or member ($2 per 1,000) and $0.0002 per comment or reply ($0.2 per 1,000); $0.005 per contact found, $0.0004 per AI label, $0.0006 per listing location, $0.0001 per post checked by a filter and $0.001 per group details row; errors and empty queries are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds to a minute for 20 to 100 results |
 

@@ -1,6 +1,6 @@
 ---
 name: post-comments
-description: Gets the comments of public Instagram Reels and posts as JSON: text, author, verified badge, likes, reply count, date and link, with optional replies. No Instagram login. Use when the user shares an Instagram post or Reel link and wants what people say, the most liked comments, questions or objections, sentiment, or every comment of a giveaway. Runs on Apify with the user's own APIFY_TOKEN; pay per comment delivered.
+description: "Gets the comments of public Instagram Reels and posts as JSON: text, author, verified badge, likes, reply count, date and link, with optional replies. No Instagram login. Use when the user shares an Instagram post or Reel link and wants what people say, the most liked comments, questions or objections, sentiment, or every comment of a giveaway. Runs on Apify with the user's own APIFY_TOKEN; pay per comment delivered."
 license: MIT
 ---
 

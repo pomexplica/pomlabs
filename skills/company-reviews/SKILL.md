@@ -1,6 +1,6 @@
 ---
 name: company-reviews
-description: Gets Trustpilot reviews of any company as JSON: rating, title, text, language, dates, likes, reviewer and the company's reply, with a free company row (TrustScore, total reviews, Trustpilot's AI summary). Also searches companies, browses categories and can run an AI pain-point analysis. Use when the user asks what customers say about a company, wants complaints or praise by star, language or date, wants to compare competitors, or track new reviews. Runs on Apify with the user's own APIFY_TOKEN; pay per review delivered.
+description: "Gets Trustpilot reviews of any company as JSON: rating, title, text, language, dates, likes, reviewer and the company's reply, with a free company row (TrustScore, total reviews, Trustpilot's AI summary). Also searches companies, browses categories and can run an AI pain-point analysis. Use when the user asks what customers say about a company, wants complaints or praise by star, language or date, wants to compare competitors, or track new reviews. Runs on Apify with the user's own APIFY_TOKEN; pay per review delivered."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs returns the Trustpilot reviews of companies, and can
 | | |
 | --- | --- |
 | Actor | `pomlabs~trustpilot-reviews-scraper` |
-| Price | $0.0005 per review delivered ($0.5 per 1,000); $0.00022 per company row ($0.23 per 1,000) for company search, categories and company info; review insights, AI pain-point analysis and contact emails have their own events listed on the Actor's page; the company row of the reviews mode is free |
+| Price | $0.0005 per review delivered ($0.5 per 1,000); $0.000225 per company row ($0.225 per 1,000) for company search, categories and company info; $0.018 per review insights row, $0.045 per AI pain-point analysis and $0.0009 per contact e-mail found, only when those options are on; the company row of the reviews mode is free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds for 40 reviews; longer for thousands |
 

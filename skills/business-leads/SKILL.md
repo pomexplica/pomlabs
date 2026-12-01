@@ -1,6 +1,6 @@
 ---
 name: business-leads
-description: Gets businesses from Google Maps by search, city, area or link: phone (mobile and WhatsApp flagged), website and its type, address, hours, rating, owner claim, with a free filter for businesses without a website, optional emails and social profiles from their sites and Brazilian company (CNPJ) data. Use when the user wants a list of local businesses, leads for outreach or a web agency, a competitor map, or the details of a place. Runs on Apify with the user's own APIFY_TOKEN; pay per place delivered.
+description: "Gets businesses from Google Maps by search, city, area or link: phone (mobile and WhatsApp flagged), website and its type, address, hours, rating, owner claim, with a free filter for businesses without a website, optional emails and social profiles from their sites, follower counts of those profiles, people who work there, verified e-mails, reviews, photos, a website audit with a prospect score, an AI competitor analysis and Brazilian company (CNPJ) data. Use when the user wants a list of local businesses, leads for outreach or a web agency, a competitor map or analysis, the reviews or details of a place. Runs on Apify with the user's own APIFY_TOKEN; pay per place delivered."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs searches Google Maps and returns businesses with the
 | | |
 | --- | --- |
 | Actor | `pomlabs~google-maps-business-leads` |
-| Price | $0.0036 per place delivered ($3.6 per 1,000); $0.0018 per contacts found (emails or social profiles from the website, only when found) ($1.8 per 1,000) and $0.0045 per Brazilian company record ($4.5 per 1,000) when those options are on; other options have their own events listed on the Actor's page; filters and errors are free |
+| Price | $0.0036 per place delivered ($3.6 per 1,000); $0.0018 per contacts found (emails or social profiles from the website, only when found) ($1.8 per 1,000) and $0.0045 per Brazilian company record ($4.5 per 1,000) when those options are on; $0.0018 per place page read for details; $0.00045 per review and per photo link; $0.0036 per website audited; $0.0225 per place in the AI competitor analysis; $0.09 per social profile read, per employee lead and per e-mail verified; filters and errors are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | About 1 s for 20 places; about 30 s for 100 places with website contacts |
 
@@ -63,7 +63,15 @@ The response is a JSON array with one object per place.
 | `withoutWebsite` | Free filter: only places with no website of their own |
 | `onlyMobilePhones`, `onlyWithPhone` | Free filters on the phone |
 | `minRating` | Free filter, like `4.5` |
-| Contacts and company data | Emails and social profiles from the website, and Brazilian CNPJ data, are separate switches on the Actor's page, charged only when something is found |
+| `extractContacts`, `companyData` | Emails and social profiles from the website, and Brazilian CNPJ data, charged only when something is found |
+| `scrapeSocialMediaProfiles`, `socialNetworks` | Open the Instagram, Facebook, YouTube, LinkedIn, TikTok and X profiles each place links to: followers, posts, bio, e-mails shown there. $0.09 per profile read |
+| `maxLeadsPerPlace` (0 to 10), `leadsDepartments` | People who work at each place, from public LinkedIn results: name, role, department, seniority, likely e-mail. $0.09 per lead |
+| `verifyEmails` | Check each e-mail found (syntax, mail server, disposable, role address, catch-all, mailbox). $0.09 per conclusive check |
+| `scrapePlaceDetails` | Owner description, all features, price per person, extra hours, order and menu links. $0.0018 per place |
+| `maxReviews`, `reviewsSort`, `reviewsStartDate` | Reviews per place, each as its own row with stars, text, date and owner reply. $0.00045 per review |
+| `maxImages` | Full-size photo links per place. $0.00045 per photo |
+| `websiteAudit` | Audit each business website (HTTPS, speed, mobile, SEO tags, site builder, pixels, booking tools) with a 0-100 website score, plus a 0-100 prospect score per place. $0.0036 per website audited |
+| `enableCompetitorAnalysis` | AI ranking of the places found with strengths and weaknesses quoting their Google reviews, and a free market overview row. Best with one focused search. $0.0225 per place analyzed |
 
 There are more fields on the Actor's page (https://apify.com/pomlabs/google-maps-business-leads); these are the main ones.
 
@@ -85,7 +93,7 @@ These are business listings that are public on Google Maps. Use them for what th
 
 ## Cost check before big batches
 
-Cost is `queries x maxResults x $0.0036` at most, plus $0.0018 per place with contacts found when that option is on. Above $5, tell the user the estimate and wait for a yes.
+Cost is `queries x maxResults x $0.0036` at most, plus $0.0018 per place with contacts found when that option is on, and the per-row prices in the table for reviews, photos, audits, AI analysis, social profiles, leads and verified e-mails (the last three are $0.09 each: 100 leads cost $9). Above $5, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
