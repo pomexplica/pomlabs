@@ -15,3 +15,7 @@ Full API (37 endpoints, OpenAPI): https://pom-data-api.pomlabs.workers.dev/opena
 ## Source and contact
 - Source repository: https://github.com/pomexplica/pomlabs (folder `dify-plugin/`)
 - Contact: pomexplica@gmail.com
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

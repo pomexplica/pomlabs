@@ -92,3 +92,7 @@ The response is a JSON array with one object per profile.
 ## Cost check before big batches
 
 Cost is `profiles x $0.0025`, plus $0.0063 per profile with About this account and $0.003 with Reels stats. Above 500 profiles, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

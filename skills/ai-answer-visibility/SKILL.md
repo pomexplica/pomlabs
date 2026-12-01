@@ -78,3 +78,7 @@ AI answers change from one run to the next. When reporting, say how many questio
 ## Cost check before big batches
 
 Cost is `prompts x engines x $0.03`. Above 100 answers ($3), tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

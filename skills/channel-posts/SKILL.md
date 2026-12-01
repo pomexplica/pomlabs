@@ -83,3 +83,7 @@ Only public channels are read, and only what Telegram shows on its public web pr
 ## Cost check before big batches
 
 Cost is `channels x maxPostsPerChannel x $0.001` at most, plus $0.001 per channel row. Above 5,000 posts ($5), tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

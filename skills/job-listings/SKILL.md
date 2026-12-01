@@ -103,3 +103,7 @@ Salary can be missing on a job: not every posting shows one. Say so when summari
 ## Cost check before big batches
 
 Cost is about `jobs x $0.0001`, plus the extras that are on. `includeContacts` is the expensive one ($0.045 per job with an e-mail found): above 100 jobs with contacts ($4.50), tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

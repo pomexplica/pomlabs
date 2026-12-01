@@ -105,3 +105,7 @@ Comment, danmaku, transcript and channel rows have their own fields, listed on t
 ## Cost check before big pulls
 
 Cost is roughly `videos x $0.00007 + comments x $0.0006 + danmaku rows x $0.0001`. Above $5, tell the user the estimate and wait for a yes. Pass `maxTotalChargeUsd` to cap a run.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

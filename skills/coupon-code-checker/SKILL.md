@@ -75,3 +75,7 @@ A code that works on the checking account can still be limited to some buyers (f
 ## Cost check before big batches
 
 Cost is `codes x $0.01`, and runs go at a human pace. More than 20 codes: split into runs and tell the user it takes about 15 s per code.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

@@ -81,3 +81,7 @@ An ad shown for many days is a hint that it works, not proof. The Transparency C
 ## Cost check before big batches
 
 Cost is `advertisers x maxAdsPerAdvertiser x $0.0015` at most. Above $5 (about 3,300 ads), tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

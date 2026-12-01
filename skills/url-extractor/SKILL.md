@@ -83,3 +83,7 @@ For a URL the Actor cannot read, the result is one item with `status: "error"` a
 ## Cost check before big batches
 
 The cost is whatever the matching scrapers charge for `maxItems` items per URL, times the number of URLs. Estimate it from that scraper's page, and above $5 tell the user and wait for a yes. Pass `maxTotalChargeUsd` to cap a run.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

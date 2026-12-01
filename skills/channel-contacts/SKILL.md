@@ -83,3 +83,7 @@ Only emails the creator wrote publicly are returned. `hasHiddenBusinessEmail` me
 ## Cost check before big batches
 
 Cost is `channels x $0.001` plus `$0.004` per email found. Above $5, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

@@ -81,3 +81,7 @@ Prices are in Brazilian reais. Only Shopee Brazil is read.
 ## Cost check before big batches
 
 Cost is `queries x maxResults x` the event price (products $0.0003, reviews $0.0015, shops $0.003) at most. Above $5, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

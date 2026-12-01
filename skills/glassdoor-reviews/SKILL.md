@@ -123,3 +123,7 @@ AI analysis: `summary`, `complaintThemes` (theme, severity 1-5, `reviewsMentioni
 ## Cost check before big batches
 
 Cost is about `reviews x $0.00004` plus `$0.0009` per company, plus `$0.045` per company with `aiAnalysis` and `$0.0043` per Community item. Community and AI analysis are the expensive parts: above $2 estimated, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

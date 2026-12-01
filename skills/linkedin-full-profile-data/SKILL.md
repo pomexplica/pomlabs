@@ -89,3 +89,7 @@ Without `liAt`, `notAvailableWithoutLogin` lists what needs a login (the test sh
 ## Cost check before big batches
 
 Cost is `profiles x $0.0036` at most for the public path (more with `liAt`, the Actor's account or `findEmail`). Above $5, tell the user the estimate and wait for a yes. Pass `maxTotalChargeUsd` to cap a run.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

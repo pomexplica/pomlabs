@@ -112,3 +112,7 @@ Google Trends values are relative (100 = the peak in that period and place), not
 ## Cost check before big batches
 
 Cost is `keywords x $0.002`, plus `trending topics x $0.0009`. Above 2,000 keywords ($4), tell the user the estimate and wait for a yes. Cap a run with `maxTotalChargeUsd`.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

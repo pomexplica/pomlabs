@@ -87,3 +87,7 @@ These are public results that match a search, not a complete census. Say how man
 ## Cost check before big batches
 
 Cost is `queries x maxResults x $0.001` at most for posts, and more with comments, contacts or labels on. Above $5, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

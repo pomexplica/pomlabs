@@ -91,3 +91,7 @@ The file lives in the run's key-value store in the user's Apify account and foll
 ## Cost check before big batches
 
 A short clip costs $0.005 ($0.015 on YouTube). A long video costs more: about `$0.004 x (size in MB / 10)` on top. Above 50 videos, or for any video longer than 30 minutes, tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

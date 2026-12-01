@@ -92,3 +92,7 @@ The response is a JSON array with one object per URL, in input order.
 ## Cost check before big batches
 
 Estimate before running more than 50 videos: YouTube is `videos x $0.003`; social is `videos x $0.01` plus `$0.008` per extra minute. Tell the user the estimate and wait for a yes.
+
+## Support, feedback and requests
+
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
