@@ -96,7 +96,7 @@ The response is a JSON array with one object per link. `fileUrl` is a signed lin
 | `streamable` | Fragmented MP4 that plays while it downloads; free when used alone |
 | `subtitles`, `subtitleLanguages`, `subtitleFormat` | Also save the video's subtitles (up to 5 languages) as `srt` (default), `vtt`, `ass`, `txt` or `json` |
 | `transcript`, `transcriptLanguage`, `transcriptMode` | Also transcribe the speech of each saved file; `transcriptMode: fallback` uses the video's own subtitles when it has them and runs speech-to-text only when it has none |
-| `includeHistorical` | Instagram Stories: also return stories that already expired, from the Actor's archive, with a permanent media link |
+| `includeHistorical` | Instagram Stories: also return stories that already expired, from the Actor's archive and the ~48 h cache of public story viewers, with a permanent media link; every story carries `archiveCoverage` (since when and how many we hold for that account) |
 | `maxFileSizeMb`, `maxMinutes` | Default 1,000 MB and no duration limit. Bigger or longer videos are skipped and not charged. Lower them to bound the cost |
 | `residentialProxy` | `disabled` (default) never pays per MB; `fallback` retries through a residential IP when every server route is blocked ($0.012 per MB). `region` fetches videos only available in one country, also billed per MB |
 | `s3Bucket` and the S3 fields; `googleCloudBucketName`; `azureContainerName`; `digitalOceanBucketName` | Also copy each file to the user's own S3 or S3-compatible storage, Google Cloud Storage, Azure Blob or DigitalOcean Spaces. Keys are secret fields |
