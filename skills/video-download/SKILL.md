@@ -87,6 +87,7 @@ The response is a JSON array with one object per link. `fileUrl` is a signed lin
 | `audio` | `video` (default, with sound), `none` (muted MP4) or `only` (just the sound) |
 | `audioFormat`, `audioBitrate` | With `audio: only`: `m4a` (default, the original track), `mp3`, `wav`, `aac`, `aiff`, `alac`, `flac`, `mka`, `ogg`, `opus`, `vorbis`; bitrate 64 to 320 kbps |
 | `audioLanguage` | Dubbed audio track of a YouTube video, e.g. `en`, `es` |
+| `dubLanguage` | Dubbed version of an Instagram Reel translated with Meta AI: a language code (`pt`, `es`, `hi`), several, or `all`. One MP4 per language, each charged as a file; a Reel without that language answers so and is not charged. `mode: info` lists `dubLanguagesAvailable` |
 | `videoFormat` | `mp4` (default), `mkv`, `mov`, `webm`, `avi`, `flv` |
 | `clipStart`, `clipEnd` | Seconds or `mm:ss`. Downloads only that part. Works best on YouTube and X |
 | `compatibleMp4` | `true` (default) prefers H.264 with AAC, which plays everywhere; conversion is charged per minute only when the platform has no H.264 version |
