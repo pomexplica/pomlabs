@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs returns the reviews of Amazon products, one row per 
 | | |
 | --- | --- |
 | Actor | `pomlabs~amazon-reviews-deep` |
-| Price | $0.0015 per review delivered ($1.5 per 1,000); product and summary rows, wrong ASINs and blocked requests are free |
+| Price | $0.001 per review delivered ($1 per 1,000; less on paid Apify plans); product and summary rows, wrong ASINs and blocked requests are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds for a few dozen reviews; larger pulls take longer |
 
@@ -85,7 +85,7 @@ On Amazon.com.br the Actor reads the full review list with every filter. On the 
 
 ## Cost check before big batches
 
-Cost is `products x maxReviewsPerProduct x $0.0015` at most. Above $5 (about 3,300 reviews), tell the user the estimate and wait for a yes.
+Cost is `products x maxReviewsPerProduct x $0.001` at most. Above $5 (about 5,000 reviews), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

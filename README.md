@@ -30,7 +30,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`page-history`](skills/page-history/SKILL.md) | "What did this pricing page say a year ago?" · "When did this competitor change its terms?" | Wayback Machine, Arquivo.pt, archive.today, Common Crawl | $0.0025 per version |
 | [`nsfw-image-detector`](skills/nsfw-image-detector/SKILL.md) | "Check these uploaded images for nudity or violence" · "Tag these product photos by content" | Any public image URL | $0.002 per image |
 | [`coupon-code-checker`](skills/coupon-code-checker/SKILL.md) | "Which of these Mercado Livre coupon codes still work?" · "Is this Amazon Brazil promo code valid?" | Mercado Livre, Amazon Brazil | $0.01 per code |
-| [`product-reviews`](skills/product-reviews/SKILL.md) | "What do buyers complain about in this Amazon product?" · "Get the 1-star reviews of `<ASIN>`" | Amazon | $0.0015 per review |
+| [`product-reviews`](skills/product-reviews/SKILL.md) | "What do buyers complain about in this Amazon product?" · "Get the 1-star reviews of `<ASIN>`" | Amazon | $0.001 per review |
 | [`sold-listings`](skills/sold-listings/SKILL.md) | "What did this item actually sell for on eBay?" · "Sold prices of used iPhone 13 in the last 90 days" | eBay | $0.002 per sold listing |
 | [`email-verification`](skills/email-verification/SKILL.md) | "Which of these emails are deliverable?" · "Clean this lead list before sending" | Any email address | $0.00085 per conclusive email |
 | [`page-posts`](skills/page-posts/SKILL.md) | "What has this Facebook page posted this month?" · "Get the comments of this page's last posts" | Facebook pages | $0.002 per post |
