@@ -60,7 +60,7 @@ The response is a JSON array with one object per code.
 
 `code`, `status` (`valid`, `expired`, `invalid`, `exists_not_applicable`; charged only for these four), `valid`, `message`, `storeMessage` (the store's own words, in Portuguese), `discount`, `discountPercent`, `appliesTo`, `minimumPurchaseBRL`, `maxDiscountBRL`, `expiresAt`, `eligibleProductsUrl`, `checkedAt`.
 
-A code that works on the checking account can still be limited to some buyers (first purchase, selected products); quote `storeMessage` and `appliesTo` instead of promising the discount.
+A code that works in the checker can still be limited to some buyers (first purchase, selected products); quote `storeMessage` and `appliesTo` instead of promising the discount.
 
 ## When something fails
 
@@ -70,7 +70,7 @@ A code that works on the checking account can still be limited to some buyers (f
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | `status` `rate_limited` | The hourly or daily check limit of the store account was reached | Not charged; tell the user and try later |
-| `status` `validator_offline` or `invalid_input` | The checking account is offline, or the code is not 3 to 30 letters and digits | Not charged; fix the code or try later |
+| `status` `validator_offline` or `invalid_input` | The checker is offline, or the code is not 3 to 30 letters and digits | Not charged; fix the code or try later |
 
 ## Cost check before big batches
 
