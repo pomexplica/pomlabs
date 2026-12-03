@@ -41,6 +41,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`web-search`](skills/web-search/SKILL.md) | "Search Google, Bing and DuckDuckGo for `<query>` and compare" · "Read the top results as Markdown" | Google, Bing, DuckDuckGo, Brave and others | $0.0025 per engine answered |
 | [`photo-geolocation`](skills/photo-geolocation/SKILL.md) | "Where was this photo taken?" · "Estimate the location of this video" | Any public photo or video URL | $0.0225 per photo or video |
 | [`marketplace-search-br`](skills/marketplace-search-br/SKILL.md) | "Find the cheapest air fryer on Shopee Brazil" · "Get the reviews of this Shopee product" | Shopee Brazil | $0.0003 per product |
+| [`marketplace-latam`](skills/marketplace-latam/SKILL.md) | "Compare the price of an air fryer in Mexico and Brazil on Mercado Libre" · "Get the reviews and questions of this Mercado Libre product" | Mercado Libre, 18 countries | $0.0009 to $0.0018 per listing |
 | [`channel-posts`](skills/channel-posts/SKILL.md) | "What did this Telegram channel post this week?" · "Search a public channel for `<word>`" | Telegram public channels | $0.001 per post |
 | [`company-reviews`](skills/company-reviews/SKILL.md) | "What do customers say about `<company>` on Trustpilot?" · "Get this year's 1-star reviews" | Trustpilot | $0.0005 per review |
 | [`channel-contacts`](skills/channel-contacts/SKILL.md) | "Find the business email of these YouTube channels" · "List channels about `<topic>` with contacts" | YouTube | $0.001 per channel; $0.004 per email |

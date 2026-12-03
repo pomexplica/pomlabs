@@ -44,6 +44,7 @@
       "description": "Product prices, sales, sellers and coupon codes.",
       "skills": [
         "marketplace-products",
+        "marketplace-latam",
         "coupon-code-checker"
       ]
     },
