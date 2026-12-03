@@ -1,6 +1,6 @@
 ---
 name: marketplace-latam
-description: "Gets Mercado Libre (Mercado Livre) data from 18 Latin American countries without login: searches with every filter (price, condition, free or Full shipping, official stores, discount, category, sort), whole categories, product pages with the buy-box winner and the other offers, stock, variations and shipping, reviews by stars, questions and answers, seller and official store profiles with their listings, category tree, best sellers, deals, search suggestions and a market report with price quartiles and top sellers' share. Use when the user asks for Mercado Libre prices, wants to compare a product across countries, research a niche or a seller, read reviews or questions, or shares a Mercado Libre link. Runs on Apify with the user's own APIFY_TOKEN; pay per row delivered."
+description: "Gets Mercado Libre (Mercado Livre) data from 18 Latin American countries without login: searches with every filter (price, condition, free or Full shipping, official stores, discount, category, MercadoLider, newest), shipping to a postal code, new-listing and price-change monitoring, whole categories, product pages with the buy-box winner and the other offers, stock, variations and shipping, reviews by stars, questions and answers, seller and official store profiles with their listings, category tree, best sellers, deals, search suggestions and a market report with price quartiles and top sellers' share. Use when the user asks for Mercado Libre prices, wants to compare a product across countries, research a niche or a seller, read reviews or questions, or shares a Mercado Libre link. Runs on Apify with the user's own APIFY_TOKEN; pay per row delivered."
 license: MIT
 ---
 
@@ -56,8 +56,11 @@ The response is a JSON array: one object per listing, product, review, question,
 | `mode` | `auto` (default: a product link gets the product, a seller link the seller, words a search), `search`, `product`, `reviews`, `questions`, `seller`, `categories`, `bestsellers`, `deals`, `market`, `suggestions` |
 | `queries` | Keywords; product links or ids (`MLB-4049279695`, `/p/MLB52845211`); store or seller links, ids or nicknames; the start of a keyword for suggestions. Up to 50 |
 | `countries` | `MLB` Brazil, `MLA` Argentina, `MLM` Mexico, `MLC` Chile, `MCO` Colombia, `MPE` Peru, `MLU` Uruguay and 11 more; each keyword runs in each country. `country` with an ISO code (`MX`, `BR`) also works |
-| `maxItems` | Rows per query and country, up to 2,000 (default 50). This is the cost cap: always set it |
-| `sortBy`, `condition` | `relevance`, `price_asc`, `price_desc`; `new`, `used`, `refurbished` |
+| `maxItems` | Rows per query and country, up to 5,000 (default 50); above 2,000 the search is read price band by price band, cheapest first. This is the cost cap: always set it |
+| `sortBy`, `condition` | `relevance`, `price_asc`, `price_desc`, `newest`; `new`, `used`, `refurbished` |
+| `mercadoLiderOnly`, `publishedTodayOnly` | Only top-rated (MercadoLider) sellers; only listings published today |
+| `zipCode` | Each listing and product row gets `shippingByZip`: city, shipping options, prices and delivery dates for that postal code |
+| `onlyNew`, `trackPriceChanges` | Monitor for scheduled runs: only listings not returned before; listings come back when the price moved (`previousPrice`, `priceChangePercent`). `stateKey` names separate monitors, `minPriceChangePercent` ignores small moves. Nothing new: one free `no_new` row |
 | `minPrice`, `maxPrice`, `minDiscount` | Price range and minimum discount % |
 | `freeShippingOnly`, `fullShippingOnly`, `officialStoresOnly` | Site filters |
 | `minRating`, `minSold`, `excludeKeywords`, `interestFreeOnly` | Filters on the rows returned |
