@@ -102,7 +102,7 @@ The response is a JSON array with one object per link. `fileUrl` is a signed lin
 | `residentialProxy` | `disabled` (default) never pays per MB; `fallback` retries through a residential IP when every server route is blocked ($0.012 per MB). `region` fetches videos only available in one country, also billed per MB |
 | `s3Bucket` and the S3 fields; `googleCloudBucketName`; `azureContainerName`; `digitalOceanBucketName` | Also copy each file to the user's own S3 or S3-compatible storage, Google Cloud Storage, Azure Blob or DigitalOcean Spaces. Keys are secret fields |
 
-The Actor also accepts `youtubeCookies` and `instagramCookies` (the user's own session, for age-restricted or members-only videos), `filenameTemplateParts` for the saved file name, `apifyKeyValueStore` to keep files in a named store, and can write each result into Notion, Todoist, Slack or another MCP connector the user authorized in the Apify Console (`outputConnector`, `deliverTarget`, `deliverMode`, `deliverMaxItems`).
+The Actor also accepts `youtubeCookies` and `instagramCookies` (the user's own session, for age-restricted or members-only videos; sent only through a residential IP or `customProxyUrl`, and a file over 10 MB that needs them requires `residentialProxy: fallback`), `filenameTemplateParts` for the saved file name, `apifyKeyValueStore` to keep files in a named store, and can write each result into Notion, Todoist, Slack or another MCP connector the user authorized in the Apify Console (`outputConnector`, `deliverTarget`, `deliverMode`, `deliverMaxItems`).
 
 ## Output fields worth keeping
 
