@@ -1,6 +1,6 @@
 ---
 name: email-verification
-description: "Verifies email addresses without sending a message: syntax, mail server, a real mailbox check, catch-all domains, disposable and role addresses, provider and typo fixes (Yahoo and Outlook by account lookup). Use when the user has a list of emails to clean, wants to know if an address exists before outreach, or wants to cut bounces. Runs on Apify with the user's own APIFY_TOKEN; pay per conclusive result."
+description: "Verifies email addresses without sending a message: syntax, mail server, a real mailbox check, catch-all domains, disposable and role addresses, provider and typo fixes (Yahoo and Outlook by account lookup). Use when the user has a list of emails to clean, wants to know if an address exists before outreach, or wants to cut bounces. Runs on Apify with the user's own APIFY_TOKEN; pay per email checked."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs checks email addresses in bulk and returns a status 
 | | |
 | --- | --- |
 | Actor | `pomlabs~email-verifier` |
-| Price | $0.00085 per email with a conclusive result ($0.85 per 1,000); `unknown` results and syntax errors are free |
+| Price | $0.00085 per email checked ($0.85 per 1,000), `unknown` results included; free: syntax errors and emails we could not check because our SMTP exit was down (reason `proxy_error` or `no_smtp_exit`) |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds for a short list; large lists take minutes (one connection at a time per mail provider) |
 
@@ -68,7 +68,7 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/email-verif
 
 `email`, `status` (`valid`, `invalid`, `catch_all`, `disposable`, `role` or `unknown`), `reason`, `reasonText`, `provider`, `isDisposable`, `isRole`, `isCatchAll`, `mxFound`, `smtpCode`, `didYouMean`, `score`.
 
-Explain the statuses to the user: `catch_all` means the domain accepts any address, so the mailbox cannot be confirmed; `unknown` means the server did not answer (not charged) and the address can be retried later. Do not call a `catch_all` or `unknown` address valid.
+Explain the statuses to the user: `catch_all` means the domain accepts any address, so the mailbox cannot be confirmed; `unknown` means the server did not confirm or deny (charged, unless the reason is `proxy_error` or `no_smtp_exit`) and the address can be retried later. Do not call a `catch_all` or `unknown` address valid.
 
 ## When something fails
 
@@ -77,7 +77,7 @@ Explain the statuses to the user: `catch_all` means the domain accepts any addre
 | HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
-| Many `unknown` results | Mail servers that greylist, time out or block checks | Retry those later; they are free |
+| Many `unknown` results | Mail servers that greylist, time out or block checks | Retry those later; only `proxy_error` and `no_smtp_exit` ones are free |
 | Every address of one domain is `catch_all` | The domain accepts anything | Report it as unconfirmed, not valid |
 
 ## Cost check before big batches

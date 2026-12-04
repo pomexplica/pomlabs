@@ -32,7 +32,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`coupon-code-checker`](skills/coupon-code-checker/SKILL.md) | "Find me a Mercado Livre coupon that works" · "Which of these Mercado Livre coupon codes still work?" · "Is this Amazon Brazil promo code valid?" | Mercado Livre, Amazon Brazil | $0.01 per code |
 | [`product-reviews`](skills/product-reviews/SKILL.md) | "What do buyers complain about in this Amazon product?" · "Get the 1-star reviews of `<ASIN>`" | Amazon | $0.001 per review |
 | [`sold-listings`](skills/sold-listings/SKILL.md) | "What did this item actually sell for on eBay?" · "Sold prices of used iPhone 13 in the last 90 days" | eBay | $0.002 per sold listing |
-| [`email-verification`](skills/email-verification/SKILL.md) | "Which of these emails are deliverable?" · "Clean this lead list before sending" | Any email address | $0.00085 per conclusive email |
+| [`email-verification`](skills/email-verification/SKILL.md) | "Which of these emails are deliverable?" · "Clean this lead list before sending" | Any email address | $0.00085 per email checked |
 | [`page-posts`](skills/page-posts/SKILL.md) | "What has this Facebook page posted this month?" · "Get the comments of this page's last posts" | Facebook pages | $0.002 per post |
 | [`social-search`](skills/social-search/SKILL.md) | "What are people posting on Facebook about `<topic>`?" · "Find buy-and-sell listings for bikes in my city" | Facebook search, groups, Marketplace | $0.001 per post, profile or page |
 | [`ad-library`](skills/ad-library/SKILL.md) | "Which ads is this competitor running on Google?" · "Show the YouTube ads of `<advertiser>`" | Google Ads Transparency Center | $0.0015 per ad |
