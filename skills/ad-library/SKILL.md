@@ -60,11 +60,11 @@ The response is a JSON array with one object per ad.
 
 | Field | Meaning |
 | --- | --- |
-| `advertisers` (required) | Domains (`nike.com`), advertiser names, advertiser ids (`AR...`) or Transparency Center links |
+| `advertisers` (required) | Domains (`nike.com`), advertiser names, advertiser ids (`AR...`) or Transparency Center links. `searchQuery`, `queries`, `keywords`, `domains`, `advertiserIds` and `startUrls` are accepted too |
 | `region` | 2-letter country code (`US`, `GB`, `DE`...) or `anywhere`. Always set it |
 | `maxAdsPerAdvertiser` | Default 40; `0` = all. This is the cost cap: always set it, big advertisers have hundreds of thousands of ads |
 | `format` | Only `text`, `image` or `video` ads |
-| `platform` | Only ads shown on one Google platform |
+| `platform` | Only ads shown on one Google platform (`google_search`, `youtube`, `google_shopping`, `google_maps`, `google_play`; `SEARCH`, `MAPS`... work too) |
 | `dateFrom`, `dateTo` | Only ads shown in this date range (`YYYY-MM-DD`) |
 | `activeOnly`, `minDaysShown` | Only ads still running, or running for at least N days |
 | `includeDetails` | Opens each ad: regions with dates, platforms, targeting, variations |
@@ -76,7 +76,7 @@ The response is a JSON array with one object per ad.
 | `onlyNewAds`, `monitorName` | Only ads not delivered before, for scheduled watching |
 | `includeKeywords`, `excludeKeywords` | Keep or drop ads by words in the advertiser name, domain or ad copy |
 | `excludeAdvertiserIds`, `excludeDomains` | Drop these advertisers or domains from the results |
-| `includeRawData`, `excludeEmptyFields` | Add the raw record of each ad, or leave empty fields out for compact output |
+| `includeRawData`, `excludeEmptyFields`, `compact` | Add the raw record of each ad, leave empty fields out, or return short rows without the long blocks (`variations`, `regionStats`, `targeting`) |
 | `urlsFromFile` | Link to a txt, csv or Google Sheet with the advertisers or links to read |
 | `resultType` | `advertisers` lists the advertisers behind a name or domain |
 | `topic` | `POLITICAL` returns election ads with spend and impressions (needs one country) |
@@ -85,9 +85,11 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/google-ads-
 
 ## Output fields worth keeping
 
-`advertiserName`, `advertiserId`, `adId`, `format`, `firstShown`, `lastShown`, `daysShown`, `adUrl`, `previewUrl`, `imageUrl`, `domain`, `region`, `totalAdsRange`.
+`advertiserName`, `advertiserId`, `advertiserLegalName`, `advertiserCountry`, `advertiserVerified` (identity verified by Google), `adId`, `format`, `firstShown`, `lastShown`, `daysShown`, `adUrl`, `previewUrl`, `imageUrl`, `domain`, `region`, `totalAdsRange`.
 
 With the extras on, rows also carry `adText`, `imageText`, `transcript`, `analysis`; political ads carry `spend` and `impressions`.
+
+With `resultType: advertisers` each row also says how it matched (`matchedQuery`, `matchedVia`, `matchedDomain`). Dynamic search ads, whose headline Google builds on the fly, are marked `headlineDynamic`.
 
 An ad shown for many days is a hint that it works, not proof. Spend and impressions exist only for political ads, and clicks are never shown, so do not claim them.
 
