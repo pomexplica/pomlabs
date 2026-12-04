@@ -74,6 +74,10 @@ The response is a JSON array with one object per ad.
 | `analyzeAds` | Hook, offer, angle, persona and call to action (charged per ad) |
 | `downloadMedia` | Stores ad images and returns permanent links |
 | `onlyNewAds`, `monitorName` | Only ads not delivered before, for scheduled watching |
+| `includeKeywords`, `excludeKeywords` | Keep or drop ads by words in the advertiser name, domain or ad copy |
+| `excludeAdvertiserIds`, `excludeDomains` | Drop these advertisers or domains from the results |
+| `includeRawData`, `excludeEmptyFields` | Add the raw record of each ad, or leave empty fields out for compact output |
+| `urlsFromFile` | Link to a txt, csv or Google Sheet with the advertisers or links to read |
 | `resultType` | `advertisers` lists the advertisers behind a name or domain |
 | `topic` | `POLITICAL` returns election ads with spend and impressions (needs one country) |
 
