@@ -71,7 +71,7 @@ curl -sS -X POST \
 
 `code`, `status` (`valid`, `expired`, `invalid`, `exists_not_applicable`; charged only for these four), `valid`, `message`, `storeMessage` (the store's own words, in Portuguese), `discount`, `discountPercent`, `appliesTo`, `minimumPurchaseBRL`, `maxDiscountBRL`, `expiresAt`, `eligibleProductsUrl`, `checkedAt`, `cached`, `history` (times checked, first and last time it worked, when it stopped).
 
-When finding: `source`, `sourceUrl`, `listedDiscount` (where the code was listed). With `productUrl`: `appliesToProduct` (`true`, `false`, or `null` when it cannot tell), `appliesReason`, and `product` with the coupons the page offers.
+When finding: `source`, `sourceUrl`, `listedDiscount` (where the code was listed). With `productUrl`: `appliesToProduct` (`true`, `false`, or `null` when it cannot tell), `appliesReason`, and `product` with the coupons the page offers. `true` means the page lists the coupon or the product is in the coupon's list of eligible products.
 
 A code that works in the checker can still be limited to some buyers (first purchase, selected products); quote `storeMessage` and `appliesTo` instead of promising the discount.
 
