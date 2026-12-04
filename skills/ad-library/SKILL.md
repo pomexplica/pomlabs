@@ -1,6 +1,6 @@
 ---
 name: ad-library
-description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview and image links. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
+description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview, image and video links, ad copy, video transcripts, AI marketing analysis, political ad spend and a new-ads monitor. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, what they say, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Pom Labs returns the ads an advertiser runs on Google, from t
 | | |
 | --- | --- |
 | Actor | `pomlabs~google-ads-transparency-scraper` |
-| Price | $0.0015 per ad delivered ($1.5 per 1,000); names that match nothing, advertisers with no ads and blocked requests are free |
+| Price | $0.0015 per ad delivered ($0.0008 on higher Apify plans); optional extras: video transcript $0.01, text read from an image $0.003, AI analysis $0.005 each; names that match nothing, advertisers with no ads and blocked requests are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds to a minute for 20 to 100 ads |
 
@@ -44,7 +44,14 @@ If the token is missing, stop and tell the user exactly that. Do not fall back t
 curl -sS -X POST \
   "https://api.apify.com/v2/acts/pomlabs~google-ads-transparency-scraper/run-sync-get-dataset-items?timeout=280" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
-  -d '{"advertisers":["mercadolivre.com.br"],"region":"BR","maxAdsPerAdvertiser":20}'
+  -d '{"advertisers":["nike.com"],"region":"US","maxAdsPerAdvertiser":20}'
+
+# video ads with ad copy, speech and a marketing reading
+#   -d '{"advertisers":["grammarly.com"],"region":"US","format":"video","maxAdsPerAdvertiser":5,"includeAdText":true,"transcribeVideos":true,"analyzeAds":true}'
+# which advertisers are behind a brand name
+#   -d '{"advertisers":["nike"],"region":"US","resultType":"advertisers"}'
+# election ads with spend and impressions
+#   -d '{"advertisers":["actblue.com"],"region":"US","topic":"POLITICAL","maxAdsPerAdvertiser":10}'
 ```
 
 The response is a JSON array with one object per ad.
@@ -54,11 +61,21 @@ The response is a JSON array with one object per ad.
 | Field | Meaning |
 | --- | --- |
 | `advertisers` (required) | Domains (`nike.com`), advertiser names, advertiser ids (`AR...`) or Transparency Center links |
-| `region` | 2-letter country code (`BR`, `US`, `DE`...) or `anywhere`. Default `BR` |
+| `region` | 2-letter country code (`US`, `GB`, `DE`...) or `anywhere`. Always set it |
 | `maxAdsPerAdvertiser` | Default 40; `0` = all. This is the cost cap: always set it, big advertisers have hundreds of thousands of ads |
 | `format` | Only `text`, `image` or `video` ads |
 | `platform` | Only ads shown on one Google platform |
 | `dateFrom`, `dateTo` | Only ads shown in this date range (`YYYY-MM-DD`) |
+| `activeOnly`, `minDaysShown` | Only ads still running, or running for at least N days |
+| `includeDetails` | Opens each ad: regions with dates, platforms, targeting, variations |
+| `includeAdText` | Headline, description, button, display URL and landing page |
+| `ocrImageAds` | Words written on image ads (charged per ad read) |
+| `transcribeVideos` | Speech of video ads as text (charged per video) |
+| `analyzeAds` | Hook, offer, angle, persona and call to action (charged per ad) |
+| `downloadMedia` | Stores ad images and returns permanent links |
+| `onlyNewAds`, `monitorName` | Only ads not delivered before, for scheduled watching |
+| `resultType` | `advertisers` lists the advertisers behind a name or domain |
+| `topic` | `POLITICAL` returns election ads with spend and impressions (needs one country) |
 
 There are more fields on the Actor's page (https://apify.com/pomlabs/google-ads-transparency-scraper); these are the main ones.
 
@@ -66,7 +83,9 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/google-ads-
 
 `advertiserName`, `advertiserId`, `adId`, `format`, `firstShown`, `lastShown`, `daysShown`, `adUrl`, `previewUrl`, `imageUrl`, `domain`, `region`, `totalAdsRange`.
 
-An ad shown for many days is a hint that it works, not proof. The Transparency Center shows no spend, clicks or targeting, so do not claim them.
+With the extras on, rows also carry `adText`, `imageText`, `transcript`, `analysis`; political ads carry `spend` and `impressions`.
+
+An ad shown for many days is a hint that it works, not proof. Spend and impressions exist only for political ads, and clicks are never shown, so do not claim them.
 
 ## When something fails
 
@@ -80,7 +99,7 @@ An ad shown for many days is a hint that it works, not proof. The Transparency C
 
 ## Cost check before big batches
 
-Cost is `advertisers x maxAdsPerAdvertiser x $0.0015` at most. Above $5 (about 3,300 ads), tell the user the estimate and wait for a yes.
+Ads cost `advertisers x maxAdsPerAdvertiser x $0.0015` at most, plus the extras per ad when they are on. Above $5 (about 3,300 ads), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
