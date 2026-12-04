@@ -15,7 +15,7 @@ One Apify Actor by Pom Labs tries each code on a real store account and reports 
 | Actor | `pomlabs~mercadolivre-coupon-checker` |
 | Price | $0.01 per code checked |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | 5 to 15 s per code (26 to 89 s per run of 3 codes in our runs); daily limit per store |
+| Typical time | 5 to 15 s per code (26 to 89 s per run of 3 codes in our runs); up to 40 codes per hour per store |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/mercadolivre-coupon-checker if they matter to the user.
 
