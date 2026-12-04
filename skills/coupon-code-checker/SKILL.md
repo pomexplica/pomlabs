@@ -1,12 +1,12 @@
 ---
 name: coupon-code-checker
-description: Checks whether Mercado Livre or Amazon Brazil coupon codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), checked live in the store. Use when the user has promo codes for Mercado Livre or Amazon.com.br and wants to know which ones work before sharing or using them, or wants to validate a coupon list for a deals site. Runs on Apify with the user's own APIFY_TOKEN; pay per code.
+description: Finds coupon codes that work now and checks whether Mercado Livre or Amazon Brazil codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), plus the history of each code and whether it applies to a Mercado Livre product link. Use when the user wants a coupon for Mercado Livre or Amazon.com.br, has promo codes and wants to know which ones work, or wants to validate a coupon list for a deals site. Runs on Apify with the user's own APIFY_TOKEN; pay per code.
 license: MIT
 ---
 
-# Coupon code checker (Mercado Livre, Amazon Brazil)
+# Coupon code finder and checker (Mercado Livre, Amazon Brazil)
 
-One Apify Actor by Pom Labs tries each code on a real store account and reports what the store answers. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Pom Labs tries each code on a real store account and reports what the store answers. With no codes, it first finds candidate codes in public coupon sites and in its own history. This skill is written and maintained by Pom Labs, the author of the Actor.
 
 ## Quick reference
 
@@ -48,17 +48,30 @@ curl -sS -X POST \
 
 The response is a JSON array with one object per code.
 
+Find coupons (no codes) for one product:
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~mercadolivre-coupon-checker/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"store":"mercadolivre","maxCodes":10,"productUrl":"<mercadolivre.com.br product page>"}'
+```
+
 ## Input fields
 
 | Field | Meaning |
 | --- | --- |
 | `store` | `mercadolivre` (default) or `amazon` (Amazon.com.br) |
-| `codes` (required) | Codes, letters and digits, 3 to 30 characters; case and spaces do not matter |
-| `maxCodes` | Safety limit per run, default 20 |
+| `codes` | Codes, letters and digits, 3 to 30 characters; case and spaces do not matter. Leave it out to find codes |
+| `maxCodes` | Safety limit per run, default 20; also how many found codes are checked (up to 5 on Amazon) |
+| `maxCacheAgeHours` | Accept an answer the store gave within this many hours (0 to 24); it returns at once with `cached: true`. Default: 0 for your codes, 6 when finding. A cached answer is charged like a live one |
+| `productUrl` | Mercado Livre product page: each row says whether the coupon applies to it. Cart links cannot be read |
 
 ## Output fields worth keeping
 
-`code`, `status` (`valid`, `expired`, `invalid`, `exists_not_applicable`; charged only for these four), `valid`, `message`, `storeMessage` (the store's own words, in Portuguese), `discount`, `discountPercent`, `appliesTo`, `minimumPurchaseBRL`, `maxDiscountBRL`, `expiresAt`, `eligibleProductsUrl`, `checkedAt`.
+`code`, `status` (`valid`, `expired`, `invalid`, `exists_not_applicable`; charged only for these four), `valid`, `message`, `storeMessage` (the store's own words, in Portuguese), `discount`, `discountPercent`, `appliesTo`, `minimumPurchaseBRL`, `maxDiscountBRL`, `expiresAt`, `eligibleProductsUrl`, `checkedAt`, `cached`, `history` (times checked, first and last time it worked, when it stopped).
+
+When finding: `source`, `sourceUrl`, `listedDiscount` (where the code was listed). With `productUrl`: `appliesToProduct` (`true`, `false`, or `null` when it cannot tell), `appliesReason`, and `product` with the coupons the page offers.
 
 A code that works in the checker can still be limited to some buyers (first purchase, selected products); quote `storeMessage` and `appliesTo` instead of promising the discount.
 
