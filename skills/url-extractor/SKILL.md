@@ -1,12 +1,12 @@
 ---
 name: url-extractor
-description: "Turns the URL of a public page into JSON with one input, by sending it to the matching Pom Labs scraper: Trustpilot, Shopee, Telegram, YouTube, Instagram, LinkedIn, Facebook, Threads, Reddit, TikTok, AliExpress, Amazon, Indeed and more. Use when the user pastes a link and wants its data without choosing a scraper. Runs on Apify with the user's own APIFY_TOKEN; you pay the matching scraper's price."
+description: "Turns the URL of a public page into JSON with one input, by sending it to the matching Trawlyard scraper: Trustpilot, Shopee, Telegram, YouTube, Instagram, LinkedIn, Facebook, Threads, Reddit, TikTok, AliExpress, Amazon, Indeed and more. Use when the user pastes a link and wants its data without choosing a scraper. Runs on Apify with the user's own APIFY_TOKEN; you pay the matching scraper's price."
 license: MIT
 ---
 
 # URL extractor
 
-One Apify Actor by Pom Labs takes the URL of a public page, finds the dedicated Pom Labs scraper for that site, runs it and returns its items. One input for many sites, so the user does not need to pick among twenty Actors. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard takes the URL of a public page, finds the dedicated Trawlyard scraper for that site, runs it and returns its items. One input for many sites, so the user does not need to pick among twenty Actors. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -86,4 +86,4 @@ The cost is whatever the matching scrapers charge for `maxItems` items per URL, 
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

@@ -1,19 +1,19 @@
 {
   "name": "pomlabs",
   "owner": {
-    "name": "Pom Labs",
+    "name": "Trawlyard",
     "url": "https://apify.com/pomlabs"
   },
   "metadata": {
-    "description": "Skills that give AI agents public social and business data through Pom Labs Actors on Apify.",
-    "version": "0.6.0"
+    "description": "Skills that give AI agents public social and business data through Trawlyard Actors on Apify.",
+    "version": "0.6.1"
   },
   "plugins": [
     {
       "name": "pomlabs-social-data",
       "source": "./",
-      "description": "Skills that get public social, business and marketplace data through Pom Labs Actors on Apify: video transcripts and downloads, comments, creator and professional profiles, company pages, job listings, community threads, short posts, product search, Google Trends, brand visibility in AI answers, web page history, image moderation and coupon checks.",
-      "version": "0.6.0",
+      "description": "Skills that get public social, business and marketplace data through Trawlyard Actors on Apify: video transcripts and downloads, comments, creator and professional profiles, company pages, job listings, community threads, short posts, product search, Google Trends, brand visibility in AI answers, web page history, image moderation and coupon checks.",
+      "version": "0.6.1",
       "license": "MIT"
     }
   ]

@@ -6,7 +6,7 @@ license: MIT
 
 # Coupon code finder and checker (Mercado Livre, Amazon Brazil)
 
-One Apify Actor by Pom Labs tries each code on a real store account and reports what the store answers. With no codes, it first finds candidate codes in public coupon sites and in its own history. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard tries each code on a real store account and reports what the store answers. With no codes, it first finds candidate codes in public coupon sites and in its own history. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -91,4 +91,4 @@ Cost is `codes x $0.01`, and runs go at a human pace. More than 20 codes: split 
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

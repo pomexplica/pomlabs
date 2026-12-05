@@ -6,7 +6,7 @@ license: MIT
 
 # Bilibili videos
 
-One Apify Actor by Pom Labs reads public Bilibili pages and returns clean JSON, with no Bilibili account or cookies. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard reads public Bilibili pages and returns clean JSON, with no Bilibili account or cookies. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -108,4 +108,4 @@ Cost is roughly `videos x $0.00007 + comments x $0.0006 + danmaku rows x $0.0001
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

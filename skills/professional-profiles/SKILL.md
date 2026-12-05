@@ -6,7 +6,7 @@ license: MIT
 
 # Professional profiles (LinkedIn)
 
-One Apify Actor by Pom Labs returns what a logged-out visitor sees on a LinkedIn profile page. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard returns what a logged-out visitor sees on a LinkedIn profile page. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -93,4 +93,4 @@ Cost is `profiles x $0.002`, plus `profiles x $0.0009` with `includeCompanyDetai
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

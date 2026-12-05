@@ -6,7 +6,7 @@ license: MIT
 
 # Video download
 
-One Apify Actor by Pom Labs saves public videos as files and returns a link to each one. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard saves public videos as files and returns a link to each one. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -131,4 +131,4 @@ A short clip costs $0.005 ($0.015 on YouTube); a direct link costs $0.0015. A lo
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

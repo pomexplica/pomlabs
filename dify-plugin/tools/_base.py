@@ -23,5 +23,5 @@ class PomBase(Tool):
         except ValueError:
             data = {"error": r.text[:500]}
         if r.status_code >= 400:
-            raise Exception("Pom Labs API %s: %s" % (r.status_code, str(data)[:500]))
+            raise Exception("Trawlyard API %s: %s" % (r.status_code, str(data)[:500]))
         yield self.create_json_message(data)

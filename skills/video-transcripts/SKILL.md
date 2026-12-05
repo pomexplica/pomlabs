@@ -6,7 +6,7 @@ license: MIT
 
 # Video transcripts (YouTube, Instagram, TikTok, Facebook)
 
-Two Apify Actors by Pom Labs return the spoken text of public videos as JSON. This skill is written and maintained by Pom Labs, the author of both Actors.
+Two Apify Actors by Trawlyard return the spoken text of public videos as JSON. This skill is written and maintained by Trawlyard, the author of both Actors.
 
 ## Quick reference
 
@@ -137,4 +137,4 @@ Estimate before running more than 50 videos: YouTube is `videos x $0.003`, plus 
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

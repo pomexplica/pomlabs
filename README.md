@@ -1,10 +1,10 @@
-# Pom Labs skills
+# Trawlyard skills
 
 [![skills.sh](https://skills.sh/b/pomexplica/pomlabs)](https://skills.sh/pomexplica/pomlabs)
 
-Agent skills that give Claude, Codex, Cursor and other AI agents data from public social and business pages: video transcripts and downloads, comments, creator and professional profiles, company pages, community threads, short posts, marketplace products, search trends, brand visibility in AI answers, past versions of web pages, image moderation and coupon checks. Each skill teaches the agent to call one of the [Pom Labs Actors on Apify](https://apify.com/pomlabs) with your own Apify account. No login to the platforms themselves, and you pay only for what is returned.
+Agent skills that give Claude, Codex, Cursor and other AI agents data from public social and business pages: video transcripts and downloads, comments, creator and professional profiles, company pages, community threads, short posts, marketplace products, search trends, brand visibility in AI answers, past versions of web pages, image moderation and coupon checks. Each skill teaches the agent to call one of the [Trawlyard Actors on Apify](https://apify.com/pomlabs) with your own Apify account. No login to the platforms themselves, and you pay only for what is returned.
 
-Written and maintained by Pom Labs, the author of the Actors.
+Written and maintained by Trawlyard, the author of the Actors.
 
 ## Not a developer? Paste this into your agent
 
@@ -88,7 +88,7 @@ You need an Apify account (the free plan is enough to start). Then one of:
 
 ## What the skills do and do not do
 
-- They run Pom Labs Actors through the Apify connector (`mcp.apify.com`) or the Apify API (`api.apify.com`), and contact nothing else. There is no telemetry and no instruction fetched from anywhere at run time: what you read in each `SKILL.md` is all there is.
+- They run Trawlyard Actors through the Apify connector (`mcp.apify.com`) or the Apify API (`api.apify.com`), and contact nothing else. There is no telemetry and no instruction fetched from anywhere at run time: what you read in each `SKILL.md` is all there is.
 - They read public pages only. Private accounts, private videos and anything behind a login are out of reach.
 - Before a large batch, the agent estimates the cost and asks you first.
 
@@ -108,4 +108,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

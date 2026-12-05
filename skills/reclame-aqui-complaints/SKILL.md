@@ -6,7 +6,7 @@ license: MIT
 
 # Reclame Aqui complaints
 
-One Apify Actor by Pom Labs reads public Reclame Aqui pages, the Brazilian consumer complaints site, and returns complaints and company reputation as JSON. No Reclame Aqui account is needed. The data is Brazilian by nature: companies, CNPJ tax ids and complaint text are mostly in Portuguese. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard reads public Reclame Aqui pages, the Brazilian consumer complaints site, and returns complaints and company reputation as JSON. No Reclame Aqui account is needed. The data is Brazilian by nature: companies, CNPJ tax ids and complaint text are mostly in Portuguese. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -105,4 +105,4 @@ Cost is `complaints x $0.009` plus `$0.018` per company row (turn `includeCompan
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

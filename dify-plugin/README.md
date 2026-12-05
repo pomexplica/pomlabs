@@ -1,4 +1,4 @@
-# Pom Labs Data (Dify tool plugin)
+# Trawlyard Data (Dify tool plugin)
 
 Public social and web data as clean JSON, with one API key and no login to the source sites.
 
@@ -6,7 +6,7 @@ Tools: YouTube comments, YouTube transcript, Instagram/TikTok/Facebook video tra
 
 ## Setup
 1. Get a key (free plan on every API): https://rapidapi.com/user/pomlabs
-2. In Dify: Plugins, install Pom Labs Data, authorize with the key (sent as `X-API-Key`).
+2. In Dify: Plugins, install Trawlyard Data, authorize with the key (sent as `X-API-Key`).
 
 Every answer is `{"items": [...], "meta": {...}}`. An item whose `status` is not `ok` explains the problem in `error`.
 
@@ -14,8 +14,8 @@ Full API (37 endpoints, OpenAPI): https://pom-data-api.pomlabs.workers.dev/opena
 
 ## Source and contact
 - Source repository: https://github.com/pomexplica/pomlabs (folder `dify-plugin/`)
-- Contact: pomexplica@gmail.com
+- Contact: support@trawlyard.com
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

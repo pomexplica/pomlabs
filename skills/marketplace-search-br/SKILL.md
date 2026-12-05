@@ -6,7 +6,7 @@ license: MIT
 
 # Marketplace search (Shopee Brazil)
 
-One Apify Actor by Pom Labs reads public data from Shopee Brazil (shopee.com.br) and returns it as JSON. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard reads public data from Shopee Brazil (shopee.com.br) and returns it as JSON. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -84,4 +84,4 @@ Cost is `queries x maxResults x` the event price (products $0.0003, reviews $0.0
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

@@ -6,7 +6,7 @@ license: MIT
 
 # Email verification
 
-One Apify Actor by Pom Labs checks email addresses in bulk and returns a status for each one, without sending any email. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard checks email addresses in bulk and returns a status for each one, without sending any email. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -86,4 +86,4 @@ Cost is `emails x $0.00085` at most. Above $5 (about 5,900 addresses), tell the 
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

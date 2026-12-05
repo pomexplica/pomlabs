@@ -6,7 +6,7 @@ license: MIT
 
 # Marketplace products (AliExpress)
 
-One Apify Actor by Pom Labs returns the products of AliExpress search pages, product pages and stores, with buyer reviews on request. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard returns the products of AliExpress search pages, product pages and stores, with buyer reviews on request. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -119,4 +119,4 @@ Cost is at most `maxItems x $0.001` for search and store rows, or `x $0.0018` fo
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

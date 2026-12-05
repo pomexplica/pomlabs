@@ -6,7 +6,7 @@ license: MIT
 
 # Company reviews (Trustpilot)
 
-One Apify Actor by Pom Labs returns the Trustpilot reviews of companies, and can also search companies and analyze complaints. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard returns the Trustpilot reviews of companies, and can also search companies and analyze complaints. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -87,4 +87,4 @@ Cost is `companies x maxReviews x $0.0005` at most. Above 10,000 reviews ($5), t
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

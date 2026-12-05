@@ -6,7 +6,7 @@ license: MIT
 
 # Business leads (Google Maps)
 
-One Apify Actor by Pom Labs searches Google Maps and returns businesses with their contact details, as JSON. This skill is written and maintained by Pom Labs, the author of the Actor.
+One Apify Actor by Trawlyard searches Google Maps and returns businesses with their contact details, as JSON. This skill is written and maintained by Trawlyard, the author of the Actor.
 
 ## Quick reference
 
@@ -97,4 +97,4 @@ Cost is `queries x maxResults x $0.0036` at most, plus $0.0018 per place with co
 
 ## Support, feedback and requests
 
-Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **pomexplica+support@gmail.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.
+Questions, bug reports, complaints, feature requests, or an idea for a new tool? Email us at **support@trawlyard.com**, in any language. We read our inbox every day and answer every message. Suggestions and feedback of every kind are welcome: tell us what you need and we will look into it.

@@ -1,7 +1,7 @@
 {
   "name": "pomlabs",
-  "version": "0.6.0",
-  "description": "Pom Labs data tools for agents: video transcripts, comments, creator and LinkedIn profiles, Reddit, Google Maps leads, Trustpilot, email verifier and more, via Apify.",
+  "version": "0.6.1",
+  "description": "Trawlyard data tools for agents: video transcripts, comments, creator and LinkedIn profiles, Reddit, Google Maps leads, Trustpilot, email verifier and more, via Apify.",
   "mcpServers": {
     "pomlabs": {
       "type": "http",
@@ -15,7 +15,7 @@
   "settings": [
     {
       "name": "Apify API token",
-      "description": "Your Apify API token (free account at apify.com; Settings > API & Integrations). The tools run Pom Labs Actors on your Apify account, paid per result.",
+      "description": "Your Apify API token (free account at apify.com; Settings > API & Integrations). The tools run Trawlyard Actors on your Apify account, paid per result.",
       "envVar": "APIFY_TOKEN",
       "sensitive": true
     }

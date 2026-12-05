@@ -3,7 +3,7 @@ type: plugin
 author: pomlabs
 name: pomlabs_data
 label:
-  en_US: Pom Labs Data
+  en_US: Trawlyard Data
 description:
   en_US: "Public social and web data as clean JSON: YouTube comments and transcripts, Instagram, LinkedIn, Reddit, Threads, Google Ads."
 icon: icon.svg
@@ -29,7 +29,7 @@ meta:
 created_at: 2026-11-28T07:21:14.81921397Z
 privacy: PRIVACY.md
 repo: https://github.com/pomexplica/pomlabs
-contact: pomexplica@gmail.com
+contact: support@trawlyard.com
 network:
   domains:
     - pom-data-api.pomlabs.workers.dev
