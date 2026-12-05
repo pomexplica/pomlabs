@@ -64,6 +64,8 @@ The response is a JSON array: one object per review, plus free rows with the pro
 | `includeProductDetails` | Free row with title, price, star distribution and the AI summary with aspects |
 | `includeSummary` | Free row per product with the average by variant and by month (default on) |
 | `includeReviewerData` | Set `false` to drop reviewer names and profile links |
+| `allMarketplaces` | Also add the reviews of the product shown by the other Amazon sites, without repeats; each row says its `marketplace` and reviewer `country` |
+| `excludeReviewIds` | Review ids you already have: they are left out and not charged |
 
 There are more fields on the Actor's page (https://apify.com/pomlabs/amazon-reviews-deep); these are the main ones.
 
@@ -71,7 +73,7 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/amazon-revi
 
 Review rows: `rating`, `title`, `text`, `date`, `country`, `language`, `verifiedPurchase`, `helpfulVotes`, `variant`, `images`, `reviewUrl`, `asin`, `marketplace`. Product row: `customersSay` and `aspects` (what customers mention, positive and negative counts). Summary row: average rating and share of 1 and 2 star reviews by variant and month.
 
-On Amazon.com.br the Actor reads the full review list with every filter. On the other sites Amazon shows only the reviews on the product page, so say how many were returned and do not present them as the whole picture. Quote reviews exactly.
+On Amazon.com.br the Actor reads the full review list with every filter. On the other sites Amazon shows only the reviews on the product page; when the full list is not available, or with `allMarketplaces`, reviews shown by other Amazon sites and reviews with customer photos or videos are added, and the `notice` field of the summary row says how many came from where. Say how many were returned and do not present them as the whole picture. Quote reviews exactly.
 
 ## When something fails
 
