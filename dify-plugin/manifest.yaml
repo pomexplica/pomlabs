@@ -1,4 +1,4 @@
-version: 0.0.2
+version: 0.0.3
 type: plugin
 author: pomlabs
 name: pomlabs_data
@@ -6,7 +6,7 @@ label:
   en_US: Pom Labs Data
 description:
   en_US: "Public social and web data as clean JSON: YouTube comments and transcripts, Instagram, LinkedIn, Reddit, Threads, Google Ads."
-icon: icon.png
+icon: icon.svg
 tags:
   - social
   - search
@@ -17,7 +17,7 @@ plugins:
   tools:
     - provider/pomlabs_data.yaml
 meta:
-  version: 0.0.2
+  version: 0.0.3
   arch:
     - amd64
     - arm64

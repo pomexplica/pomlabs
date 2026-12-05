@@ -5,7 +5,7 @@ identity:
     en_US: Pom Labs Data
   description:
     en_US: "Public social and web data as clean JSON: YouTube comments and transcripts, Instagram, LinkedIn, Reddit, Threads, Google Ads. One API key, no login to the source sites."
-  icon: icon.png
+  icon: icon.svg
   tags:
     - social
     - search
