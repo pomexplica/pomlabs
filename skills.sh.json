@@ -35,6 +35,7 @@
       "description": "What people search for, what AI assistants answer, and what web pages said before.",
       "skills": [
         "search-trends",
+        "website-traffic",
         "ai-answer-visibility",
         "page-history"
       ]

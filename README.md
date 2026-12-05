@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/pomexplica/pomlabs)](https://skills.sh/pomexplica/pomlabs)
 
-Agent skills that give Claude, Codex, Cursor and other AI agents data from public social and business pages: video transcripts and downloads, comments, creator and professional profiles, company pages, community threads, short posts, marketplace products, search trends, brand visibility in AI answers, past versions of web pages, image moderation and coupon checks. Each skill teaches the agent to call one of the [Trawlyard Actors on Apify](https://apify.com/pomlabs) with your own Apify account. No login to the platforms themselves, and you pay only for what is returned.
+Agent skills that give Claude, Codex, Cursor and other AI agents data from public social and business pages: video transcripts and downloads, comments, creator and professional profiles, company pages, community threads, short posts, marketplace products, search trends, brand visibility in AI answers, past versions of web pages, website traffic, image moderation and coupon checks. Each skill teaches the agent to call one of the [Trawlyard Actors on Apify](https://apify.com/pomlabs) with your own Apify account. No login to the platforms themselves, and you pay only for what is returned.
 
 Written and maintained by Trawlyard, the author of the Actors.
 
@@ -25,6 +25,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`short-post-search`](skills/short-post-search/SKILL.md) | "What are people posting on Threads about `<topic>`?" · "Get the replies to this Threads post" | Threads | $0.002 per post or profile |
 | [`marketplace-products`](skills/marketplace-products/SKILL.md) | "Find the best-selling wireless earbuds on AliExpress with prices" · "Compare sellers for this product in Brazil" | AliExpress | $0.001 per product |
 | [`video-download`](skills/video-download/SKILL.md) | "Save this video as MP4: `<link>`" · "Give me only the audio of this video as MP3" | TikTok, Instagram, YouTube, X, Facebook and others | $0.005 per file ($0.015 on YouTube) |
+| [`website-traffic`](skills/website-traffic/SKILL.md) | "How much traffic does `<domain>` get?" · "Compare these competitors" · "Volume and difficulty of `<keyword>`" | Semrush public figures | $0.002 per domain |
 | [`search-trends`](skills/search-trends/SKILL.md) | "Is interest in air fryers growing in the US?" · "What are the rising searches related to `<topic>`?" | Google Trends | $0.002 per keyword |
 | [`ai-answer-visibility`](skills/ai-answer-visibility/SKILL.md) | "Does ChatGPT recommend our product when people ask for the best `<category>`?" · "Which competitors do AI assistants mention instead of us?" | ChatGPT, Claude, Perplexity | $0.03 per answer ($0.01 with your own key) |
 | [`page-history`](skills/page-history/SKILL.md) | "What did this pricing page say a year ago?" · "When did this competitor change its terms?" | Wayback Machine, Arquivo.pt, archive.today, Common Crawl | $0.0025 per version |
