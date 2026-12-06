@@ -1,6 +1,6 @@
 ---
 name: nsfw-image-detector
-description: Checks image URLs for nudity, sexual, violent, gory, hateful, drug, weapon and self-harm content and returns as JSON 14 scores, an allow / review / block verdict with reasons, plus the image category and content tags in the same call. Use when the user needs to moderate user-uploaded images, filter NSFW pictures from a list, check a batch of product or profile photos before publishing, or tag images by content. Runs on Apify with the user's own APIFY_TOKEN; pay per image.
+description: Checks image URLs for nudity, sexual, violent, gory, hateful, drug, weapon and self-harm content and returns as JSON 14 scores, an allow / review / block verdict with reasons, a low / medium / high severity grade per flagged category, plus the image category and content tags in the same call. Use when the user needs to moderate user-uploaded images, filter NSFW pictures from a list, check a batch of product or profile photos before publishing, or tag images by content. Runs on Apify with the user's own APIFY_TOKEN; pay per image.
 license: MIT
 ---
 
@@ -53,6 +53,7 @@ The response is a JSON array with one object per image.
 | Field | Meaning |
 | --- | --- |
 | `imageUrls` (required) | Public http(s) links to JPEG, PNG, WebP, GIF, BMP or TIFF (up to 20 MB), or `data:` URIs |
+| `severity` | On by default: a `low` / `medium` / `high` grade for each category scored at or above `reviewThreshold` |
 | `tagging` | On by default: category, up to 40 tags and the kind of image, at the same price |
 | `customLabels` | Up to 10 plain-English descriptions scored 0 to 1 on every image ("a person wearing a helmet") |
 | `blockThreshold`, `reviewThreshold` | Scores from 0 to 1, **sent as strings** (`"0.6"`, `"0.35"` are the defaults) |
@@ -69,6 +70,7 @@ A block category that reaches `blockThreshold` gives `block`; one between the tw
 ## Output fields worth keeping
 
 - Result: `imageUrl`, `status` (`ok` when analyzed), `verdict` (`allow`, `review`, `block`), `reasons`, `scores` (one per category), `topCategory`, `topScore`
+- Severity: `severity` (per category: `none` below `reviewThreshold`, else `low`, `medium` or `high`; `null` when the grade could not be obtained) and `maxSeverity`, the highest of them
 - Nudity: `nsfw`, `nudityLevel` (`none`, `suggestive`, `explicit`), `nudityContext` (`artistic`, `breastfeeding`, `medical`, `none`)
 - Content: `category`, `categoryConfidence`, `tags`, `tagScores`, `imageKind`, `customLabels` (your description and its score)
 - Signals: `childPresent`, `hasFace`, `hasText`, `hasLogo`
