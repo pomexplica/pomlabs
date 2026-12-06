@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard saves public videos as files and returns a link to 
 | | |
 | --- | --- |
 | Actor | `pomlabs~video-downloader` |
-| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; $0.0015 per direct link (`link` mode), format list (`info` mode) or photo post; + $0.01 per started minute when a video is converted to H.264 or processed (compressed, resized, reframed); + $0.0015 per video with subtitles saved; transcript $0.01 per video with speech (up to 90 s) + $0.008 per extra minute; + $0.012 per MB only with `residentialProxy: fallback` |
+| Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; $0.0015 per direct link (`link` mode), format list (`info` mode) or photo post (TikTok, YouTube, VK and Bilibili in `link` mode are saved and charged as files); + $0.01 per started minute when a video is converted to H.264 or processed (compressed, resized, reframed); + $0.0015 per video with subtitles saved; transcript $0.01 per video with speech (up to 90 s) + $0.008 per extra minute; + $0.012 per MB only with `residentialProxy: fallback` |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Sites | TikTok (videos; photo posts return every photo and the sound), Instagram (Reels, posts, Stories, Highlights), YouTube (videos, Shorts, playlists, channels), X, Facebook, Threads, Reddit, Kwai, Douyin, Vimeo, Snapchat Spotlight, Bilibili, Pinterest, LinkedIn, Bluesky, Twitch clips and others; the Actor's page has the current list |
 | Typical time | 5 to 15 s per video; YouTube takes 1 to 5 minutes per video |
@@ -126,7 +126,7 @@ The file lives in the run's key-value store in the user's Apify account and foll
 
 ## Cost check before big batches
 
-A short clip costs $0.005 ($0.015 on YouTube); a direct link costs $0.0015. A long video costs more: about `$0.004 x (size in MB / 10)` on top, plus `$0.01` per started minute when it is converted or processed, plus the transcript (`$0.01` + `$0.008` per minute after 90 s) when asked. A playlist, channel or profile is charged per video, up to `maxVideosPerList`. Above 50 videos, or for any video longer than 30 minutes, tell the user the estimate and wait for a yes.
+A short clip costs $0.005 ($0.015 on YouTube); a direct link costs $0.0015 (TikTok, YouTube, VK and Bilibili are saved and charged as files in `link` mode too, because their links only open from our IP or session). A long video costs more: about `$0.004 x (size in MB / 10)` on top, plus `$0.01` per started minute when it is converted or processed, plus the transcript (`$0.01` + `$0.008` per minute after 90 s) when asked. A playlist, channel or profile is charged per video, up to `maxVideosPerList`. Above 50 videos, or for any video longer than 30 minutes, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
