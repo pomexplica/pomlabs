@@ -76,6 +76,8 @@ Google AI Mode and AI Overview answers depend on `country` and `language`. When 
 | `repeats` | Ask each question of each AI 1 to 5 times, one row each (`repeat`), to see how stable the answer is |
 | `brandSentiment` | On answers that name the brand, a small model reads the sentences around it and adds `brand_sentiment` (-1 to 1), `brand_sentiment_label`, `brand_recommended` and `brand_sentiment_confidence`; no extra charge |
 | `maxItems` | Stop after this many answered (charged) rows; 0 = no cap |
+| `queries` | Same as `prompts`, under the name other AI-search Actors use |
+| `readMode`, `forceWebSearch` | Accepted for compatibility with other Actors: every answer is already read live, with web search before answering |
 | `chatgptApiModel`, `apiWebSearch` | For `chatgpt_api`: `gpt-4.1-mini` (default) or `gpt-4.1-nano`, which works only with `apiWebSearch: false` |
 | `openaiApiKey`, `perplexityApiKey`, `openaiModel` | Optional own keys: the user pays the AI provider and the Actor charges the lower price |
 
