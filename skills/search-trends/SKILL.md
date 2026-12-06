@@ -15,7 +15,7 @@ One Apify Actor by Trawlyard reads Google Trends for a list of keywords. This sk
 | Actor | `pomlabs~google-trends-scraper` |
 | Price | $0.002 per keyword delivered ($2 per 1,000; a comparison of N keywords counts N); plus $0.0034 per keyword returned with related topics and/or interest by city; $0.0009 per Trending now topic. A keyword or a Trending now country that Google keeps blocking after all retries is charged once at the same price |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | 5 to 20 s for a few keywords (median 8 s in our runs) |
+| Typical time | 4 to 20 s for a few keywords (median 5 s in our recent runs); related topics and cities add queue time |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/google-trends-scraper if they matter to the user.
 
@@ -90,6 +90,8 @@ One object per trending search: `title`, `searchVolume`, `searchVolumeText` ("50
 | `topicsMaxWaitSecs` | How long to wait for that queue before delivering the keywords without topics and cities (free); 0 = automatic (2 min plus 20 s per keyword, up to 30 min) |
 | `includeInterestOverTime` | Off to skip the time series and save time |
 | `spreadsheetId` | A public Google Sheet; the first column is read as keywords |
+| `maxItems` | Stop after this many keywords (0 = all); in trending mode, the cap per country when `trendingMaxItems` is not set |
+| `isMultiple` | Accepted for inputs written for other Google Trends scrapers: a line with commas is one comparison, which is already the default |
 | `viewedFrom` | Country the request comes from (for local results) |
 | `maxResults` | Cap each list (regions, metros, related searches) |
 | `outputFormat` | `summary` (default, one object per keyword) or `flat` (one row per data point, for spreadsheets) |
@@ -98,6 +100,10 @@ One object per trending search: `title`, `searchVolume`, `searchVolumeText` ("50
 ## Output fields worth keeping
 
 `searchTerm`, `geo`, `timeRange`, `interestOverTime` (list of `date` and `value`, 0 to 100), `average`, `peakDate`, `trendChangePercent`, `interestByRegion`, `interestByMetro`, `interestByCity` (`geoName`, `value`, `coordinates`), `relatedTopicsTop`, `relatedTopicsRising`, `relatedQueriesTop`, `relatedQueriesRising` (with "Breakout" values), `trendsUrl`, `hasData`; in comparisons also `comparedTerms`, `terms` and `leader`.
+
+Every keyword result also has `status` (`ok` or `failed`), `position` (its place in your list), `attempts`, `scrapedAt` and, when the region list is on, `regionResolution`. A `failed` one carries `searchTerm` and `error` instead of data: **check `status` before reading the series**.
+
+Trending topics also have `recordType` (`trending`), `geo`, `hours`, `categoryIds`, `newsCount`, `approxTraffic`, `pictureSource`, `sourceUrl` (first article), `trendingUrl`, `status` and `scrapedAt`.
 
 Related topics and cities: `relatedTopicsStatus` and `interestByCityStatus` say `ok`, `withheld_by_google` (Google did not give them) or `unavailable_try_again_later` (the queue was busy past `topicsMaxWaitSecs`). In the last two cases the keyword still comes with everything else and the topics charge is not applied. Ask for them only when the user needs them: they add time and cost.
 
@@ -110,6 +116,8 @@ Google Trends values are relative (100 = the peak in that period and place), not
 | HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
+| `status: "failed"` on a keyword or a Trending now country | Google kept blocking it after all retries; it is charged once | Retry later with only those entries |
+| `status: "no_results"` in trending mode | No topic matched the country, hours or categories; not charged | Widen `trendingHours` or remove the category filter |
 | `hasData: false` | Too little search volume for that keyword, place and period | Widen the period or the place |
 | `relatedTopicsStatus` or `interestByCityStatus` is `unavailable_try_again_later` | The real-browser queue did not reach that keyword in time | Retry later with only those keywords, or raise `topicsMaxWaitSecs` |
 
