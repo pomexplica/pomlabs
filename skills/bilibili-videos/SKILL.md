@@ -13,9 +13,9 @@ One Apify Actor by Trawlyard reads public Bilibili pages and returns clean JSON,
 | | |
 | --- | --- |
 | Actor | `pomlabs~bilibili-scraper` |
-| Price | $0.00007 per video, $0.00007 per user or channel, $0.0006 per comment or reply, $0.0001 per danmaku row, $0.01 per danmaku profile, $0.003 per transcript (list price on Apify's free plan; paid plans pay less). Errors and empty queries are free |
+| Price | $0.00007 per video, $0.00007 per user or channel, $0.0006 per comment or reply, $0.0001 per danmaku row, $0.01 per danmaku profile, $0.003 per transcript (list price on Apify's free plan; paid plans pay less). Errors and queries with no result are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | About 10 seconds for a few videos; large pulls take minutes |
+| Typical time | About 10 seconds for a search of 20 videos, 16 seconds for a channel of 100; about 35 seconds for one video with 50 comments, subtitles and danmaku; large pulls take minutes |
 
 Prices are the ones in the Actor's configuration; check https://apify.com/pomlabs/bilibili-scraper if they matter to the user.
 
@@ -60,10 +60,10 @@ curl -sS -X POST \
 ## Channel and trending
 
 ```bash
-# every video of a channel
+# a channel: one `channel` row plus its videos, up to maxResults
 -d '{"queries":["https://space.bilibili.com/546195"],"maxResults":100}'
-# trending now, or the top 100 of a category
--d '{"queries":["popular"],"category":"tech"}'
+# the ranking of a category (up to about 100 videos); drop "category" for what is trending now
+-d '{"queries":["popular"],"category":"tech","maxResults":100}'
 ```
 
 ## Input fields
@@ -78,14 +78,19 @@ curl -sS -X POST \
 | `duration` | `any`, `under10`, `10to30`, `30to60` or `over60` |
 | `onlyPostsAfter`, `onlyPostsBefore` | A date (`2026-11-01`) or a period (`7 days`, `3 months`) |
 | `autoLocalize` | Also search the Chinese name of a Latin brand keyword (default `true`) |
-| `category` | With `popular`: the top 100 of one category (`tech`, `game`, `music`, `food`, ...) |
+| `searchAliases` | Other names searched together with each keyword and merged, such as a product's Chinese nickname |
+| `channelKeyword` | With a channel query: only the channel's videos that match this word |
+| `category` | With `popular`: the ranking of one category (`tech`, `game`, `music`, `food`, ...), up to about 100 videos with `maxResults` 100 |
 | `includeComments`, `maxComments`, `sortComments`, `includeReplies` | Comments per video (up to 1,000), their order (`hot`, `time`, `likes`, `all`) and the replies as their own rows |
 | `includeSubtitles`, `subtitleLanguages` | Subtitles as a transcript row, optionally only some languages |
 | `includeDanmaku`, `includeDanmakuRows`, `maxDanmakuPerVideo` | A danmaku profile per video, or each danmaku as its own row |
+| `danmakuSampleSize`, `danmakuMaxParts` | Danmaku in the profile's sample (0 to 500, default 25) and parts read on a multi-part video (default 3) |
+| `startSec`, `endSec`, `danmakuKeywords` | Danmaku rows only from this part of the video, or only those with one of these words |
 | `sentimentAnalysis` | Add a Chinese sentiment score to titles, comments and danmaku profiles |
 | `deltaMode`, `deltaStateKey` | Return only videos not delivered in earlier runs with the same key, for schedules |
+| `followUpComments` | With `deltaMode` and comments: re-read a delivered video once, 1 to 7 days later, and return the new comments |
 
-There are more fields on the Actor's page (https://apify.com/pomlabs/bilibili-scraper); these are the main ones.
+Full descriptions are on the Actor's page: https://apify.com/pomlabs/bilibili-scraper.
 
 ## Output fields worth keeping
 
@@ -100,11 +105,12 @@ Comment, danmaku, transcript and channel rows have their own fields, listed on t
 | HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Too much for a sync call | Lower `maxResults`, or start the run with `/runs` and poll it |
-| An empty array | No match for the query | Try another keyword or `searchAliases`; empty queries are free |
+| An empty array | No match for the query | Try another keyword or `searchAliases`; queries with no result are free |
+| Videos that do not seem related to the keyword | Bilibili's own search also returns loose matches; they have `"matchedIn": []` | Keep rows whose `matchedIn` is not empty, and keep `maxResults` small while trying a new keyword |
 
 ## Cost check before big pulls
 
-Cost is roughly `videos x $0.00007 + comments x $0.0006 + danmaku rows x $0.0001`. Above $5, tell the user the estimate and wait for a yes. Pass `maxTotalChargeUsd` to cap a run.
+Cost is roughly `(videos + users or channels) x $0.00007 + comments x $0.0006 + danmaku rows x $0.0001 + danmaku profiles x $0.01 + transcripts x $0.003`. For example, one video with 50 comments, one danmaku profile and one transcript is about $0.043. Above $5, tell the user the estimate and wait for a yes. Pass `maxTotalChargeUsd` to cap a run.
 
 ## Support, feedback and requests
 
