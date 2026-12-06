@@ -18,8 +18,7 @@
         "creator-profile-stats",
         "professional-profiles",
         "company-pages",
-        "job-listings",
-        "glassdoor-reviews"
+        "job-listings"
       ]
     },
     {
@@ -27,16 +26,7 @@
       "description": "Threads, comments and short posts for market and user research.",
       "skills": [
         "community-research",
-        "short-post-search",
-        "hashtag-posts"
-      ]
-    },
-    {
-      "title": "Ads",
-      "description": "The ads competitors run, from the public ad libraries.",
-      "skills": [
-        "ad-library",
-        "social-ad-libraries"
+        "short-post-search"
       ]
     },
     {
@@ -44,9 +34,6 @@
       "description": "What people search for, what AI assistants answer, and what web pages said before.",
       "skills": [
         "search-trends",
-        "website-traffic",
-        "website-audience",
-        "keyword-search-volume",
         "ai-answer-visibility",
         "page-history"
       ]
@@ -56,7 +43,6 @@
       "description": "Product prices, sales, sellers and coupon codes.",
       "skills": [
         "marketplace-products",
-        "marketplace-latam",
         "coupon-code-checker"
       ]
     },
@@ -64,7 +50,8 @@
       "title": "Images",
       "description": "Moderation and tags for image URLs.",
       "skills": [
-        "nsfw-image-detector"
+        "nsfw-image-detector",
+        "text-moderation"
       ]
     }
   ]
