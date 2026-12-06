@@ -1,6 +1,6 @@
 ---
 name: social-search
-description: "Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name in a city, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
+description: "Searches Facebook without login: recent posts by keyword, posts of public groups with group details, comments and replies, buy-and-sell listings with price, people by name, pages, places and group members. Use when the user wants to find what people post about a topic on Facebook, find leads or listings, research a group, or look up a person or page by name. Runs on Apify with the user's own APIFY_TOKEN; pay per result."
 license: MIT
 ---
 
@@ -58,7 +58,7 @@ The response is a JSON array: one object per result, marked by `type`.
 | `maxResults` | Results per query, default 20. This is the cost cap: always set it. Facebook ends a keyword search near 100 posts |
 | `recentPosts` | Newest first (default on) |
 | `startDate`, `endDate` | Only posts in this range (`2026-11-01` or `7 days`) |
-| `city` | For `people`: a Brazilian city by name or a Facebook city id |
+| `location` | For `posts`: only posts tagged at one place, given as a Facebook place id (the number in `facebook.com/pages/<City>/<id>`) |
 | `includeComments`, `maxCommentsPerPost` | Comments of each post, charged per comment |
 | `includeGroupDetails` | The group's About page: member count, rules, admins |
 | `extractContacts`, `onlyWithContact` | Emails and phones written in posts |
