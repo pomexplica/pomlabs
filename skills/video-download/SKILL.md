@@ -98,10 +98,10 @@ The response is a JSON array with one object per link. `fileUrl` is a signed lin
 | `transcript`, `transcriptLanguage`, `transcriptMode` | Also transcribe the speech of each saved file; `transcriptMode: fallback` uses the video's own subtitles when it has them and runs speech-to-text only when it has none |
 | `includeHistorical` | Instagram Stories: also return stories that already expired, from the Actor's archive and the ~48 h cache of public story viewers, with a permanent media link; every story carries `archiveCoverage` (since when and how many we hold for that account) |
 | `maxFileSizeMb`, `maxMinutes` | Default 1,000 MB and no duration limit. Bigger or longer videos are skipped and not charged. Lower them to bound the cost |
-| `residentialProxy` | `disabled` (default) never pays per MB; `fallback` retries through a residential IP when every server route is blocked ($0.012 per MB). `region` fetches videos only available in one country, also billed per MB |
+| `residentialProxy` | `disabled` (default) never pays per MB; `fallback` retries through a premium route when no server route delivers ($0.012 per MB). `region` fetches videos only available in one country, also billed per MB |
 | `s3Bucket` and the S3 fields; `googleCloudBucketName`; `azureContainerName`; `digitalOceanBucketName` | Also copy each file to the user's own S3 or S3-compatible storage, Google Cloud Storage, Azure Blob or DigitalOcean Spaces. Keys are secret fields |
 
-The Actor also accepts `youtubeCookies` and `instagramCookies` (the user's own session, for age-restricted or members-only videos; sent only through a residential IP or `customProxyUrl`, and a file over 10 MB that needs them requires `residentialProxy: fallback`), `filenameTemplateParts` for the saved file name, `apifyKeyValueStore` to keep files in a named store, and can write each result into Notion, Todoist, Slack or another MCP connector the user authorized in the Apify Console (`outputConnector`, `deliverTarget`, `deliverMode`, `deliverMaxItems`).
+The Actor also accepts `youtubeCookies` and `instagramCookies` (the user's own session, for age-restricted or members-only videos; sent only through a premium route or `customProxyUrl`, and a file over 10 MB that needs them requires `residentialProxy: fallback`), `filenameTemplateParts` for the saved file name, `apifyKeyValueStore` to keep files in a named store, and can write each result into Notion, Todoist, Slack or another MCP connector the user authorized in the Apify Console (`outputConnector`, `deliverTarget`, `deliverMode`, `deliverMaxItems`).
 
 ## Output fields worth keeping
 
@@ -120,7 +120,7 @@ The file lives in the run's key-value store in the user's Apify account and foll
 | HTTP 408, or the call runs past 280 s | Usually a YouTube link in a batch | Send that link alone and retry once |
 | `run-failed` with status `TIMED-OUT` | The run did not finish inside the timeout, seen with YouTube mixed with other links | Send YouTube links one per call |
 | Item with `status` other than `ok` (`private_or_login`, `unavailable`, `unsupported`, `invalid_url`, `blocked`, `live`, `drm_protected`, `too_large`, `too_long`...) | The video is private, deleted, needs login, the site is not supported, or a limit was hit | Report the item's `error` text for that link; it was not charged |
-| `status` `over_budget` | The residential traffic the video needs is more than the run's max charge allows | Raise the max charge, choose a lower `quality`, or use `mode` `link` or `info`; it was not charged |
+| `status` `over_budget` | The premium-route traffic the video needs is more than the run's max charge allows | Raise the max charge, choose a lower `quality`, or use `mode` `link` or `info`; it was not charged |
 | `status` `processing_failed`, `too_long_to_process` or `conversion_failed` | Compression, resizing or conversion could not finish | Retry without the processing options; for `conversion_failed` the conversion minutes are charged |
 | `login_required` on an Instagram Story | Stories could not be read this time | Try again later, or pass the user's own `instagramCookies` |
 
