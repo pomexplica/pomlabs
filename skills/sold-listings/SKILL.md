@@ -1,6 +1,6 @@
 ---
 name: sold-listings
-description: "Gets eBay sold (completed) listings by keyword from 13 eBay sites: real sold price, sold date, condition, shipping, auction or buy-it-now, seller and link, plus a free price summary per keyword (recommended price, median, quartiles, sales per day, sell-through rate). Use when the user asks what something actually sells for on eBay, wants resale value, price trends or comparables for a product. Runs on Apify with the user's own APIFY_TOKEN; pay per sold listing."
+description: "Gets eBay sold (completed) listings by keyword from 13 eBay sites: real sold price, sold date, condition, shipping, auction or buy-it-now, seller and link, plus a price summary per keyword (recommended price, median, quartiles, sales per day, sell-through rate). Use when the user asks what something actually sells for on eBay, wants resale value, price trends or comparables for a product. Runs on Apify with the user's own APIFY_TOKEN; pay per sold listing."
 license: MIT
 ---
 
@@ -13,9 +13,9 @@ One Apify Actor by Trawlyard reads what items actually sold for on eBay and retu
 | | |
 | --- | --- |
 | Actor | `pomlabs~ebay-sold-listings` |
-| Price | $0.002 per sold listing delivered ($2 per 1,000); $0.004 per item page details delivered ($4 per 1,000) (only with `includeDetails`); the price summary row, empty keywords and blocked pages are free |
+| Price | $0.002 per row delivered, each sold listing and the price summary row of each keyword ($2 per 1,000); $0.004 per item page details delivered ($4 per 1,000) (only with `includeDetails`); empty keywords and blocked pages are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | Seconds to a minute for 50 listings; eBay allows about 12 item pages a minute for `includeDetails` |
+| Typical time | About 15 seconds for 50 listings; on Apify about 25 seconds for 500 and 40 seconds for 2,000; eBay allows about 12 item pages a minute for `includeDetails` |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/ebay-sold-listings if they matter to the user.
 
@@ -46,7 +46,7 @@ curl -sS -X POST \
   -d '{"keywords":["nintendo switch oled"],"site":"com","maxItems":50,"soldWithinDays":30,"includeSummary":true}'
 ```
 
-The response is a JSON array: one row per sold listing, plus one free summary row per keyword.
+The response is a JSON array: one row per sold listing, plus one summary row per keyword.
 
 ## Input fields
 
@@ -61,11 +61,16 @@ The response is a JSON array: one row per sold listing, plus one free summary ro
 | `buyingFormat` | `all`, `auction`, `buyItNow`, `acceptsOffers` |
 | `excludeKeywords` | Words to leave out (case, box, broken) |
 | `skipOtherModels` | Drop listings that name another model than the keyword |
-| `includeSummary` | The free price summary row per keyword (default on) |
+| `includeSummary` | The price summary row per keyword (default on; billed like one listing) |
 | `deltaMode` | Only sales not delivered before for the same keyword, site and filters |
-| `includeDetails` | Also open the item page of the first listings: category, item specifics, product ids. Extra charge |
-
-There are more fields on the Actor's page (https://apify.com/pomlabs/ebay-sold-listings); these are the main ones.
+| `includeDetails`, `maxDetails` | Also open the item page of the first `maxDetails` listings: category, item specifics, product ids. Extra charge |
+| `sort` | `endedRecently` (default), `priceHigh`, `priceLow`, `bestMatch`, `newlyListed`, `endingSoonest`, `distanceNearest` |
+| `soldOnly` | Default on. Off returns all completed listings, sold and unsold |
+| `exactMatch`, `freeShippingOnly` | Exact phrase search; only listings with free shipping |
+| `categoryId`, `aspectFilter` | eBay category number; item specifics, e.g. `{"Brand":"Apple"}` |
+| `itemLocation`, `sellerCountry`, `sellerType`, `postalCode` | `default`/`domestic`/`worldwide`; 2-letter country; `private`/`business`; your postal code for shipping costs |
+| `deltaStateKey` | Keeps separate `deltaMode` monitors for the same keyword |
+| `includeRaw`, `maxWaitSeconds` | Every text of the listing card; stop and return what was read after this many seconds |
 
 ## Output fields worth keeping
 
@@ -85,7 +90,7 @@ The prices are in the currency of the chosen site. When giving a resale value, q
 
 ## Cost check before big batches
 
-Cost is `keywords x maxItems x $0.002` at most, plus $0.004 per item page when `includeDetails` is on. Above $5, tell the user the estimate and wait for a yes.
+Cost is `keywords x (maxItems + 1 summary row) x $0.002` at most, plus $0.004 per item page when `includeDetails` is on. Above $5, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
