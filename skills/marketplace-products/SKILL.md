@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard returns the products of AliExpress search pages, pr
 | | |
 | --- | --- |
 | Actor | `pomlabs~aliexpress-scraper` |
-| Price | $0.001 per product from a search or store ($1 per 1,000); $0.0018 per product with full details (instead of $0.001); $0.0002 per buyer review; $0.002 per keyword insights row. Blocked or empty searches are free |
+| Price | $0.0005 per product from a search or store ($0.50 per 1,000); $0.0018 per product with full details (instead of $0.0005); $0.0002 per buyer review; $0.002 per keyword insights row. Blocked or empty searches are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN`. No AliExpress account is used |
 | Typical time | 5 to 15 s for the first 60 products |
 
@@ -115,7 +115,7 @@ Review rows (`type: "review"`): `productId`, `rating`, `text`, `translatedText`,
 
 ## Cost check before big batches
 
-Cost is at most `maxItems x $0.001` for search and store rows, or `x $0.0018` for full products (`productUrls` or `includeProductDetails`), plus `products x maxReviewsPerProduct x $0.0002` with reviews and $0.002 per keyword with insights. Example: 100 full products with 20 reviews each = $0.18 + $0.40 = $0.58. These are free-plan prices; paid Apify plans pay less on the detailed product, review and insights events. Above $5, tell the user the estimate and wait for a yes.
+Cost is at most `maxItems x $0.0005` for search and store rows, or `x $0.0018` for full products (`productUrls` or `includeProductDetails`), plus `products x maxReviewsPerProduct x $0.0002` with reviews and $0.002 per keyword with insights. Example: 100 full products with 20 reviews each = $0.18 + $0.40 = $0.58. These are free-plan prices; paid Apify plans pay less on the detailed product, review and insights events. Above $5, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
