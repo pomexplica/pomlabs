@@ -15,7 +15,7 @@ One Apify Actor by Trawlyard reads public Douyin pages and returns clean JSON wi
 | Actor | `pomlabs~douyin-scraper` |
 | Price | $0.0015 per video, profile, comment, trend or danmaku ($1.50 per 1,000, list price on Apify's free plan; paid plans pay less); $0.0025 per stored file when downloading MP4, covers or images. Errors and empty queries are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | About 10 seconds for a short pull |
+| Typical time | 15 to 25 seconds measured for a run with four short queries |
 
 Prices are the ones in the Actor's configuration; check https://apify.com/pomlabs/douyin-scraper if they matter to the user.
 
@@ -55,15 +55,17 @@ The response is a JSON array with one object per topic.
 -d '{"queries":["https://www.douyin.com/user/MS4wLjABAAAA..."],"maxResults":30,"recentDays":30}'
 # one video with 100 comments and 50 danmaku
 -d '{"queries":["https://www.douyin.com/video/7709904111285587242"],"maxComments":100,"maxDanmaku":50}'
-# creators found by keyword
+# creators found by keyword (creators only: keyword search of videos is not available)
 -d '{"queries":["coffee"],"maxResults":10}'
+# videos that use a sound
+-d '{"queries":["https://www.douyin.com/music/<id>"],"maxResults":20}'
 ```
 
 ## Input fields
 
 | Field | Meaning |
 | --- | --- |
-| `queries` | Up to 20, one per entry: a profile link, a video link or id, a short share link (`v.douyin.com/...`), a sound link (`douyin.com/music/<id>`), `trending` (or `trending:entertainment`, `trending:society`, `trending:seeding`, `trending:challenge`), or a keyword for creator search |
+| `queries` | Up to 20, one per entry: a profile link, a video link or id, a short share link (`v.douyin.com/...`), a sound link (`douyin.com/music/<id>`), `trending` (or `trending:entertainment`, `trending:society`, `trending:seeding`, `trending:challenge`), or a keyword for creator search. Always pass it: an empty list runs the trending example |
 | `maxResults` | Posts per profile, videos per sound, trends per board or creators per keyword, 1 to 1,000 (default 30) |
 | `maxComments` | For video queries: comments to return, up to 1,000 (default 0) |
 | `maxDanmaku` | For video queries: on-screen bullet comments with the second they appear, up to 1,000 (default 0) |
@@ -76,9 +78,18 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/douyin-scra
 
 ## Output fields worth keeping
 
-Each row has a `type` and a `status`. For the hot board (checked on a live run) each `trend` row carried: `board`, `boardName`, `rank`, `word`, `videoCount`, `topicId`, `url`.
+Each row has a `type` and a `status` (`ok` when delivered). Fields seen on live runs; a field with no value is left out of the row.
 
-Video, profile, comment and danmaku rows have their own fields, listed on the Actor's page; this test did not pull them, so read the first row of the result to see them rather than guessing.
+| `type` | Main fields |
+| --- | --- |
+| `user` (profile link) | `secUid`, `douyinId`, `name`, `bio`, `followers`, `following`, `totalLikes`, `posts`, `verified`, `url`, `avatar` |
+| `user` (keyword search, `source` = `search`) | `query`, `rank`, `secUid`, `name`, `followers`, `totalLikes`, `posts`, `url`, `avatar` |
+| `video` (`source` = `video`, `profile`, `sound` or `related`) | `awemeId`, `url`, `description`, `author`, `authorSecUid`, `likes`, `comments`, `shares`, `favorites`, `recommends`, `durationSec`, `publishedAt`, `videoUrl`, `cover`, `musicId`, `musicTitle`; `coverFile` or `videoFile` when downloaded |
+| `comment` | `awemeId`, `commentId`, `text`, `likes`, `replies`, `publishedAt`, `ipLocation`, `author`, `authorSecUid` |
+| `danmaku` | `awemeId`, `danmakuId`, `text`, `atSec`, `likes`, `userId` (a video may have none) |
+| `trend` | `board`, `boardName`, `rank`, `word`, `videoCount`, `topicId`, `url`; most topics also carry `hotValue`, `views`, `bestRank`, `cover`, and challenge topics a `musicId` |
+
+Views of a video are not returned: Douyin hides them on the web.
 
 ## When something fails
 
@@ -87,6 +98,7 @@ Video, profile, comment and danmaku rows have their own fields, listed on the Ac
 | HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Too much for a sync call | Lower `maxResults` or `maxComments`, or start the run with `/runs` and poll it |
+| A row with `type` = `error` (`status` such as `invalid_input` or `not_available`) | That one query failed; the reason is in `error` | Fix the input, or report that the function is unavailable right now. Error rows are not charged |
 | A profile returns fewer posts than asked | Douyin shows visitors only about the latest 40 posts | Report it as the site's limit |
 
 ## Cost check before big pulls
