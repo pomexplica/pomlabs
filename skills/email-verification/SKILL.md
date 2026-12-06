@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard checks email addresses in bulk and returns a status
 | | |
 | --- | --- |
 | Actor | `pomlabs~email-verifier` |
-| Price | $0.00085 per email checked ($0.85 per 1,000), `unknown` results included; free: syntax errors and emails we could not check because our SMTP exit was down (reason `proxy_error` or `no_smtp_exit`) |
+| Price | $0.00085 per email checked ($0.85 per 1,000) on the free Apify plan; $0.00075 Bronze, $0.0007 Silver, $0.0006 Gold and above; `unknown` results included; free: syntax errors and emails we could not check because our SMTP exit was down (reason `proxy_error` or `no_smtp_exit`) |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds for a short list; large lists take minutes (one connection at a time per mail provider) |
 
@@ -61,8 +61,6 @@ The response is a JSON array with one object per address.
 | `emailField` | Field of each dataset item that holds the email (default `email`) |
 | `skipInvalidSyntax` | Leave entries that are not emails out of the results |
 | `concurrency` | Mail domains checked at the same time, 1 to 16 (default 8) |
-
-There are more fields on the Actor's page (https://apify.com/pomlabs/email-verifier); these are the main ones.
 
 ## Output fields worth keeping
 
