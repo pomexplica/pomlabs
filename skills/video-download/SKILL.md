@@ -16,7 +16,7 @@ One Apify Actor by Trawlyard saves public videos as files and returns a link to 
 | Price | $0.005 per file up to 10 MB ($0.015 for YouTube); + $0.004 per extra 10 MB; $0.0015 per direct link (`link` mode), format list (`info` mode) or photo post (TikTok, YouTube, VK and Bilibili in `link` mode are saved and charged as files); + $0.01 per started minute when a video is converted to H.264 or processed (compressed, resized, reframed); + $0.0015 per video with subtitles saved; transcript $0.01 per video with speech (up to 90 s) + $0.008 per extra minute; + $0.012 per MB only with `residentialProxy: fallback` |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Sites | TikTok (videos; photo posts return every photo and the sound), Instagram (Reels, posts, Stories, Highlights), YouTube (videos, Shorts, playlists, channels), X, Facebook, Threads, Reddit, Kwai, Douyin, Vimeo, Snapchat Spotlight, Bilibili, Pinterest, LinkedIn, Bluesky, Twitch clips and others; the Actor's page has the current list |
-| Typical time | 5 to 15 s per video; YouTube takes 1 to 5 minutes per video |
+| Typical time | 5 to 15 s per video; YouTube takes about 15 to 45 s per video |
 
 Prices are the ones on the Actor's page; check https://apify.com/pomlabs/video-downloader if they matter to the user. The transcript prices apply from 9 December 2026.
 
