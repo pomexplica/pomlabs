@@ -1,6 +1,6 @@
 ---
 name: text-moderation
-description: Scores any text from 0 to 1 for toxicity, hate, harassment, sexual content, violence, self-harm, spam and profanity, gives a flagged verdict, and adds an AI-written-text score, in any language, in one call. Use when the user needs to moderate comments, reviews or chat messages, filter scraped text, or check whether a text looks AI-written. Runs on Apify with the user's own APIFY_TOKEN; pay per text.
+description: Scores any text from 0 to 1 for toxicity, hate, harassment, sexual content, violence, self-harm, spam and profanity, gives a flagged verdict with the severity, reason and exact excerpt of each category, accepts your own categories and policy presets, and adds an AI-written-text score, in any language, in one call. Use when the user needs to moderate comments, reviews or chat messages, filter scraped text, or check whether a text looks AI-written. Runs on Apify with the user's own APIFY_TOKEN; pay per text.
 license: MIT
 ---
 
@@ -49,13 +49,16 @@ curl -sS -X POST \
 | Field | Meaning |
 | --- | --- |
 | `texts` | Up to 100 texts: strings, or `{text, id}` objects to keep your own id |
-| `categories` | Which categories to score; empty means all eight |
+| `categories` | Which categories to score: the default eight, plus `gambling`, `scam`, `faction`, `noise` |
+| `preset` | `kids_school`, `marketplace`, `dating` or `gaming_chat`: picks the categories of a use case |
+| `customCategories` | Up to 10 of your own: `[{"name", "definition", "precedence"}]` |
+| `minSeverity` | `low` (default), `medium` or `high`: `flagged` only when a category reaches it |
 | `threshold` | 0.05 to 0.95, default 0.3. Lower flags more, including clean texts |
 | `detectAi` | `false` skips the AI-written score |
 
 ## Output fields worth keeping
 
-Per text: `flagged`, `flaggedLabels`, `scores` (`toxic`, `hate`, `harassment`, `sexual`, `violence`, `self_harm`, `spam`, `profanity`), `aiScore`, `aiGenerated`, `aiVerdict` (`likely_ai`, `likely_human`, `uncertain`, `too_short` under 25 characters), `status`, `id`. Checked on a live run of 3 texts: all 3 judged correctly. Treat `aiScore` as one signal, not proof.
+Per text: `flagged`, `flaggedLabels`, `categories` (each with `name`, `severity`, `reason`, literal `excerpt`), `primaryCategory`, `maxSeverity`, `scores` (`toxic`, `hate`, `harassment`, `sexual`, `violence`, `self_harm`, `spam`, `profanity`), `aiScore`, `aiGenerated`, `aiVerdict` (`likely_ai`, `likely_human`, `uncertain`, `too_short` under 25 characters), `status`, `id`, and the stamp `model`, `promptVersion`, `costUsd`. Checked on a live run of 3 texts (06/12/2026): all 3 judged correctly, with severity and excerpt. Treat `aiScore` as one signal, not proof.
 
 ## When something fails
 
