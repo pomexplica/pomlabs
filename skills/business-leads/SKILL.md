@@ -54,26 +54,49 @@ The response is a JSON array with one object per place.
 | --- | --- |
 | `queries` | What you would type in Google Maps, like `dentist austin tx`. Up to 50 |
 | `startUrls` | Google Maps place links, place ids or cids, to read places without a search |
-| `maxResults` | 1 to 200 per search. This is the cost cap: always set it |
+| `placeIds` | Google place IDs (`ChIJ...` or `GhIJ...`) to read directly, up to 500 together with `startUrls`. Each place is read in full |
+| `maxResults` | 1 to 200 per search. This is the cost cap: always set it. `maxCrawledPlacesPerSearch` means the same |
 | `location` | Added to every search, like `Austin, TX` |
 | `city`, `state`, `countryCode` | Search inside the real limits of a city, state or country |
+| `county`, `postalCode` | Search inside a county, or within about 2 km of a postal code |
+| `searchWholeCountry` | With `countryCode` and no city, state or county: the whole country, center first, up to 1,000 places |
 | `latitude`, `longitude`, `radiusMeters` | Search around a point |
+| `boundingBox`, `customGeolocation` | Keep only places inside a box (`{"south":40.74,"west":-74.0,"north":40.76,"east":-73.98}`) or a GeoJSON Polygon, MultiPolygon or Point with `radiusKm` |
 | `scanArea` | Split the area into cells to pass the 200-place limit (up to 1,000) |
 | `language` | Language of categories and hours: `en`, `pt-BR`, `es`... |
 | `withoutWebsite` | Free filter: only places with no website of their own |
 | `onlyMobilePhones`, `onlyWithPhone` | Free filters on the phone |
-| `minRating` | Free filter, like `4.5` |
+| `onlyWithWebsite` | Free filter: only places with a website |
+| `minRating`, `minReviews` | Free filters, like `4.5` stars and `20` reviews |
+| `categoryFilterWords` | Free filter: a Google category of the place contains one of these words |
+| `searchMatching` | `all` (default), `only_includes` or `only_exact`: the name must match the search, to find one business by name |
+| `openNow`, `priceLevels` | Free filters: open at run time in the place's time zone; price labels such as `$$` |
+| `skipClosed`, `skipTemporarilyClosed` | Leave out permanently closed places (on by default) and temporarily closed ones |
 | `extractContacts`, `companyData` | Emails and social profiles from the website, and Brazilian CNPJ data, charged only when something is found |
 | `scrapeSocialMediaProfiles`, `socialNetworks` | Open the Instagram, Facebook, YouTube, LinkedIn, TikTok and X profiles each place links to: followers, posts, bio, e-mails shown there. $0.09 per profile read |
-| `maxLeadsPerPlace` (0 to 10), `leadsDepartments` | People who work at each place, from public LinkedIn results: name, role, department, seniority, likely e-mail. $0.09 per lead |
+| `maxLeadsPerPlace` (0 to 10), `leadsDepartments` | People who work at each place, from public LinkedIn results: name, role, department, seniority, likely e-mail. $0.09 per lead. `maximumLeadsEnrichmentRecords` means the same |
 | `verifyEmails` | Check each e-mail found (syntax, mail server, disposable, role address, catch-all, mailbox). $0.09 per conclusive check |
 | `scrapePlaceDetails` | Owner description, all features, price per person, extra hours, order and menu links. $0.0018 per place |
 | `maxReviews`, `reviewsSort`, `reviewsStartDate` | Reviews per place, each as its own row with stars, text, date and owner reply. $0.00045 per review |
+| `reviewsOrigin` | `all` (default, with partner reviews on hotels) or `google` (only reviews written on Google) |
+| `scrapeReviewsPersonalData` | On by default; off leaves out reviewer name, id, profile link and photo |
+| `scrapeOrderOnline` | Restaurants with an order button: `orderOnline` (provider, link, pickup or delivery, fee, time) and `orderBy`. Reads the place page |
+| `scrapeTableReservationProvider` | Restaurants with a reservation button: adds `tableReservationProviders`. Reads the place page |
+| `scrapePlacesInside`, `maxPlacesInside` (up to 500) | For a mall, airport or station, each place inside it as its own row, charged as a place |
 | `maxImages` | Full-size photo links per place. $0.00045 per photo |
 | `websiteAudit` | Audit each business website (HTTPS, speed, mobile, SEO tags, site builder, pixels, booking tools) with a 0-100 website score, plus a 0-100 prospect score per place. $0.0036 per website audited |
-| `enableCompetitorAnalysis` | AI ranking of the places found with strengths and weaknesses quoting their Google reviews, and a free market overview row. Best with one focused search. $0.0225 per place analyzed |
+| `enableCompetitorAnalysis`, `maxCompetitorsToAnalyze` (2 to 100, default 30) | AI ranking of the places found with strengths and weaknesses quoting their Google reviews, and a free market overview row. Best with one focused search. $0.0225 per place analyzed |
 
-There are more fields on the Actor's page (https://apify.com/pomlabs/google-maps-business-leads); these are the main ones.
+For compatibility with other Google Maps inputs, the Actor also accepts `reviewsFilterString`, `scrapeImageAuthors`, `includeWebResults`, `maxQuestions` and `allPlacesNoSearchAction`. They do not add data to the output, so do not offer them. To list every place of an area, use `scanArea` with a city, state or polygon.
+
+## Read known places, with reviews and ordering links
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~google-maps-business-leads/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"placeIds":["ChIJN1t_tDeuEmsRUsoyG83frY4"],"maxReviews":3,"reviewsOrigin":"google","scrapeOrderOnline":true}'
+```
 
 ## Output fields worth keeping
 
