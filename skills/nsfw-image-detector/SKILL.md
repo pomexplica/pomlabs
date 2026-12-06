@@ -55,25 +55,47 @@ The response is a JSON array with one object per image.
 | `imageUrls` (required) | Public http(s) links to JPEG, PNG, WebP, GIF, BMP or TIFF (up to 20 MB), or `data:` URIs |
 | `tagging` | On by default: category, up to 40 tags and the kind of image, at the same price |
 | `customLabels` | Up to 10 plain-English descriptions scored 0 to 1 on every image ("a person wearing a helmet") |
-| `blockThreshold`, `reviewThreshold` | Defaults 0.6 and 0.35 |
-| `blockCategories`, `reviewCategories` | Which categories block and which only flag for review |
+| `blockThreshold`, `reviewThreshold` | Scores from 0 to 1, **sent as strings** (`"0.6"`, `"0.35"` are the defaults) |
+| `blockCategories` | Categories that set `block`. Default `explicit`, `violence`, `gore`, `hate`, `self_harm`; any of the 14 score names |
+| `reviewCategories` | Categories that only set `review`. Default `suggestive`, `weapons`, `drugs` |
 | `allowArtisticNudity`, `allowBreastfeeding` | Context exceptions (off and on by default) |
-| `maxFrames` | Frames checked in animated GIF or WebP (default 3) |
+| `maxFrames` | Frames checked in animated GIF or WebP (default 3, up to 8) |
+| `concurrency` | Images processed at the same time (default 16, up to 32); lower it if the image host limits requests |
+
+The 14 score names are `explicit`, `suggestive`, `violence`, `gore`, `weapons`, `drugs`, `hate`, `self_harm`, `harassment`, `illegal`, `political`, `deception`, `spam`, `medical`. `drugs` includes alcohol and tobacco, so a glass of beer asks for review with the defaults.
+
+A block category that reaches `blockThreshold` gives `block`; one between the two thresholds, or a review category that reaches `blockThreshold`, gives `review`; otherwise `allow`.
 
 ## Output fields worth keeping
 
-`imageUrl`, `verdict` (`allow`, `review`, `block`), `reasons`, `nsfw`, `nudityLevel`, `nudityContext`, `scores` (one per category), `topCategory`, `topScore`, `category`, `tags`, `imageKind`, `hasText`, `hasFace`, `width`, `height`, `sha256`, `duplicateOf`.
+- Result: `imageUrl`, `status` (`ok` when analyzed), `verdict` (`allow`, `review`, `block`), `reasons`, `scores` (one per category), `topCategory`, `topScore`
+- Nudity: `nsfw`, `nudityLevel` (`none`, `suggestive`, `explicit`), `nudityContext` (`artistic`, `breastfeeding`, `medical`, `none`)
+- Content: `category`, `categoryConfidence`, `tags`, `tagScores`, `imageKind`, `customLabels` (your description and its score)
+- Signals: `childPresent`, `hasFace`, `hasText`, `hasLogo`
+- File: `width`, `height`, `format`, `bytes`, `animated`, `frames`, `framesChecked`, `sha256`, `phash`, `duplicateOf` (set when the same file appears twice in a run; both rows are charged)
 
-The verdict is a score against thresholds, not a legal judgment. For borderline cases (`review`), say so and leave the decision to a person.
+Match rows to inputs by `imageUrl`: rows do not come back in input order.
+
+The verdict is a score against thresholds, not a legal judgment. For borderline cases (`review`), say so and leave the decision to a person. `childPresent` only says that someone who looks under 18 is in the picture: the Actor does not detect or report child sexual abuse material.
 
 ## When something fails
 
-| What you see | Meaning | What to do |
+A failed image still gets a row, with `status` and `error` instead of scores, and is not charged:
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `invalid_input` | Not an http(s) link or `data:` URI | Fix the line |
+| `download_failed` | The host did not return the file (for example HTTP 404, or an expired signed link) | Report the URL and the `error` text; get a fresh link |
+| `not_an_image` | The link returns something else, such as an HTML page | Send the direct image link |
+| `too_large` | Over the size limit | Send a smaller version |
+| `classifier_unavailable` | The image was read but could not be scored | Send that image again later |
+
+| What you see on the call | Meaning | What to do |
 | --- | --- | --- |
 | HTTP 401 | Token missing or wrong | Ask the user for a valid `APIFY_TOKEN` |
 | HTTP 402 or a message about usage limits | The Apify account is out of credit | Tell the user; do not retry |
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
-| An item with `status` `error` | The image could not be downloaded or decoded | Report that URL; it is not charged |
+| The run ends `FAILED` | No image in the run could be analyzed; nothing is charged | Read the run's status message and the `error` of each row; do not resend the same list unchanged |
 
 ## Cost check before big batches
 
