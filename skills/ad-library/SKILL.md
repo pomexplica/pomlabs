@@ -1,6 +1,6 @@
 ---
 name: ad-library
-description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview, image and video links, ad copy, video transcripts, AI marketing analysis, political ad spend and a new-ads monitor. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, what they say, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
+description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview, image and video links, ad copy, video transcripts, AI marketing analysis, political ad spend and a monitor for new, stopped or changed ads with webhook alerts. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, what they say, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard returns the ads an advertiser runs on Google, from 
 | | |
 | --- | --- |
 | Actor | `pomlabs~google-ads-transparency-scraper` |
-| Price | $0.0015 per ad delivered ($0.0008 on higher Apify plans); optional extras: video transcript $0.01, text read from an image $0.003, AI analysis $0.005 each; names that match nothing, advertisers with no ads and blocked requests are free |
+| Price | $0.0015 per ad delivered on the free Apify plan ($0.001 Bronze, $0.0009 Silver, $0.0008 Gold and above); optional extras, free-plan price (slightly lower on paid plans): video transcript $0.01, text read from an image $0.003, AI analysis $0.005 each; names that match nothing, advertisers with no ads and blocked requests are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds to a minute for 20 to 100 ads |
 
@@ -50,6 +50,8 @@ curl -sS -X POST \
 #   -d '{"advertisers":["grammarly.com"],"region":"US","format":"video","maxAdsPerAdvertiser":5,"includeAdText":true,"transcribeVideos":true,"analyzeAds":true}'
 # which advertisers are behind a brand name
 #   -d '{"advertisers":["nike"],"region":"US","resultType":"advertisers"}'
+# watch a competitor: new, stopped and changed ads, POSTed to your webhook (schedule the run)
+#   -d '{"advertisers":["canva.com"],"region":"US","maxAdsPerAdvertiser":50,"timePeriod":"30d","trackChanges":true,"webhookUrl":"https://example.com/hook","monitorName":"canva"}'
 # election ads with spend and impressions
 #   -d '{"advertisers":["actblue.com"],"region":"US","topic":"POLITICAL","maxAdsPerAdvertiser":10}'
 ```
@@ -62,10 +64,12 @@ The response is a JSON array with one object per ad.
 | --- | --- |
 | `advertisers` (required) | Domains (`nike.com`), advertiser names, advertiser ids (`AR...`) or Transparency Center links. `searchQuery`, `queries`, `keywords`, `domains`, `advertiserIds` and `startUrls` are accepted too |
 | `region` | 2-letter country code (`US`, `GB`, `DE`...) or `anywhere`. Always set it |
-| `maxAdsPerAdvertiser` | Default 40; `0` = all. This is the cost cap: always set it, big advertisers have hundreds of thousands of ads |
+| `maxAdsPerAdvertiser` | Default 40; `0` = all (`maxResults` is the same cap and wins when set). This is the cost cap: always set it, big advertisers have hundreds of thousands of ads |
+| `maxAdvertisersPerQuery` | How many matching advertisers a name expands to (0 = 1 for ads, 20 for the advertisers list) |
 | `format` | Only `text`, `image` or `video` ads |
 | `platform` | Only ads shown on one Google platform (`google_search`, `youtube`, `google_shopping`, `google_maps`, `google_play`; `SEARCH`, `MAPS`... work too) |
 | `dateFrom`, `dateTo` | Only ads shown in this date range (`YYYY-MM-DD`) |
+| `timePeriod` | Shortcut for the date range: `today`, `yesterday`, `24h`, `7d`, `30d`; ignored when `dateFrom` or `dateTo` is set |
 | `activeOnly`, `minDaysShown` | Only ads still running, or running for at least N days |
 | `includeDetails` | Opens each ad: regions with dates, platforms, targeting, variations |
 | `includeAdText` | Headline, description, button, display URL and landing page |
@@ -74,6 +78,9 @@ The response is a JSON array with one object per ad.
 | `analyzeAds` | Hook, offer, angle, persona and call to action (charged per ad) |
 | `downloadMedia` | Stores ad images and returns permanent links |
 | `onlyNewAds`, `monitorName` | Only ads not delivered before, for scheduled watching |
+| `trackChanges` | With the monitor, also returns ads already delivered that stopped, ran again or changed picture, domain or advertiser name (`changeType`, `changedFields`); charged like any ad. The first run records the starting point |
+| `webhookUrl` | When a run finds new or changed ads, they are POSTed as JSON to this public address (up to 500 per call). Turns on the monitor |
+| `concurrency` | Ads enriched at the same time when details, text or AI are on (1-8, default 4) |
 | `includeKeywords`, `excludeKeywords` | Keep or drop ads by words in the advertiser name, domain or ad copy |
 | `excludeAdvertiserIds`, `excludeDomains` | Drop these advertisers or domains from the results |
 | `includeRawData`, `excludeEmptyFields`, `compact` | Add the raw record of each ad, leave empty fields out, or return short rows without the long blocks (`variations`, `regionStats`, `targeting`) |
@@ -86,6 +93,8 @@ There are more fields on the Actor's page (https://apify.com/pomlabs/google-ads-
 ## Output fields worth keeping
 
 `advertiserName`, `advertiserId`, `advertiserLegalName`, `advertiserCountry`, `advertiserVerified` (identity verified by Google), `adId`, `format`, `firstShown`, `lastShown`, `daysShown`, `adUrl`, `previewUrl`, `imageUrl`, `domain`, `region`, `totalAdsRange`.
+
+With ad text on, rows also carry `headline`, `longHeadline`, `description`, `callToAction`, `displayUrl`, `landingUrl`, `landingDomain`, `videoUrl`; with a platform filter or details, `platforms`; with details, `regionsShown`. With `trackChanges`, `changeType` is `new`, `stopped`, `resumed` or `updated`.
 
 With the extras on, rows also carry `adText`, `imageText`, `transcript`, `analysis`; political ads carry `spend` and `impressions`.
 
@@ -102,6 +111,8 @@ An ad shown for many days is a hint that it works, not proof. Spend and impressi
 | HTTP 408, or the call runs past 280 s | Batch too large for a sync call | Split into smaller batches and retry once |
 | Empty result for a name | No advertiser matches that name | Try the domain or the advertiser id; these rows are free |
 | Empty result for a region | The advertiser has no ads there | Try `anywhere` or another region |
+| Row with `status: no_new` | The monitor saw nothing new since the last run; not charged | Nothing to do |
+| Row with `status: webhook_failed` | The webhook address did not accept the alert; the ads are still in the response | Fix the address; that row is not charged |
 
 ## Cost check before big batches
 
