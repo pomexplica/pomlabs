@@ -27,7 +27,16 @@
       "description": "Threads, comments and short posts for market and user research.",
       "skills": [
         "community-research",
-        "short-post-search"
+        "short-post-search",
+        "hashtag-posts"
+      ]
+    },
+    {
+      "title": "Ads",
+      "description": "The ads competitors run, from the public ad libraries.",
+      "skills": [
+        "ad-library",
+        "social-ad-libraries"
       ]
     },
     {

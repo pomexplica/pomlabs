@@ -39,6 +39,8 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`page-posts`](skills/page-posts/SKILL.md) | "What has this Facebook page posted this month?" · "Get the comments of this page's last posts" | Facebook pages | $0.002 per post |
 | [`social-search`](skills/social-search/SKILL.md) | "What are people posting on Facebook about `<topic>`?" · "Find buy-and-sell listings for bikes in my city" | Facebook search, groups, Marketplace | $0.001 per post, profile or page |
 | [`ad-library`](skills/ad-library/SKILL.md) | "Which ads is this competitor running on Google?" · "Show the YouTube ads of `<advertiser>`" | Google Ads Transparency Center | $0.0015 per ad |
+| [`social-ad-libraries`](skills/social-ad-libraries/SKILL.md) | "Which ads is `<advertiser>` running on Facebook, TikTok or LinkedIn?" · "Show its longest-running ads" | Meta, TikTok and LinkedIn ad libraries | from $0.0003 per ad |
+| [`hashtag-posts`](skills/hashtag-posts/SKILL.md) | "What are the top posts for `#<hashtag>`?" · "Find popular Reels about `<topic>`" | Instagram | $0.0012 per post |
 | [`business-leads`](skills/business-leads/SKILL.md) | "List dentists in Curitiba with phone and website" · "Find the emails of these local businesses" | Google Maps | $0.0036 per place |
 | [`post-comments`](skills/post-comments/SKILL.md) | "What are people saying under this Instagram post?" · "Get the replies to this Reel" | Instagram | $0.001 per comment |
 | [`web-search`](skills/web-search/SKILL.md) | "Search Google, Bing and DuckDuckGo for `<query>` and compare" · "Read the top results as Markdown" | Google, Bing, DuckDuckGo, Brave and others | $0.0025 per engine answered |
