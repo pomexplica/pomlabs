@@ -6,18 +6,19 @@ license: MIT
 
 # Coupon code finder and checker (Mercado Livre, Amazon Brazil)
 
-One Apify Actor by Trawlyard tries each code on a real store account and reports what the store answers. With no codes, it first finds candidate codes in public coupon sites and in its own history. This skill is written and maintained by Trawlyard, the author of the Actor.
+Apify Actors by Trawlyard, one per store, try each code on a real store account and report what the store answers. With no codes, they first find candidate codes in public coupon sites and in their own history. This skill is written and maintained by Trawlyard, the author of the Actors.
 
 ## Quick reference
 
 | | |
 | --- | --- |
-| Actor | `pomlabs~mercadolivre-coupon-checker` |
-| Price | $0.01 per code checked |
+| Actor, Mercado Livre | `pomlabs~mercadolivre-coupon-checker` |
+| Actor, Amazon.com.br | `pomlabs~amazon-coupon-checker` |
+| Price | $0.01 per code checked, on both |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
-| Typical time | 5 to 15 s per code (26 to 89 s per run of 3 codes in our runs); hourly and daily limits per store |
+| Typical time | Mercado Livre: 5 to 15 s per code (26 to 89 s per run of 3 codes in our runs); Amazon: about 5 s per code; hourly and daily limits per store |
 
-Prices are the ones on the Actor's page; check https://apify.com/pomlabs/mercadolivre-coupon-checker if they matter to the user.
+Prices are the ones on each Actor's page; check https://apify.com/pomlabs/mercadolivre-coupon-checker and https://apify.com/pomlabs/amazon-coupon-checker if they matter to the user.
 
 ## Two ways to run it
 
@@ -48,6 +49,15 @@ curl -sS -X POST \
 
 The response is a JSON array with one object per code.
 
+Amazon.com.br codes go to the Amazon Actor (no `store` field needed):
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~amazon-coupon-checker/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"codes":["RECORD10OFF","NAOEXISTE123"],"maxCodes":20}'
+```
+
 Find coupons (no codes) for one product:
 
 ```bash
@@ -61,7 +71,7 @@ curl -sS -X POST \
 
 | Field | Meaning |
 | --- | --- |
-| `store` | `mercadolivre` (default) or `amazon` (Amazon.com.br) |
+| `store` | Mercado Livre Actor only: `mercadolivre` (default) or `amazon`. The Amazon Actor is fixed on Amazon.com.br |
 | `codes` | Codes, letters and digits, 3 to 30 characters; case and spaces do not matter. Leave it out to find codes |
 | `maxCodes` | Safety limit per run, default 20; also how many found codes are checked (up to 5 on Amazon) |
 | `maxCacheAgeHours` | Accept an answer the store gave within this many hours (0 to 24); it returns at once with `cached: true`. Default: 0 for your codes, 6 when finding. A cached answer is charged like a live one |
