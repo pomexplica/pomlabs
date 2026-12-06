@@ -80,6 +80,8 @@ Google AI Mode and AI Overview answers depend on `country` and `language`. When 
 | `readMode`, `forceWebSearch` | Accepted for compatibility with other Actors: every answer is already read live, with web search before answering |
 | `chatgptApiModel`, `apiWebSearch` | For `chatgpt_api`: `gpt-4.1-mini` (default) or `gpt-4.1-nano`, which works only with `apiWebSearch: false` |
 | `openaiApiKey`, `perplexityApiKey`, `openaiModel` | Optional own keys: the user pays the AI provider and the Actor charges the lower price |
+| `perplexityModel`, `claudeApiModel`, `geminiApiModel` | One value each (`sonar` and the current Claude and Gemini ids); the `model` field of each row names the model that answered |
+| `feedback` | A note to the maintainers: what the user needed and did not get |
 
 ## Output fields worth keeping
 
