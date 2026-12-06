@@ -85,7 +85,9 @@ Google AI Mode and AI Overview answers depend on `country` and `language`. When 
 
 ## Output fields worth keeping
 
-`prompt`, `engine`, `model`, `brandMentioned`, `brandMentions`, `brandRankAmongTracked`, `competitorsMentioned`, `brandDomainCited`, `brandDomainCitedUrls`, `citedSources`, `answer`, `checkedAt`.
+`prompt`, `engine`, `model`, `brandMentioned`, `brandMentions`, `brandRankAmongTracked`, `competitorsMentioned`, `brands_found`, `brandDomainCited`, `brandDomainCitedUrls`, `citedSources`, `answer`, `checkedAt`.
+
+`brands_found` lists every brand, product or company the answer names as an option, in order, even ones you did not pass as competitors.
 
 Every row also carries snake_case columns: `engine_label`, `repeat`, `country`, `share_of_voice` (brand mentions over brand plus competitor mentions), `competitors_named`, `competitors_cited`, `sources` (url, domain, title, snippet), `cited_domains`, `answer_links`, `answer_sections`, `status_detail`, `charged`; with `brandSentiment`, the four `brand_sentiment*` / `brand_recommended` fields; for Google AI Overview, `organic_results`; for Google AI Mode, `ads_in_answer`.
 
