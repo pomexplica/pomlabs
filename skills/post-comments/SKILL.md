@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard returns the comments of public Instagram posts and 
 | | |
 | --- | --- |
 | Actor | `pomlabs~instagram-comments-scraper` |
-| Price | $0.001 per comment delivered ($1 per 1,000); private or deleted posts, posts without comments and errors are free |
+| Price | $0.0005 per comment delivered ($0.50 per 1,000); private or deleted posts, posts without comments and errors are free |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Seconds for 100 comments; up to 1,000 comments per post |
 
@@ -81,7 +81,7 @@ When summarizing, quote comments exactly and say how many were read: the first 1
 
 ## Cost check before big batches
 
-Cost is `posts x maxComments x $0.001` at most. Above 5,000 comments ($5), tell the user the estimate and wait for a yes.
+Cost is `posts x maxComments x $0.0005` at most. Above 10,000 comments ($5), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 

@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard returns the comment section of public YouTube video
 | | |
 | --- | --- |
 | Actor | `pomlabs~youtube-comments-scraper` |
-| Price | $0.001 per comment or reply delivered ($1 per 1,000); the optional video row is charged as one comment |
+| Price | $0.0005 per comment or reply delivered ($0.50 per 1,000); the optional video row is charged as one comment |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | 5 to 15 s for 100 comments |
 
@@ -95,7 +95,7 @@ When summarizing, quote comments exactly and say how many comments were read: 10
 
 ## Cost check before big batches
 
-Cost is `items x $0.001`, where items are the comments, the replies and the video rows delivered. Without replies that is at most `videos x maxCommentsPerVideo x $0.001`; with replies, add up to `maxRepliesPerComment` per comment. `maxItems` caps the whole run. Above 5,000 items ($5), tell the user the estimate and wait for a yes.
+Cost is `items x $0.0005`, where items are the comments, the replies and the video rows delivered. Without replies that is at most `videos x maxCommentsPerVideo x $0.0005`; with replies, add up to `maxRepliesPerComment` per comment. `maxItems` caps the whole run. Above 10,000 items ($5), tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
