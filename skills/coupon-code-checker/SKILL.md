@@ -1,6 +1,6 @@
 ---
 name: coupon-code-checker
-description: Finds coupon codes that work now and checks whether Mercado Livre or Amazon Brazil codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), plus the history of each code and whether it applies to a Mercado Livre product link. Use when the user wants a coupon for Mercado Livre or Amazon.com.br, has promo codes and wants to know which ones work, or wants to validate a coupon list for a deals site. Runs on Apify with the user's own APIFY_TOKEN; pay per code.
+description: Finds coupon codes that work now and checks whether Mercado Livre or Amazon Brazil codes really work - valid, expired, invalid or not applicable - and returns as JSON the discount, minimum purchase, maximum discount, expiry date and the eligible products link (Mercado Livre), plus the history of each code and whether it applies to a Mercado Livre product link; also lists every Mercado Livre coupon valid now in one call. Use when the user wants a coupon for Mercado Livre or Amazon.com.br, has promo codes and wants to know which ones work, or wants to validate a coupon list for a deals site. Runs on Apify with the user's own APIFY_TOKEN; pay per code.
 license: MIT
 ---
 
@@ -14,7 +14,7 @@ Apify Actors by Trawlyard, one per store, try each code on a real store account 
 | --- | --- |
 | Actor, Mercado Livre | `pomlabs~mercadolivre-coupon-checker` |
 | Actor, Amazon.com.br | `pomlabs~amazon-coupon-checker` |
-| Price | $0.01 per code checked, on both |
+| Price | $0.01 per code checked, on both; the Mercado Livre valid-now list is $0.01 for the whole list |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | Mercado Livre: 5 to 15 s per code (26 to 89 s per run of 3 codes in our runs); Amazon: about 5 s per code; hourly and daily limits per store |
 
@@ -67,6 +67,17 @@ curl -sS -X POST \
   -d '{"store":"mercadolivre","maxCodes":10,"productUrl":"<mercadolivre.com.br product page>"}'
 ```
 
+List every Mercado Livre coupon valid now (one row per coupon, one charge of $0.01 for the whole list, answered at once):
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~mercadolivre-coupon-checker/run-sync-get-dataset-items?timeout=120" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"mode":"validNow","hours":24}'
+```
+
+Each row is a code whose latest live check in the store said valid within `hours`, with the same rule fields as a check, plus `lastCheckedAt`, `checkedMinutesAgo`, `firstValidAt`, `listedOn` (coupon sites that list it), `discoveredAt` and `discoveredOn` (when and where it was first found), and, for codes first posted in public deals channels, `publishedAt`, `publishedOn` and `minutesToFeed` (minutes from the post to the first valid check). The list is rechecked in the store every few hours, and new codes from coupon sites and public deals channels are checked every 15 minutes.
+
 ## Input fields
 
 | Field | Meaning |
@@ -75,6 +86,8 @@ curl -sS -X POST \
 | `codes` | Codes, letters and digits, 3 to 30 characters; case and spaces do not matter. Leave it out to find codes |
 | `maxCodes` | Safety limit per run, default 20; also how many found codes are checked (up to 5 on Amazon) |
 | `maxCacheAgeHours` | Accept an answer the store gave within this many hours (0 to 24); it returns at once with `cached: true`. Default: 0 for your codes, 6 when finding. A cached answer is charged like a live one |
+| `mode` | Mercado Livre Actor only: `check` (default) or `validNow` (the list of coupons valid now; `codes` is ignored) |
+| `hours` | With `validNow`: how recent the latest valid check must be, 1 to 168 (default 24) |
 | `productUrl` | Mercado Livre product page: each row says whether the coupon applies to it. Cart links cannot be read |
 
 ## Output fields worth keeping
