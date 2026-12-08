@@ -26,6 +26,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`marketplace-products`](skills/marketplace-products/SKILL.md) | "Find the best-selling wireless earbuds on AliExpress with prices" · "Compare sellers for this product in Brazil" | AliExpress | $0.0005 per product |
 | [`video-download`](skills/video-download/SKILL.md) | "Save this video as MP4: `<link>`" · "Give me only the audio of this video as MP3" | TikTok, Instagram, YouTube, X, Facebook and others | $0.005 per file ($0.015 on YouTube) |
 | [`kwai-videos`](skills/kwai-videos/SKILL.md) | "Top Kwai creators in a niche" · "Transcribe this Kwai video" | Kwai | $0.0015 per video |
+| [`magalu-products`](skills/magalu-products/SKILL.md) | "Cheapest seller for this Magalu product" · "Which Magalu coupons lower my cart?" | Magalu (Brazil) | $0.0015 per product |
 | [`website-traffic`](skills/website-traffic/SKILL.md) | "How much traffic does `<domain>` get?" · "Who links to `<domain>`?" · "Volume and difficulty of `<keyword>`" | Semrush figures | $0.002 per domain, $0.018 per backlink profile |
 | [`website-audience`](skills/website-audience/SKILL.md) | "Who visits `<domain>`?" · "Which sites are similar to `<domain>`?" · "Biggest news websites" | Similarweb figures | $0.0012 per domain, $0.0005 per ranked website |
 | [`keyword-search-volume`](skills/keyword-search-volume/SKILL.md) | "How many people search for `<keyword>` per month?" · "CPC and keyword ideas for `<product>`" | Google Ads Keyword Planner figures | $0.30 per 1,000 keywords |
