@@ -28,6 +28,7 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`kwai-videos`](skills/kwai-videos/SKILL.md) | "Top Kwai creators in a niche" · "Transcribe this Kwai video" | Kwai | $0.0015 per video |
 | [`magalu-products`](skills/magalu-products/SKILL.md) | "Cheapest seller for this Magalu product" · "Which Magalu coupons lower my cart?" | Magalu (Brazil) | $0.0015 per product |
 | [`kabum-products`](skills/kabum-products/SKILL.md) | "Cheapest KaBuM listing for this SSD" · "Which KaBuM coupon lowers my cart?" | KaBuM (Brazil) | $0.0015 per product |
+| [`temu-products`](skills/temu-products/SKILL.md) | "Real Temu price after the item coupons" · "Total of my Temu cart with coupons" | Temu (Brazil) | $0.0025 per product |
 | [`casas-bahia-products`](skills/casas-bahia-products/SKILL.md) | "Which of Casas Bahia, Ponto or Extra sells this air fryer for less?" · "Cheapest store for each item in my cart" | Casas Bahia, Ponto, Extra (Brazil) | $0.0015 per product |
 | [`americanas-carrefour-cea-products`](skills/americanas-carrefour-cea-products/SKILL.md) | "Which coupon lowers my Americanas cart?" · "Cheapest of Americanas, Carrefour and C&A for this air fryer" | Americanas, Carrefour, C&A (Brazil) | $0.0015 per product |
 | [`website-traffic`](skills/website-traffic/SKILL.md) | "How much traffic does `<domain>` get?" · "Who links to `<domain>`?" · "Volume and difficulty of `<keyword>`" | Semrush figures | $0.002 per domain, $0.018 per backlink profile |
