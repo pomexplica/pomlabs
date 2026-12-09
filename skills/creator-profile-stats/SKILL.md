@@ -12,16 +12,16 @@ One Apify Actor by Trawlyard returns the public data of Instagram profiles. This
 
 | | |
 | --- | --- |
-| Actor | `pomlabs~instagram-profile-data` |
+| Actor | `pomlabs~instagram-profile-scraper` |
 | Price | $0.0025 per profile, per search or per post (latest posts, engagement, related accounts, contact, live Stories and post comments included); + $0.0063 with About this account; + $0.003 with Reels stats; + $0.0008 per account in the followers or following list |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | 5 to 15 s per profile, several in parallel |
 
-Prices are the ones on the Actor's page; check https://apify.com/pomlabs/instagram-profile-data if they matter to the user.
+Prices are the ones on the Actor's page; check https://apify.com/pomlabs/instagram-profile-scraper if they matter to the user.
 
 ## Two ways to run it
 
-**1. Apify connector (use this when it is there).** If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/instagram-profile-data`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
+**1. Apify connector (use this when it is there).** If the Apify tools `call-actor` and `get-dataset-items` are available (the plugin version of this skill declares the connector `https://mcp.apify.com`, and Apify is also in Claude's connector directory), call `call-actor` with `actor` set to the Actor name from the table, written with `/` instead of `~` (for example `pomlabs/instagram-profile-scraper`), and `input` set to the same JSON shown in the examples below. `call-actor` waits up to 45 s (`waitSecs`); if it answers with `status` `RUNNING`, call `get-actor-run` with the `runId` until the status is `SUCCEEDED`. Then call `get-dataset-items` with the dataset id found at `storages.datasets.default.id`. To cap what a run can cost, pass `callOptions` with `maxTotalChargeUsd`. The user signs in to Apify once in the browser, and no token is handled here.
 
 **2. API token and `curl`.** When those tools are not available, use the setup and the `curl` calls below.
 
@@ -44,7 +44,7 @@ Keep each call to 25 profiles or fewer, so it finishes inside the 300 s sync lim
 ```bash
 # Usernames (with or without @) or profile URLs
 curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-scraper/run-sync-get-dataset-items?timeout=280" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
   -d '{"usernames":["nasa","starbucks"],"includeRelatedProfiles":true,"includeAboutSection":true,"includeReelsStats":true}'
 ```
@@ -57,12 +57,12 @@ All in the same Actor and at the profile price: `includeContact` adds `contact` 
 
 ```bash
 curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-scraper/run-sync-get-dataset-items?timeout=280" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
   -d '{"usernames":["nike"],"includeLatestPosts":false,"includeContact":true,"includeStories":true}'
 
 curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-scraper/run-sync-get-dataset-items?timeout=280" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
   -d '{"usernames":[],"searchQuery":"coffee","postUrls":["https://www.instagram.com/p/DgqSvVqn29N/"],"includeComments":true,"maxComments":20}'
 ```
@@ -75,7 +75,7 @@ Each call reads up to 2 pages of each list per profile (`maxFollowPages`): about
 
 ```bash
 curl -sS -X POST \
-  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-scraper/run-sync-get-dataset-items?timeout=280" \
   -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
   -d '{"usernames":["sebodomessias"],"includeLatestPosts":false,"includeFollowers":true,"maxFollowPages":1}'
 ```
