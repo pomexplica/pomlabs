@@ -1,0 +1,2424 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Instagram Profile Data API",
+  "version": "1.0.0",
+  "description": "Live public Instagram profile data as clean JSON: followers, bio, links, category, latest posts with likes and engagement, Reels, related profiles, About, contact, Stories, followers and following, post info and comments. Up to 10 profiles per call.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/instagram-profile": {
+   "get": {
+    "operationId": "instagram_profile",
+    "summary": "Instagram Profile",
+    "description": "Public Instagram profile data: exact followers, following, posts count, bio and links, category, account type, business address, highlights, the 12 latest posts with likes and comments, engagement rate; optionally the public contact e-mail and phone, live Stories, the followers and following lists, related profiles, About this account and Reels views. Also searches accounts by keyword and reads any post or Reel by URL with its comments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "Also return relatedProfiles: up to 30 accounts Instagram shows as similar (max 3 usernames).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "about",
+      "in": "query",
+      "required": false,
+      "description": "Also return about: date joined, country the account is based in, former usernames (About this account; extra charge; max 3 usernames).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reels",
+      "in": "query",
+      "required": false,
+      "description": "Also return reelsStats: exact views of the latest 12 Reels with likes and comments, median, average, max and each Reel multiple of the median (max 5 usernames).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "followers",
+      "in": "query",
+      "required": false,
+      "description": "Also return followersList: accounts that follow the profile (id, username, full name, private, verified, picture), up to 2 pages of 25-50, with followersNextCursor for the next pages (1 username per call). For verified (blue-check) accounts Instagram returns only a rotating sample of about 50 followers and no cursor (followersLimited).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "following",
+      "in": "query",
+      "required": false,
+      "description": "Also return followingList: accounts the profile follows, up to 2 pages of 50, with followingNextCursor for the next pages (1 username per call).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "Pages of each list per call (1-2, default 2).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "followers_cursor",
+      "in": "query",
+      "required": false,
+      "description": "followersNextCursor from the previous call, to continue the followers list.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "following_cursor",
+      "in": "query",
+      "required": false,
+      "description": "followingNextCursor from the previous call, to continue the following list.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contact",
+      "in": "query",
+      "required": false,
+      "description": "Also return contact: the public e-mail, phone, WhatsApp and address of the contact buttons of a business or creator profile, plus e-mails and phone numbers written in the bio (max 3 usernames). Personal profiles have no contact buttons: only what the bio says.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stories",
+      "in": "query",
+      "required": false,
+      "description": "Also return stories: the live Stories of the profile (id, image or video, posted and expiry time, media URL), up to stories_max (1 username per call). An empty list means no live Story now.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stories_max",
+      "in": "query",
+      "required": false,
+      "description": "With stories: how many Stories to return (1-30, default 10).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order (id, username, full name, verified, private, picture), plus matching hashtags and places. Send search instead of username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     },
+     {
+      "name": "search_max",
+      "in": "query",
+      "required": false,
+      "description": "With search: how many accounts to return (1-50, default 30).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "post",
+      "in": "query",
+      "required": false,
+      "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "With post: also return the comments of the post (text, author, likes, reply count, date), up to comments_max (1 post per call).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "comments_max",
+      "in": "query",
+      "required": false,
+      "description": "With comments: how many comments to return (1-50, default 20).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: followersCursor (string), followingCursor (string), includeAboutSection (boolean), includeComments (boolean), includeContact (boolean), includeFollowers (boolean), includeFollowing (boolean), includeLatestPosts (boolean), includeReelsStats (boolean), includeRelatedProfiles (boolean), includeStories (boolean), maxComments (integer), maxFollowPages (integer), maxRelatedProfiles (integer), maxStories (integer), postUrls (array), searchLimit (integer), searchQuery (string), usernames (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_post",
+    "summary": "Instagram Profile (JSON body)",
+    "description": "Public Instagram profile data: exact followers, following, posts count, bio and links, category, account type, business address, highlights, the 12 latest posts with likes and comments, engagement rate; optionally the public contact e-mail and phone, live Stories, the followers and following lists, related profiles, About this account and Reels views. Also searches accounts by keyword and reads any post or Reel by URL with its comments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true."
+         },
+         "related": {
+          "type": "boolean",
+          "description": "Also return relatedProfiles: up to 30 accounts Instagram shows as similar (max 3 usernames)."
+         },
+         "about": {
+          "type": "boolean",
+          "description": "Also return about: date joined, country the account is based in, former usernames (About this account; extra charge; max 3 usernames)."
+         },
+         "reels": {
+          "type": "boolean",
+          "description": "Also return reelsStats: exact views of the latest 12 Reels with likes and comments, median, average, max and each Reel multiple of the median (max 5 usernames)."
+         },
+         "followers": {
+          "type": "boolean",
+          "description": "Also return followersList: accounts that follow the profile (id, username, full name, private, verified, picture), up to 2 pages of 25-50, with followersNextCursor for the next pages (1 username per call). For verified (blue-check) accounts Instagram returns only a rotating sample of about 50 followers and no cursor (followersLimited)."
+         },
+         "following": {
+          "type": "boolean",
+          "description": "Also return followingList: accounts the profile follows, up to 2 pages of 50, with followingNextCursor for the next pages (1 username per call)."
+         },
+         "pages": {
+          "type": "integer",
+          "description": "Pages of each list per call (1-2, default 2)."
+         },
+         "followers_cursor": {
+          "type": "string",
+          "description": "followersNextCursor from the previous call, to continue the followers list."
+         },
+         "following_cursor": {
+          "type": "string",
+          "description": "followingNextCursor from the previous call, to continue the following list."
+         },
+         "contact": {
+          "type": "boolean",
+          "description": "Also return contact: the public e-mail, phone, WhatsApp and address of the contact buttons of a business or creator profile, plus e-mails and phone numbers written in the bio (max 3 usernames). Personal profiles have no contact buttons: only what the bio says."
+         },
+         "stories": {
+          "type": "boolean",
+          "description": "Also return stories: the live Stories of the profile (id, image or video, posted and expiry time, media URL), up to stories_max (1 username per call). An empty list means no live Story now."
+         },
+         "stories_max": {
+          "type": "integer",
+          "description": "With stories: how many Stories to return (1-30, default 10)."
+         },
+         "search": {
+          "type": "string",
+          "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order (id, username, full name, verified, private, picture), plus matching hashtags and places. Send search instead of username.",
+          "example": "nasa"
+         },
+         "search_max": {
+          "type": "integer",
+          "description": "With search: how many accounts to return (1-50, default 30)."
+         },
+         "post": {
+          "type": "string",
+          "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "With post: also return the comments of the post (text, author, likes, reply count, date), up to comments_max (1 post per call)."
+         },
+         "comments_max": {
+          "type": "integer",
+          "description": "With comments: how many comments to return (1-50, default 20)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "followersCursor": {
+            "type": "string"
+           },
+           "followingCursor": {
+            "type": "string"
+           },
+           "includeAboutSection": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeContact": {
+            "type": "boolean"
+           },
+           "includeFollowers": {
+            "type": "boolean"
+           },
+           "includeFollowing": {
+            "type": "boolean"
+           },
+           "includeLatestPosts": {
+            "type": "boolean"
+           },
+           "includeReelsStats": {
+            "type": "boolean"
+           },
+           "includeRelatedProfiles": {
+            "type": "boolean"
+           },
+           "includeStories": {
+            "type": "boolean"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "maxFollowPages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+           },
+           "maxRelatedProfiles": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 80
+           },
+           "maxStories": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "postUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+           },
+           "searchQuery": {
+            "type": "string"
+           },
+           "usernames": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "username": "nasa",
+         "search": "nasa",
+         "post": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/profile": {
+   "get": {
+    "operationId": "instagram_profile_profile",
+    "summary": "Profile & Latest Posts",
+    "description": "Public Instagram profile: exact followers, following, posts count, bio and links, category, account type, business address, highlights, the 12 latest posts with likes and comments, and the engagement rate. Usernames, URLs or ids, up to 10. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "followers",
+     "latestPosts"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_profile_post",
+    "summary": "Profile & Latest Posts (JSON body)",
+    "description": "Public Instagram profile: exact followers, following, posts count, bio and links, category, account type, business address, highlights, the 12 latest posts with likes and comments, and the engagement rate. Usernames, URLs or ids, up to 10. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true."
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/with-reels": {
+   "get": {
+    "operationId": "instagram_profile_with_reels",
+    "summary": "Profile & Reels Views",
+    "description": "Instagram profile data plus reelsStats: exact views of the latest 12 Reels with likes and comments, the median, average and max, and each Reel multiple of the median. Up to 5 usernames. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "reelsStats.medianViews"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_with_reels_post",
+    "summary": "Profile & Reels Views (JSON body)",
+    "description": "Instagram profile data plus reelsStats: exact views of the latest 12 Reels with likes and comments, the median, average and max, and each Reel multiple of the median. Up to 5 usernames. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/related": {
+   "get": {
+    "operationId": "instagram_profile_related",
+    "summary": "Profile & Related Profiles",
+    "description": "Instagram profile data plus relatedProfiles: up to 30 accounts Instagram shows as similar to it (lookalike audiences, competitor lists). Up to 3 usernames. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "relatedProfiles"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_related_post",
+    "summary": "Profile & Related Profiles (JSON body)",
+    "description": "Instagram profile data plus relatedProfiles: up to 30 accounts Instagram shows as similar to it (lookalike audiences, competitor lists). Up to 3 usernames. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/about": {
+   "get": {
+    "operationId": "instagram_profile_about",
+    "summary": "Profile & About This Account",
+    "description": "Instagram profile data plus About this account: the date the account joined Instagram, the country it is based in and former usernames (spot fake or bought accounts). Up to 3 usernames. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "about.dateJoined"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_about_post",
+    "summary": "Profile & About This Account (JSON body)",
+    "description": "Instagram profile data plus About this account: the date the account joined Instagram, the country it is based in and former usernames (spot fake or bought accounts). Up to 3 usernames. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/followers": {
+   "get": {
+    "operationId": "instagram_profile_followers",
+    "summary": "Profile & Followers List",
+    "description": "Instagram profile data plus followersList: accounts that follow it (username, full name, private, verified, picture), up to 2 pages per call with followersNextCursor to continue. 1 username per call. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "Pages of each list per call (1-2, default 2).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "followers_cursor",
+      "in": "query",
+      "required": false,
+      "description": "followersNextCursor from the previous call, to continue the followers list.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "followersList"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_followers_post",
+    "summary": "Profile & Followers List (JSON body)",
+    "description": "Instagram profile data plus followersList: accounts that follow it (username, full name, private, verified, picture), up to 2 pages per call with followersNextCursor to continue. 1 username per call. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         },
+         "pages": {
+          "type": "integer",
+          "description": "Pages of each list per call (1-2, default 2)."
+         },
+         "followers_cursor": {
+          "type": "string",
+          "description": "followersNextCursor from the previous call, to continue the followers list."
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/contact": {
+   "get": {
+    "operationId": "instagram_profile_contact",
+    "summary": "Profile & Contact Info",
+    "description": "Instagram profile data plus contact: the public e-mail, phone, WhatsApp and business address of the contact buttons, and the e-mails and phone numbers written in the bio. For lead lists of businesses and creators. Up to 3 usernames. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nike"
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "contact"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_contact_post",
+    "summary": "Profile & Contact Info (JSON body)",
+    "description": "Instagram profile data plus contact: the public e-mail, phone, WhatsApp and business address of the contact buttons, and the e-mails and phone numbers written in the bio. For lead lists of businesses and creators. Up to 3 usernames. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nike"
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Return latestPosts (12 latest posts with likes, comments, date, pinned, location, tagged users) and postStats (engagement rate, average likes, posts per week). Default true."
+         }
+        },
+        "example": {
+         "username": "nike"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/stories": {
+   "get": {
+    "operationId": "instagram_profile_stories",
+    "summary": "Profile & Live Stories",
+    "description": "The live Stories of a public Instagram profile (image or video, posted and expiry time, media URL) with the profile data. An empty stories list means no live Story now. 1 username per call. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "instagram"
+     },
+     {
+      "name": "stories_max",
+      "in": "query",
+      "required": false,
+      "description": "With stories: how many Stories to return (1-30, default 10).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "stories"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_stories_post",
+    "summary": "Profile & Live Stories (JSON body)",
+    "description": "The live Stories of a public Instagram profile (image or video, posted and expiry time, media URL) with the profile data. An empty stories list means no live Story now. 1 username per call. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "instagram"
+         },
+         "stories_max": {
+          "type": "integer",
+          "description": "With stories: how many Stories to return (1-30, default 10)."
+         }
+        },
+        "example": {
+         "username": "instagram"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/search": {
+   "get": {
+    "operationId": "instagram_profile_search",
+    "summary": "Search Users",
+    "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order with id, username, full name, verified, private and picture, plus matching hashtags and places. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order (id, username, full name, verified, private, picture), plus matching hashtags and places. Send search instead of username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pizza"
+     },
+     {
+      "name": "search_max",
+      "in": "query",
+      "required": false,
+      "description": "With search: how many accounts to return (1-50, default 30).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "users"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_search_post",
+    "summary": "Search Users (JSON body)",
+    "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order with id, username, full name, verified, private and picture, plus matching hashtags and places. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "search"
+        ],
+        "properties": {
+         "search": {
+          "type": "string",
+          "description": "Search Instagram accounts by a name or keyword, as Instagram's own search box does: users in Instagram's order (id, username, full name, verified, private, picture), plus matching hashtags and places. Send search instead of username.",
+          "example": "pizza"
+         },
+         "search_max": {
+          "type": "integer",
+          "description": "With search: how many accounts to return (1-50, default 30)."
+         }
+        },
+        "example": {
+         "search": "pizza"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/post-info": {
+   "get": {
+    "operationId": "instagram_profile_post_info",
+    "summary": "Post or Reel by URL",
+    "description": "One or more Instagram posts or Reels by URL: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Up to 5 URLs. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "post",
+      "in": "query",
+      "required": true,
+      "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "likesCount"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_post_info_post",
+    "summary": "Post or Reel by URL (JSON body)",
+    "description": "One or more Instagram posts or Reels by URL: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Up to 5 URLs. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "post"
+        ],
+        "properties": {
+         "post": {
+          "type": "string",
+          "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         }
+        },
+        "example": {
+         "post": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/comments": {
+   "get": {
+    "operationId": "instagram_profile_comments",
+    "summary": "Post & Comments",
+    "description": "An Instagram post or Reel by URL with its comments (text, author, likes, reply count, date) in the same call. 1 post per call. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "post",
+      "in": "query",
+      "required": true,
+      "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "comments_max",
+      "in": "query",
+      "required": false,
+      "description": "With comments: how many comments to return (1-50, default 20).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "comments"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_comments_post",
+    "summary": "Post & Comments (JSON body)",
+    "description": "An Instagram post or Reel by URL with its comments (text, author, likes, reply count, date) in the same call. 1 post per call. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "post"
+        ],
+        "properties": {
+         "post": {
+          "type": "string",
+          "description": "Instagram post or Reel URL (instagram.com/p/<code>/ or /reel/<code>/) or its shortcode: caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music. Comma-separate several (max 5). Send post instead of username.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "comments_max": {
+          "type": "integer",
+          "description": "With comments: how many comments to return (1-50, default 20)."
+         }
+        },
+        "example": {
+         "post": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-profile/following": {
+   "get": {
+    "operationId": "instagram_profile_following",
+    "summary": "Profile & Following List",
+    "description": "Instagram profile data plus followingList: accounts it follows (username, full name, private, verified, picture), up to 2 pages per call with followingNextCursor to continue. 1 username per call. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nasa"
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "Pages of each list per call (1-2, default 2).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "following_cursor",
+      "in": "query",
+      "required": false,
+      "description": "followingNextCursor from the previous call, to continue the following list.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "followingList"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_profile_following_post",
+    "summary": "Profile & Following List (JSON body)",
+    "description": "Instagram profile data plus followingList: accounts it follows (username, full name, private, verified, picture), up to 2 pages per call with followingNextCursor to continue. 1 username per call. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Instagram username, profile URL or numeric profile id. Comma-separate several (max 10).",
+          "example": "nasa"
+         },
+         "pages": {
+          "type": "integer",
+          "description": "Pages of each list per call (1-2, default 2)."
+         },
+         "following_cursor": {
+          "type": "string",
+          "description": "followingNextCursor from the previous call, to continue the following list."
+         }
+        },
+        "example": {
+         "username": "nasa"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "username": "nasa",
+           "followers": 104000000,
+           "following": 95,
+           "postsCount": 5027,
+           "category": "Government Agency",
+           "accountType": "business",
+           "biography": "Making the seemingly impossible, possible.",
+           "isVerified": true,
+           "postStats": {
+            "avgLikes": 287813,
+            "engagementRate": 0.278,
+            "postsPerWeek": 4.29
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}
