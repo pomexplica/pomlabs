@@ -1,0 +1,3479 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Trustpilot Reviews, Companies & AI Insights",
+  "version": "1.0.0",
+  "description": "Trustpilot reviews of any company (website, Trustpilot URL, brand name or reviewer profile): rating, title, text, language, dates, likes, verification, reviewer name, country and review count, company reply and reply delay, risk level and a 0-100 suspicion score with its fake-review signals. Plus a company row (TrustScore, star and language breakdown, categories, contact, claim and verification flags, reply behaviour, Trustpilot AI summary, similar companies). Also: company search, category browsing, company profiles with website e-mails, review insights, AI pain-point analysis and monitoring of new reviews.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/trustpilot-reviews": {
+   "get": {
+    "operationId": "trustpilot_reviews",
+    "summary": "Trustpilot Reviews, Companies & AI Insights",
+    "description": "Trustpilot reviews of any company (website, Trustpilot URL, brand name or reviewer profile): rating, title, text, language, dates, likes, verification, reviewer name, country and review count, company reply and reply delay, risk level and a 0-100 suspicion score with its fake-review signals. Plus a company row (TrustScore, star and language breakdown, categories, contact, claim and verification flags, reply behaviour, Trustpilot AI summary, similar companies). Also: company search, category browsing, company profiles with website e-mails, review insights, AI pain-point analysis and monitoring of new reviews. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "reviews (default), search (companies by keyword), categories (companies of a category; no category = the list) or profile (company profiles only).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "reviews",
+        "search",
+        "categories",
+        "profile"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last30days",
+        "last3months",
+        "last6months",
+        "last12months"
+       ]
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews from the last N days (1-3650).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews published after this moment (YYYY-MM-DD or ISO time, exclusive): pass the publishedAt of the newest review you have.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews of this Trustpilot topic.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "customer_service",
+        "delivery_service",
+        "product",
+        "order",
+        "service",
+        "value_for_money",
+        "refund",
+        "price",
+        "quality",
+        "staff",
+        "website",
+        "app",
+        "payment"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews with these words (Trustpilot review search, e.g. refund).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "verified",
+      "in": "query",
+      "required": false,
+      "description": "Only verified reviews.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews the company replied to.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Only reviewers from these countries, two-letter codes comma-separated (US,GB). Others are left out, not charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "recency (default) or relevance.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "recency",
+        "relevance"
+       ]
+      }
+     },
+     {
+      "name": "sampling",
+      "in": "query",
+      "required": false,
+      "description": "balanced = the same number from each star; proportional = Trustpilot own star proportion (default none = newest).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "balanced",
+        "proportional"
+       ]
+      }
+     },
+     {
+      "name": "insights",
+      "in": "query",
+      "required": false,
+      "description": "Add a review insights row per company (no AI): sentiment split, complaint themes, top terms, customer requests with quotes, reply rate and delay, monthly trend.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "Add an AI pain-point analysis per company: themes by severity with share, trend and quotes checked against the reviews, strengths, missing features, quick wins, churn signals, risk score.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI analysis (default English).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transparency",
+      "in": "query",
+      "required": false,
+      "description": "Add the Trustpilot transparency report to the company row: how reviews are collected per month and star, reply rate and time, reports, reviews taken offline.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stats",
+      "in": "query",
+      "required": false,
+      "description": "Add exact review counts per language, with the star split for the 5 main languages, to the company row.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "emails",
+      "in": "query",
+      "required": false,
+      "description": "Read the company website for e-mails, phones, social profiles and careers page (profile, search and categories modes).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "payments",
+      "in": "query",
+      "required": false,
+      "description": "Detect payment processors on the company website (Stripe, PayPal, Shopify, WooCommerce, Square, Paddle...).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "monitor",
+      "in": "query",
+      "required": false,
+      "description": "A monitor name (letters, numbers, - and _; up to 60): only reviews not delivered to you before under this name, marked NEW, UPDATED or REAPPEARED. Schedule it for new reviews only.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "mode=search: keyword (car insurance, vpn).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "vpn"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "mode=categories: Trustpilot category id or URL (vpn_service). Empty: the list of categories.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_reviews",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this many reviews.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_score",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "claimed",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and categories: only companies that claimed their page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Core review fields only (for AI pipelines).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "telegram_chat",
+      "in": "query",
+      "required": false,
+      "description": "Telegram chat id or @channel that receives the alerts of this call (with telegram_token).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "telegram_token",
+      "in": "query",
+      "required": false,
+      "description": "Token of your Telegram bot that sends the alerts (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: analysisLanguage (string), categorySort (string: most_relevant|reviews_count|latest_review), categoryUrl (string), claimedOnly (boolean), compact (boolean), companies (array), countryOfReviewer (array), date (string: all|last30days|last3months|last6months|last12months), deepHistory (boolean), descriptionMaxLength (integer), emitExpired (boolean), emitInputStatus (boolean), emitUnchanged (boolean), enrichEmails (boolean), excludeEmptyFields (boolean), expandRegionalDomains (boolean), fields (array), flattenCompanyData (boolean), fullCompanyProfiles (boolean), includeCompanyAdditionalFields (boolean), includeCompanyDetails (boolean), includeCompanyInfo (boolean), includeStats (boolean), includeTransparency (boolean), includeWindowedStats (boolean), languages (array), lastDays (integer), location (string), maxCompanyReviews (integer), maxReviews (integer), maxTrustScore (number), minReviews (integer), minTrustScore (number), mode (string: reviews|searchCompanies|categories|companyInfo), monitorStateName (string), monitoringMode (boolean), notificationLimit (integer), notifyOnlyChanges (boolean), painPointAnalysis (boolean), publishedAfter (string), qualifyByPayment (boolean), requestDelayMs (integer), resetMonitoringState (boolean), reviewInsights (boolean), sampling (string: none|balanced|proportional), scrapeAllReviews (boolean), search (string), searchCountry (string), searchMaxPages (integer), searchQuery (string), searchTerms (array), skipReposts (boolean), sort (string: recency|relevance), stars (array), startDate (string), strictNameMatch (boolean), topics (array), verified (boolean), withReplies (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_post",
+    "summary": "Trustpilot Reviews, Companies & AI Insights (JSON body)",
+    "description": "Trustpilot reviews of any company (website, Trustpilot URL, brand name or reviewer profile): rating, title, text, language, dates, likes, verification, reviewer name, country and review count, company reply and reply delay, risk level and a 0-100 suspicion score with its fake-review signals. Plus a company row (TrustScore, star and language breakdown, categories, contact, claim and verification flags, reply behaviour, Trustpilot AI summary, similar companies). Also: company search, category browsing, company profiles with website e-mails, review insights, AI pain-point analysis and monitoring of new reviews. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "mode": {
+          "type": "string",
+          "description": "reviews (default), search (companies by keyword), categories (companies of a category; no category = the list) or profile (company profiles only).",
+          "enum": [
+           "reviews",
+           "search",
+           "categories",
+           "profile"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         },
+         "date": {
+          "type": "string",
+          "description": "Only reviews from this period.",
+          "enum": [
+           "last30days",
+           "last3months",
+           "last6months",
+           "last12months"
+          ]
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only reviews from the last N days (1-3650)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews published after this moment (YYYY-MM-DD or ISO time, exclusive): pass the publishedAt of the newest review you have."
+         },
+         "topic": {
+          "type": "string",
+          "description": "Only reviews of this Trustpilot topic.",
+          "enum": [
+           "customer_service",
+           "delivery_service",
+           "product",
+           "order",
+           "service",
+           "value_for_money",
+           "refund",
+           "price",
+           "quality",
+           "staff",
+           "website",
+           "app",
+           "payment"
+          ]
+         },
+         "search": {
+          "type": "string",
+          "description": "Only reviews with these words (Trustpilot review search, e.g. refund)."
+         },
+         "verified": {
+          "type": "boolean",
+          "description": "Only verified reviews."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Only reviews the company replied to."
+         },
+         "country": {
+          "type": "string",
+          "description": "Only reviewers from these countries, two-letter codes comma-separated (US,GB). Others are left out, not charged."
+         },
+         "sort": {
+          "type": "string",
+          "description": "recency (default) or relevance.",
+          "enum": [
+           "recency",
+           "relevance"
+          ]
+         },
+         "sampling": {
+          "type": "string",
+          "description": "balanced = the same number from each star; proportional = Trustpilot own star proportion (default none = newest).",
+          "enum": [
+           "none",
+           "balanced",
+           "proportional"
+          ]
+         },
+         "insights": {
+          "type": "boolean",
+          "description": "Add a review insights row per company (no AI): sentiment split, complaint themes, top terms, customer requests with quotes, reply rate and delay, monthly trend."
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "Add an AI pain-point analysis per company: themes by severity with share, trend and quotes checked against the reviews, strengths, missing features, quick wins, churn signals, risk score."
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI analysis (default English)."
+         },
+         "transparency": {
+          "type": "boolean",
+          "description": "Add the Trustpilot transparency report to the company row: how reviews are collected per month and star, reply rate and time, reports, reviews taken offline."
+         },
+         "stats": {
+          "type": "boolean",
+          "description": "Add exact review counts per language, with the star split for the 5 main languages, to the company row."
+         },
+         "emails": {
+          "type": "boolean",
+          "description": "Read the company website for e-mails, phones, social profiles and careers page (profile, search and categories modes)."
+         },
+         "payments": {
+          "type": "boolean",
+          "description": "Detect payment processors on the company website (Stripe, PayPal, Shopify, WooCommerce, Square, Paddle...)."
+         },
+         "monitor": {
+          "type": "string",
+          "description": "A monitor name (letters, numbers, - and _; up to 60): only reviews not delivered to you before under this name, marked NEW, UPDATED or REAPPEARED. Schedule it for new reviews only."
+         },
+         "query": {
+          "type": "string",
+          "description": "mode=search: keyword (car insurance, vpn).",
+          "example": "vpn"
+         },
+         "category": {
+          "type": "string",
+          "description": "mode=categories: Trustpilot category id or URL (vpn_service). Empty: the list of categories."
+         },
+         "market": {
+          "type": "string",
+          "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...)."
+         },
+         "pages": {
+          "type": "integer",
+          "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page)."
+         },
+         "min_reviews": {
+          "type": "integer",
+          "description": "mode=search, categories and profile: only companies with at least this many reviews."
+         },
+         "min_score": {
+          "type": "number",
+          "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5)."
+         },
+         "claimed": {
+          "type": "boolean",
+          "description": "mode=search and categories: only companies that claimed their page."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Core review fields only (for AI pipelines)."
+         },
+         "telegram_chat": {
+          "type": "string",
+          "description": "Telegram chat id or @channel that receives the alerts of this call (with telegram_token)."
+         },
+         "telegram_token": {
+          "type": "string",
+          "description": "Token of your Telegram bot that sends the alerts (send it in a POST body)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "analysisLanguage": {
+            "type": "string"
+           },
+           "categorySort": {
+            "type": "string",
+            "enum": [
+             "most_relevant",
+             "reviews_count",
+             "latest_review"
+            ]
+           },
+           "categoryUrl": {
+            "type": "string"
+           },
+           "claimedOnly": {
+            "type": "boolean"
+           },
+           "compact": {
+            "type": "boolean"
+           },
+           "companies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "countryOfReviewer": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "date": {
+            "type": "string",
+            "enum": [
+             "all",
+             "last30days",
+             "last3months",
+             "last6months",
+             "last12months"
+            ]
+           },
+           "deepHistory": {
+            "type": "boolean"
+           },
+           "descriptionMaxLength": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "emitExpired": {
+            "type": "boolean"
+           },
+           "emitInputStatus": {
+            "type": "boolean"
+           },
+           "emitUnchanged": {
+            "type": "boolean"
+           },
+           "enrichEmails": {
+            "type": "boolean"
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "expandRegionalDomains": {
+            "type": "boolean"
+           },
+           "fields": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "flattenCompanyData": {
+            "type": "boolean"
+           },
+           "fullCompanyProfiles": {
+            "type": "boolean"
+           },
+           "includeCompanyAdditionalFields": {
+            "type": "boolean"
+           },
+           "includeCompanyDetails": {
+            "type": "boolean"
+           },
+           "includeCompanyInfo": {
+            "type": "boolean"
+           },
+           "includeStats": {
+            "type": "boolean"
+           },
+           "includeTransparency": {
+            "type": "boolean"
+           },
+           "includeWindowedStats": {
+            "type": "boolean"
+           },
+           "languages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "lastDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+           },
+           "location": {
+            "type": "string"
+           },
+           "maxCompanyReviews": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxReviews": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+           },
+           "maxTrustScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "minReviews": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minTrustScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "reviews",
+             "searchCompanies",
+             "categories",
+             "companyInfo"
+            ]
+           },
+           "monitorStateName": {
+            "type": "string"
+           },
+           "monitoringMode": {
+            "type": "boolean"
+           },
+           "notificationLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+           },
+           "notifyOnlyChanges": {
+            "type": "boolean"
+           },
+           "painPointAnalysis": {
+            "type": "boolean"
+           },
+           "publishedAfter": {
+            "type": "string"
+           },
+           "qualifyByPayment": {
+            "type": "boolean"
+           },
+           "requestDelayMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "resetMonitoringState": {
+            "type": "boolean"
+           },
+           "reviewInsights": {
+            "type": "boolean"
+           },
+           "sampling": {
+            "type": "string",
+            "enum": [
+             "none",
+             "balanced",
+             "proportional"
+            ]
+           },
+           "scrapeAllReviews": {
+            "type": "boolean"
+           },
+           "search": {
+            "type": "string"
+           },
+           "searchCountry": {
+            "type": "string"
+           },
+           "searchMaxPages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "searchQuery": {
+            "type": "string"
+           },
+           "searchTerms": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "skipReposts": {
+            "type": "boolean"
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "recency",
+             "relevance"
+            ]
+           },
+           "stars": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "startDate": {
+            "type": "string"
+           },
+           "strictNameMatch": {
+            "type": "boolean"
+           },
+           "topics": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "verified": {
+            "type": "boolean"
+           },
+           "withReplies": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "max": 40,
+         "query": "vpn"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/latest": {
+   "get": {
+    "operationId": "trustpilot_reviews_latest",
+    "summary": "Latest Reviews",
+    "description": "Newest Trustpilot reviews of a company with rating, text, date, country, company reply and fake-review signals. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_latest_post",
+    "summary": "Latest Reviews (JSON body)",
+    "description": "Newest Trustpilot reviews of a company with rating, text, date, country, company reply and fake-review signals. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "max": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/negative": {
+   "get": {
+    "operationId": "trustpilot_reviews_negative",
+    "summary": "Negative Reviews (1-2 stars)",
+    "description": "Only the 1 and 2-star Trustpilot reviews of a company, newest first, with an optional period. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last30days",
+        "last3months",
+        "last6months",
+        "last12months"
+       ]
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_negative_post",
+    "summary": "Negative Reviews (1-2 stars) (JSON body)",
+    "description": "Only the 1 and 2-star Trustpilot reviews of a company, newest first, with an optional period. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "date": {
+          "type": "string",
+          "description": "Only reviews from this period.",
+          "enum": [
+           "last30days",
+           "last3months",
+           "last6months",
+           "last12months"
+          ]
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "max": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/with-replies": {
+   "get": {
+    "operationId": "trustpilot_reviews_with_replies",
+    "summary": "Reviews with Company Replies",
+    "description": "Only the Trustpilot reviews the company answered, with the reply text, date and delay. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_with_replies_post",
+    "summary": "Reviews with Company Replies (JSON body)",
+    "description": "Only the Trustpilot reviews the company answered, with the reply text, date and delay. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "max": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/verified": {
+   "get": {
+    "operationId": "trustpilot_reviews_verified",
+    "summary": "Verified Reviews",
+    "description": "Only verified Trustpilot reviews of a company. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_verified_post",
+    "summary": "Verified Reviews (JSON body)",
+    "description": "Only verified Trustpilot reviews of a company. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "max": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/by-topic": {
+   "get": {
+    "operationId": "trustpilot_reviews_by_topic",
+    "summary": "Reviews by Topic",
+    "description": "Trustpilot reviews about one topic (delivery_service, refund, customer_service, price...) or with given words. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.amazon.com"
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews of this Trustpilot topic.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "customer_service",
+        "delivery_service",
+        "product",
+        "order",
+        "service",
+        "value_for_money",
+        "refund",
+        "price",
+        "quality",
+        "staff",
+        "website",
+        "app",
+        "payment"
+       ]
+      },
+      "example": "delivery_service"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews with these words (Trustpilot review search, e.g. refund).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "reviewId"
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_by_topic_post",
+    "summary": "Reviews by Topic (JSON body)",
+    "description": "Trustpilot reviews about one topic (delivery_service, refund, customer_service, price...) or with given words. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.amazon.com"
+         },
+         "topic": {
+          "type": "string",
+          "description": "Only reviews of this Trustpilot topic.",
+          "enum": [
+           "customer_service",
+           "delivery_service",
+           "product",
+           "order",
+           "service",
+           "value_for_money",
+           "refund",
+           "price",
+           "quality",
+           "staff",
+           "website",
+           "app",
+           "payment"
+          ],
+          "example": "delivery_service"
+         },
+         "search": {
+          "type": "string",
+          "description": "Only reviews with these words (Trustpilot review search, e.g. refund)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 10
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.amazon.com",
+         "topic": "delivery_service",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/insights": {
+   "get": {
+    "operationId": "trustpilot_reviews_insights",
+    "summary": "Review Insights (no AI)",
+    "description": "Sentiment split, complaint themes ranked, top complaint and praise terms, customer requests with quotes, reply rate and delay and monthly trend from the latest reviews, plus the reviews. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank.com.br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "topThemes"
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_insights_post",
+    "summary": "Review Insights (no AI) (JSON body)",
+    "description": "Sentiment split, complaint themes ranked, top complaint and praise terms, customer requests with quotes, reply rate and delay and monthly trend from the latest reviews, plus the reviews. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "nubank.com.br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 50
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2)."
+         }
+        },
+        "example": {
+         "company": "nubank.com.br",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/ai-analysis": {
+   "get": {
+    "operationId": "trustpilot_reviews_ai_analysis",
+    "summary": "AI Pain-Point Analysis",
+    "description": "What customers complain about, ranked by severity with share, trend and quotes checked against the reviews, strengths, missing features, quick wins, churn signals and a 0-100 risk score. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank.com.br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI analysis (default English).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "topThemes"
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_ai_analysis_post",
+    "summary": "AI Pain-Point Analysis (JSON body)",
+    "description": "What customers complain about, ranked by severity with share, trend and quotes checked against the reviews, strengths, missing features, quick wins, churn signals and a 0-100 risk score. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "nubank.com.br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 40
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI analysis (default English)."
+         }
+        },
+        "example": {
+         "company": "nubank.com.br",
+         "max": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/new-reviews": {
+   "get": {
+    "operationId": "trustpilot_reviews_new_reviews",
+    "summary": "New Reviews Since Last Call (monitor)",
+    "description": "Only the Trustpilot reviews you have not received before under the same monitor name: schedule it and get only new reviews, never charged twice. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "www.booking.com"
+     },
+     {
+      "name": "monitor",
+      "in": "query",
+      "required": true,
+      "description": "A monitor name (letters, numbers, - and _; up to 60): only reviews not delivered to you before under this name, marked NEW, UPDATED or REAPPEARED. Schedule it for new reviews only.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "my-booking-monitor"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_new_reviews_post",
+    "summary": "New Reviews Since Last Call (monitor) (JSON body)",
+    "description": "Only the Trustpilot reviews you have not received before under the same monitor name: schedule it and get only new reviews, never charged twice. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "monitor"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "www.booking.com"
+         },
+         "monitor": {
+          "type": "string",
+          "description": "A monitor name (letters, numbers, - and _; up to 60): only reviews not delivered to you before under this name, marked NEW, UPDATED or REAPPEARED. Schedule it for new reviews only.",
+          "example": "my-booking-monitor"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-400, default 40). Past 200 the robot reads narrower listings and merges them by date.",
+          "example": 20
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language codes, comma-separated (en, pt, de...) or 'all' (default)."
+         }
+        },
+        "example": {
+         "company": "www.booking.com",
+         "monitor": "my-booking-monitor",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/company-profile": {
+   "get": {
+    "operationId": "trustpilot_reviews_company_profile",
+    "summary": "Company Profile",
+    "description": "Trustpilot company profile: TrustScore, star and language breakdown, categories, contact, claim and verification flags, reply behaviour, consumer alert, AI summary, similar companies, optionally the transparency report and the e-mails on the company website. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank.com.br"
+     },
+     {
+      "name": "transparency",
+      "in": "query",
+      "required": false,
+      "description": "Add the Trustpilot transparency report to the company row: how reviews are collected per month and star, reply rate and time, reports, reviews taken offline.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "emails",
+      "in": "query",
+      "required": false,
+      "description": "Read the company website for e-mails, phones, social profiles and careers page (profile, search and categories modes).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "payments",
+      "in": "query",
+      "required": false,
+      "description": "Detect payment processors on the company website (Stripe, PayPal, Shopify, WooCommerce, Square, Paddle...).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "trustScore"
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_company_profile_post",
+    "summary": "Company Profile (JSON body)",
+    "description": "Trustpilot company profile: TrustScore, star and language breakdown, categories, contact, claim and verification flags, reply behaviour, consumer alert, AI summary, similar companies, optionally the transparency report and the e-mails on the company website. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company website (amazon.com), Trustpilot review URL, brand name (Nubank) or reviewer profile URL (trustpilot.com/users/...). Comma-separate several (max 3). Required except in mode=search and mode=categories.",
+          "example": "nubank.com.br"
+         },
+         "transparency": {
+          "type": "boolean",
+          "description": "Add the Trustpilot transparency report to the company row: how reviews are collected per month and star, reply rate and time, reports, reviews taken offline."
+         },
+         "emails": {
+          "type": "boolean",
+          "description": "Read the company website for e-mails, phones, social profiles and careers page (profile, search and categories modes)."
+         },
+         "payments": {
+          "type": "boolean",
+          "description": "Detect payment processors on the company website (Stripe, PayPal, Shopify, WooCommerce, Square, Paddle...)."
+         }
+        },
+        "example": {
+         "company": "nubank.com.br"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/search-companies": {
+   "get": {
+    "operationId": "trustpilot_reviews_search_companies",
+    "summary": "Search Companies",
+    "description": "Trustpilot companies for a keyword with TrustScore, reviews, categories, contact and location; filter by country, review count, TrustScore and claimed page. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "mode=search: keyword (car insurance, vpn).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "vpn"
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_reviews",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this many reviews.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_score",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "claimed",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and categories: only companies that claimed their page.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "trustScore"
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_search_companies_post",
+    "summary": "Search Companies (JSON body)",
+    "description": "Trustpilot companies for a keyword with TrustScore, reviews, categories, contact and location; filter by country, review count, TrustScore and claimed page. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "mode=search: keyword (car insurance, vpn).",
+          "example": "vpn"
+         },
+         "market": {
+          "type": "string",
+          "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...)."
+         },
+         "pages": {
+          "type": "integer",
+          "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page)."
+         },
+         "min_reviews": {
+          "type": "integer",
+          "description": "mode=search, categories and profile: only companies with at least this many reviews."
+         },
+         "min_score": {
+          "type": "number",
+          "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5)."
+         },
+         "claimed": {
+          "type": "boolean",
+          "description": "mode=search and categories: only companies that claimed their page."
+         }
+        },
+        "example": {
+         "query": "vpn"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/trustpilot-reviews/category-companies": {
+   "get": {
+    "operationId": "trustpilot_reviews_category_companies",
+    "summary": "Companies of a Category",
+    "description": "Companies of a Trustpilot category (vpn_service, bank, car_dealer...) with TrustScore and reviews; no category gives the list of categories. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "mode=categories: Trustpilot category id or URL (vpn_service). Empty: the list of categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "vpn_service"
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "GB"
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_reviews",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this many reviews.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_score",
+      "in": "query",
+      "required": false,
+      "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "claimed",
+      "in": "query",
+      "required": false,
+      "description": "mode=search and categories: only companies that claimed their page.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "trustpilot_reviews_category_companies_post",
+    "summary": "Companies of a Category (JSON body)",
+    "description": "Companies of a Trustpilot category (vpn_service, bank, car_dealer...) with TrustScore and reviews; no category gives the list of categories. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string",
+          "description": "mode=categories: Trustpilot category id or URL (vpn_service). Empty: the list of categories.",
+          "example": "vpn_service"
+         },
+         "market": {
+          "type": "string",
+          "description": "mode=search and mode=categories: two-letter country of the companies (US, GB, BR...).",
+          "example": "GB"
+         },
+         "pages": {
+          "type": "integer",
+          "description": "mode=search and mode=categories: pages of results (1-5, default 1; 10 or 20 per page)."
+         },
+         "min_reviews": {
+          "type": "integer",
+          "description": "mode=search, categories and profile: only companies with at least this many reviews."
+         },
+         "min_score": {
+          "type": "number",
+          "description": "mode=search, categories and profile: only companies with at least this TrustScore (0-5)."
+         },
+         "claimed": {
+          "type": "boolean",
+          "description": "mode=search and categories: only companies that claimed their page."
+         }
+        },
+        "example": {
+         "category": "vpn_service",
+         "market": "GB"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": "nubank.com.br",
+           "companyName": "Nubank",
+           "reviewId": "000000000000000000000001",
+           "rating": 5,
+           "title": "Os ícones do app são de fácil acesso",
+           "text": "...",
+           "language": "pt",
+           "publishedAt": "2026-11-24T22:10:14.000Z",
+           "likes": 0,
+           "verified": false,
+           "reviewer": "Ana Exemplo",
+           "reviewerCountry": "BR",
+           "reviewerReviewCount": 2,
+           "companyReply": null,
+           "replyDelayDays": null,
+           "riskLevel": "low",
+           "suspicionScore": 10,
+           "authenticitySignals": [
+            "unverified_extreme_rating"
+           ],
+           "url": "https://www.trustpilot.com/reviews/000000000000000000000001"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

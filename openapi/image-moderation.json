@@ -1,0 +1,324 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Image Moderation & Tagging",
+  "version": "1.0.0",
+  "description": "NSFW and unsafe image detection by URL: a verdict (allow, review, block) with the reasons, 0-1 scores for explicit, suggestive, violence, gore, weapons, drugs, hate, self-harm and more, nudity level and context, faces, text and logos; plus the main category, up to 40 content tags and the kind of image (photo, drawing, screenshot...). Images are not stored.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/image-moderation": {
+   "get": {
+    "operationId": "image_moderation",
+    "summary": "Image Moderation & Tagging",
+    "description": "NSFW and unsafe image detection by URL: a verdict (allow, review, block) with the reasons, 0-1 scores for explicit, suggestive, violence, gore, weapons, drugs, hate, self-harm and more, nudity level and context, faces, text and logos; plus the main category, up to 40 content tags and the kind of image (photo, drawing, screenshot...). Images are not stored. Personal data: this API receives personal data (the images you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public image link (JPEG, PNG, WebP, GIF, BMP or TIFF, up to 20 MB). Comma-separate several (max 5 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "description": "Also return the main category, content tags and image kind (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "labels",
+      "in": "query",
+      "required": false,
+      "description": "Up to 10 plain-English descriptions to score 0-1 on every image, comma-separated (e.g. \"a cigarette,a gun\").",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "block",
+      "in": "query",
+      "required": false,
+      "description": "Score 0-1 at which a block category gives the verdict \"block\" (default 0.6).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "review",
+      "in": "query",
+      "required": false,
+      "description": "Score 0-1 at which a block category gives \"review\" (default 0.35).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "artistic",
+      "in": "query",
+      "required": false,
+      "description": "Do not flag nudity in paintings and museum sculpture (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: allowArtisticNudity (boolean), allowBreastfeeding (boolean), blockCategories (array), blockThreshold (string), customLabels (array), imageUrls (array), maxFrames (integer), reviewCategories (array), reviewThreshold (string), severity (boolean), tagging (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg",
+           "status": "ok",
+           "verdict": "allow",
+           "reasons": [],
+           "nsfw": false,
+           "nudityLevel": "none",
+           "scores": {
+            "explicit": 0.01,
+            "suggestive": 0.02,
+            "violence": 0.02
+           },
+           "hasFace": 0.01,
+           "hasText": 0.03,
+           "imageKind": "photo",
+           "category": "animals",
+           "tags": [
+            "cat"
+           ],
+           "width": 1600,
+           "height": 1598,
+           "format": "jpeg"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "image_moderation_post",
+    "summary": "Image Moderation & Tagging (JSON body)",
+    "description": "NSFW and unsafe image detection by URL: a verdict (allow, review, block) with the reasons, 0-1 scores for explicit, suggestive, violence, gore, weapons, drugs, hate, self-harm and more, nudity level and context, faces, text and logos; plus the main category, up to 40 content tags and the kind of image (photo, drawing, screenshot...). Images are not stored. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the images you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public image link (JPEG, PNG, WebP, GIF, BMP or TIFF, up to 20 MB). Comma-separate several (max 5 per call).",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"
+         },
+         "tags": {
+          "type": "boolean",
+          "description": "Also return the main category, content tags and image kind (default true)."
+         },
+         "labels": {
+          "type": "string",
+          "description": "Up to 10 plain-English descriptions to score 0-1 on every image, comma-separated (e.g. \"a cigarette,a gun\")."
+         },
+         "block": {
+          "type": "number",
+          "description": "Score 0-1 at which a block category gives the verdict \"block\" (default 0.6)."
+         },
+         "review": {
+          "type": "number",
+          "description": "Score 0-1 at which a block category gives \"review\" (default 0.35)."
+         },
+         "artistic": {
+          "type": "boolean",
+          "description": "Do not flag nudity in paintings and museum sculpture (default false)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "allowArtisticNudity": {
+            "type": "boolean"
+           },
+           "allowBreastfeeding": {
+            "type": "boolean"
+           },
+           "blockCategories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "blockThreshold": {
+            "type": "string"
+           },
+           "customLabels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "imageUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxFrames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+           },
+           "reviewCategories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewThreshold": {
+            "type": "string"
+           },
+           "severity": {
+            "type": "boolean"
+           },
+           "tagging": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg",
+           "status": "ok",
+           "verdict": "allow",
+           "reasons": [],
+           "nsfw": false,
+           "nudityLevel": "none",
+           "scores": {
+            "explicit": 0.01,
+            "suggestive": 0.02,
+            "violence": 0.02
+           },
+           "hasFace": 0.01,
+           "hasText": 0.03,
+           "imageKind": "photo",
+           "category": "animals",
+           "tags": [
+            "cat"
+           ],
+           "width": 1600,
+           "height": 1598,
+           "format": "jpeg"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,937 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "AI Brand Visibility (GEO)",
+  "version": "1.0.0",
+  "description": "Ask an AI with live web search the questions your buyers ask, and get whether your brand is mentioned, its rank vs competitors, and the sources cited.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/ai-brand": {
+   "get": {
+    "operationId": "ai_brand",
+    "summary": "AI Brand Visibility (GEO)",
+    "description": "Ask an AI with live web search the questions your buyers ask, and get whether your brand is mentioned, its rank vs competitors, and the sources cited.",
+    "parameters": [
+     {
+      "name": "brand",
+      "in": "query",
+      "required": true,
+      "description": "Brand or product name.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Notion"
+     },
+     {
+      "name": "prompt",
+      "in": "query",
+      "required": false,
+      "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "What is the best note-taking app for teams?"
+     },
+     {
+      "name": "competitors",
+      "in": "query",
+      "required": false,
+      "description": "Competitor names, comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Evernote,Obsidian"
+     },
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "Your site domain, to check if it was cited.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Used to build standard questions when prompt is empty.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "AIs to ask, comma-separated: claude, perplexity, chatgpt, chatgpt_api, gemini, gemini_api, claude_api, google_ai_mode, google_ai_overview (default claude). All search the web live; each row says its route.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "claude,google_ai_mode"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country the query is asked from (US, GB, DE), for Google AI Mode and AI Overview (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Interface language (en, de, pt-BR; default en).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "repeats",
+      "in": "query",
+      "required": false,
+      "description": "Ask each question of each AI this many times (1-5), one row per read.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "competitor_domains",
+      "in": "query",
+      "required": false,
+      "description": "Competitor websites in the same order as competitors, comma-separated: competitors_cited lists the ones a source is on.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sentiment",
+      "in": "query",
+      "required": false,
+      "description": "Judge the sentiment toward the brand on every answer that names it (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "force_search",
+      "in": "query",
+      "required": false,
+      "description": "Accepted for compatibility: every engine already searches the web.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "api_search",
+      "in": "query",
+      "required": false,
+      "description": "Web search for the API engines chatgpt_api, gemini_api, claude_api (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "chatgpt_model",
+      "in": "query",
+      "required": false,
+      "description": "Model for chatgpt_api (default gpt-4.1-mini; nano has no web search).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "gpt-4.1-mini",
+        "gpt-4.1-nano"
+       ]
+      }
+     },
+     {
+      "name": "read_mode",
+      "in": "query",
+      "required": false,
+      "description": "Accepted for compatibility: every answer is read live.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "auto",
+        "live",
+        "queued"
+       ]
+      }
+     },
+     {
+      "name": "max_rows",
+      "in": "query",
+      "required": false,
+      "description": "Stop after this many answered rows (0 = no cap).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "note",
+      "in": "query",
+      "required": false,
+      "description": "A note to the maintainers: what you needed and did not get.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "openai_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional: your own OpenAI key for the chatgpt engine (send it in a POST body); then openai_model applies.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "openai_model",
+      "in": "query",
+      "required": false,
+      "description": "OpenAI model for the chatgpt engine with your own key (default gpt-5-mini).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "perplexity_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional: your own Perplexity key for the perplexity engine (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: apiWebSearch (boolean), brand (string), brandAliases (array), brandDomain (string), brandSentiment (boolean), category (string), chatgptApiModel (string: gpt-4.1-mini|gpt-4.1-nano), competitorDomains (array), competitors (array), country (string), engines (array), feedback (string), forceWebSearch (boolean), language (string), maxItems (integer), prompts (array), queriesText (string), readMode (string: auto|live|queued), repeats (integer)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ai_brand_post",
+    "summary": "AI Brand Visibility (GEO) (JSON body)",
+    "description": "Ask an AI with live web search the questions your buyers ask, and get whether your brand is mentioned, its rank vs competitors, and the sources cited. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "brand"
+        ],
+        "properties": {
+         "brand": {
+          "type": "string",
+          "description": "Brand or product name.",
+          "example": "Notion"
+         },
+         "prompt": {
+          "type": "string",
+          "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+          "example": "What is the best note-taking app for teams?"
+         },
+         "competitors": {
+          "type": "string",
+          "description": "Competitor names, comma-separated.",
+          "example": "Evernote,Obsidian"
+         },
+         "domain": {
+          "type": "string",
+          "description": "Your site domain, to check if it was cited."
+         },
+         "category": {
+          "type": "string",
+          "description": "Used to build standard questions when prompt is empty."
+         },
+         "engines": {
+          "type": "string",
+          "description": "AIs to ask, comma-separated: claude, perplexity, chatgpt, chatgpt_api, gemini, gemini_api, claude_api, google_ai_mode, google_ai_overview (default claude). All search the web live; each row says its route.",
+          "example": "claude,google_ai_mode"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country the query is asked from (US, GB, DE), for Google AI Mode and AI Overview (default US)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Interface language (en, de, pt-BR; default en)."
+         },
+         "repeats": {
+          "type": "integer",
+          "description": "Ask each question of each AI this many times (1-5), one row per read."
+         },
+         "competitor_domains": {
+          "type": "string",
+          "description": "Competitor websites in the same order as competitors, comma-separated: competitors_cited lists the ones a source is on."
+         },
+         "sentiment": {
+          "type": "boolean",
+          "description": "Judge the sentiment toward the brand on every answer that names it (default false)."
+         },
+         "force_search": {
+          "type": "boolean",
+          "description": "Accepted for compatibility: every engine already searches the web."
+         },
+         "api_search": {
+          "type": "boolean",
+          "description": "Web search for the API engines chatgpt_api, gemini_api, claude_api (default true)."
+         },
+         "chatgpt_model": {
+          "type": "string",
+          "description": "Model for chatgpt_api (default gpt-4.1-mini; nano has no web search).",
+          "enum": [
+           "gpt-4.1-mini",
+           "gpt-4.1-nano"
+          ]
+         },
+         "read_mode": {
+          "type": "string",
+          "description": "Accepted for compatibility: every answer is read live.",
+          "enum": [
+           "auto",
+           "live",
+           "queued"
+          ]
+         },
+         "max_rows": {
+          "type": "integer",
+          "description": "Stop after this many answered rows (0 = no cap)."
+         },
+         "note": {
+          "type": "string",
+          "description": "A note to the maintainers: what you needed and did not get."
+         },
+         "openai_key": {
+          "type": "string",
+          "description": "Optional: your own OpenAI key for the chatgpt engine (send it in a POST body); then openai_model applies."
+         },
+         "openai_model": {
+          "type": "string",
+          "description": "OpenAI model for the chatgpt engine with your own key (default gpt-5-mini)."
+         },
+         "perplexity_key": {
+          "type": "string",
+          "description": "Optional: your own Perplexity key for the perplexity engine (send it in a POST body)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "apiWebSearch": {
+            "type": "boolean"
+           },
+           "brand": {
+            "type": "string"
+           },
+           "brandAliases": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "brandDomain": {
+            "type": "string"
+           },
+           "brandSentiment": {
+            "type": "boolean"
+           },
+           "category": {
+            "type": "string"
+           },
+           "chatgptApiModel": {
+            "type": "string",
+            "enum": [
+             "gpt-4.1-mini",
+             "gpt-4.1-nano"
+            ]
+           },
+           "competitorDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "competitors": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "country": {
+            "type": "string"
+           },
+           "engines": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "feedback": {
+            "type": "string"
+           },
+           "forceWebSearch": {
+            "type": "boolean"
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "prompts": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "queriesText": {
+            "type": "string"
+           },
+           "readMode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "live",
+             "queued"
+            ]
+           },
+           "repeats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "brand": "Notion",
+         "prompt": "What is the best note-taking app for teams?",
+         "competitors": "Evernote,Obsidian",
+         "engines": "claude,google_ai_mode"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ai-brand/check": {
+   "get": {
+    "operationId": "ai_brand_check",
+    "summary": "Brand Mention Check",
+    "description": "Asks an AI with live web search your buyer questions and says if your brand is mentioned, in what position and which sources it cites.",
+    "parameters": [
+     {
+      "name": "brand",
+      "in": "query",
+      "required": true,
+      "description": "Brand or product name.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Notion"
+     },
+     {
+      "name": "prompt",
+      "in": "query",
+      "required": true,
+      "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "What is the best note-taking app for teams?"
+     },
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "Your site domain, to check if it was cited.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ai_brand_check_post",
+    "summary": "Brand Mention Check (JSON body)",
+    "description": "Asks an AI with live web search your buyer questions and says if your brand is mentioned, in what position and which sources it cites. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "brand",
+         "prompt"
+        ],
+        "properties": {
+         "brand": {
+          "type": "string",
+          "description": "Brand or product name.",
+          "example": "Notion"
+         },
+         "prompt": {
+          "type": "string",
+          "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+          "example": "What is the best note-taking app for teams?"
+         },
+         "domain": {
+          "type": "string",
+          "description": "Your site domain, to check if it was cited."
+         }
+        },
+        "example": {
+         "brand": "Notion",
+         "prompt": "What is the best note-taking app for teams?"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ai-brand/competitors": {
+   "get": {
+    "operationId": "ai_brand_competitors",
+    "summary": "Brand vs Competitors",
+    "description": "Which of your competitors the AI recommends next to (or instead of) your brand, for your buyer questions.",
+    "parameters": [
+     {
+      "name": "brand",
+      "in": "query",
+      "required": true,
+      "description": "Brand or product name.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Notion"
+     },
+     {
+      "name": "competitors",
+      "in": "query",
+      "required": true,
+      "description": "Competitor names, comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Evernote,Obsidian"
+     },
+     {
+      "name": "prompt",
+      "in": "query",
+      "required": false,
+      "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "What is the best note-taking app for teams?"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ai_brand_competitors_post",
+    "summary": "Brand vs Competitors (JSON body)",
+    "description": "Which of your competitors the AI recommends next to (or instead of) your brand, for your buyer questions. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "brand",
+         "competitors"
+        ],
+        "properties": {
+         "brand": {
+          "type": "string",
+          "description": "Brand or product name.",
+          "example": "Notion"
+         },
+         "competitors": {
+          "type": "string",
+          "description": "Competitor names, comma-separated.",
+          "example": "Evernote,Obsidian"
+         },
+         "prompt": {
+          "type": "string",
+          "description": "Buyer questions. Separate several with a newline (max 20). If empty, built from category.",
+          "example": "What is the best note-taking app for teams?"
+         }
+        },
+        "example": {
+         "brand": "Notion",
+         "competitors": "Evernote,Obsidian",
+         "prompt": "What is the best note-taking app for teams?"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "prompt": "Best note-taking app for teams?",
+           "engine": "claude",
+           "brandMentioned": true,
+           "brandRank": 1,
+           "competitorsMentioned": [
+            "Evernote"
+           ],
+           "citations": [
+            "https://..."
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

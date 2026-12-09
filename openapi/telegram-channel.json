@@ -1,0 +1,964 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Telegram Channel Posts",
+  "version": "1.0.0",
+  "description": "Posts of public Telegram channels from the t.me web preview: text, date, views, reactions, media links, forwards, replies, link previews and polls; channel title, bio, photo and exact subscribers. Filter by keyword and date. Subscriber growth (7 and 30 days, since first reading) from our own daily history of every channel read (grows over time).",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/telegram-channel": {
+   "get": {
+    "operationId": "telegram_channel",
+    "summary": "Telegram Channel Posts",
+    "description": "Posts of public Telegram channels from the t.me web preview: text, date, views, reactions, media links, forwards, replies, link previews and polls; channel title, bio, photo and exact subscribers. Filter by keyword and date. Subscriber growth (7 and 30 days, since first reading) from our own daily history of every channel read (grows over time). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "durov"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per channel, newest first (1-500, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only posts on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only posts on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only posts containing these words.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "info",
+      "in": "query",
+      "required": false,
+      "description": "Add one row per channel with title, bio, photo and exact subscribers (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only posts from the last N days (same as from).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with an id above this number.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "afterIds",
+      "in": "query",
+      "required": false,
+      "description": "Per channel id above which to read, as name:id pairs comma-separated (durov:500,telegram:300). Wins over after.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Skip posts containing any of these words, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "media",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with these media types, comma-separated: text, photo, video, document, poll, sticker, voice, location.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Add the public comments under each post as extra rows (rowType comment; only channels with a discussion group; default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "commentsPer",
+      "in": "query",
+      "required": false,
+      "description": "Comments per post, the newest, 1-200 (default 20).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "profile",
+      "in": "query",
+      "required": false,
+      "description": "Only the channel row, no posts (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: afterMessageId (integer), afterMessageIds (object), channels (array), dateFrom (string), dateTo (string), excludeKeywords (array), includeChannelInfo (boolean), includeComments (boolean), keyword (string), lastNDays (integer), maxCommentsPerMessage (integer), maxPostsPerChannel (integer), mediaTypes (array), profileOnly (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "telegram_channel_post",
+    "summary": "Telegram Channel Posts (JSON body)",
+    "description": "Posts of public Telegram channels from the t.me web preview: text, date, views, reactions, media links, forwards, replies, link previews and polls; channel title, bio, photo and exact subscribers. Filter by keyword and date. Subscriber growth (7 and 30 days, since first reading) from our own daily history of every channel read (grows over time). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+          "example": "durov"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per channel, newest first (1-500, default 20).",
+          "example": 20
+         },
+         "from": {
+          "type": "string",
+          "description": "Only posts on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only posts on or before this date (YYYY-MM-DD)."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only posts containing these words."
+         },
+         "info": {
+          "type": "boolean",
+          "description": "Add one row per channel with title, bio, photo and exact subscribers (default true)."
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only posts from the last N days (same as from)."
+         },
+         "after": {
+          "type": "integer",
+          "description": "Only posts with an id above this number."
+         },
+         "afterIds": {
+          "type": "string",
+          "description": "Per channel id above which to read, as name:id pairs comma-separated (durov:500,telegram:300). Wins over after."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Skip posts containing any of these words, comma-separated."
+         },
+         "media": {
+          "type": "string",
+          "description": "Only posts with these media types, comma-separated: text, photo, video, document, poll, sticker, voice, location."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Add the public comments under each post as extra rows (rowType comment; only channels with a discussion group; default false)."
+         },
+         "commentsPer": {
+          "type": "integer",
+          "description": "Comments per post, the newest, 1-200 (default 20)."
+         },
+         "profile": {
+          "type": "boolean",
+          "description": "Only the channel row, no posts (default false)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "afterMessageId": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "afterMessageIds": {
+            "type": "object"
+           },
+           "channels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeChannelInfo": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "keyword": {
+            "type": "string"
+           },
+           "lastNDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxCommentsPerMessage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxPostsPerChannel": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mediaTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "profileOnly": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "channel": "durov",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/telegram-channel/posts": {
+   "get": {
+    "operationId": "telegram_channel_posts",
+    "summary": "Channel Posts",
+    "description": "Latest posts of public Telegram channels with views, reactions and media, newest first, with an optional date range. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "durov"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per channel, newest first (1-500, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only posts on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only posts on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "telegram_channel_posts_post",
+    "summary": "Channel Posts (JSON body)",
+    "description": "Latest posts of public Telegram channels with views, reactions and media, newest first, with an optional date range. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+          "example": "durov"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per channel, newest first (1-500, default 20).",
+          "example": 20
+         },
+         "from": {
+          "type": "string",
+          "description": "Only posts on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only posts on or before this date (YYYY-MM-DD)."
+         }
+        },
+        "example": {
+         "channel": "durov",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/telegram-channel/search": {
+   "get": {
+    "operationId": "telegram_channel_search",
+    "summary": "Search a Channel",
+    "description": "Posts of public Telegram channels that contain the given words, with views, reactions and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "durov"
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Only posts containing these words.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "telegram"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per channel, newest first (1-500, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "telegram_channel_search_post",
+    "summary": "Search a Channel (JSON body)",
+    "description": "Posts of public Telegram channels that contain the given words, with views, reactions and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel",
+         "keyword"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+          "example": "durov"
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only posts containing these words.",
+          "example": "telegram"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per channel, newest first (1-500, default 20).",
+          "example": 20
+         }
+        },
+        "example": {
+         "channel": "durov",
+         "keyword": "telegram",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/telegram-channel/info": {
+   "get": {
+    "operationId": "telegram_channel_info",
+    "summary": "Channel Info & Subscribers",
+    "description": "Title, bio, photo and exact subscriber count of public Telegram channels, plus the latest post. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "durov"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "telegram_channel_info_post",
+    "summary": "Channel Info & Subscribers (JSON body)",
+    "description": "Title, bio, photo and exact subscriber count of public Telegram channels, plus the latest post. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel usernames, @names or t.me links. Comma-separate several (max 5; max 3 with keyword).",
+          "example": "durov"
+         }
+        },
+        "example": {
+         "channel": "durov"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "channel": "durov",
+           "postId": 568,
+           "url": "https://t.me/durov/568",
+           "date": "2026-11-21T22:48:52Z",
+           "text": "You won't look professional in 2027 if your QR is unpimped.",
+           "views": 1100000,
+           "reactionsTotal": 32240,
+           "mediaCount": 1
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

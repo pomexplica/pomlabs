@@ -1,0 +1,839 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Photo & Video Geolocation",
+  "version": "1.0.0",
+  "description": "Where was a photo or video taken, from an image or video link or an Instagram, TikTok, X or Facebook post: best-guess place with coordinates and radius, alternatives, confidence (two AI engines agree or not), clues, GPS in the file, spoken language, electric hum (50/60 Hz); a privacy report of what gives the place away, and a check of a claimed place. Media is not stored.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/geolocation": {
+   "get": {
+    "operationId": "geolocation",
+    "summary": "Photo & Video Geolocation",
+    "description": "Where was a photo or video taken, from an image or video link or an Instagram, TikTok, X or Facebook post: best-guess place with coordinates and radius, alternatives, confidence (two AI engines agree or not), clues, GPS in the file, spoken language, electric hum (50/60 Hz); a privacy report of what gives the place away, and a check of a claimed place. Media is not stored. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+     },
+     {
+      "name": "claim",
+      "in": "query",
+      "required": false,
+      "description": "Optional place to verify (e.g. Lisbon, Portugal): each result says consistent, inconsistent or uncertain, with the distance.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "speech",
+      "in": "query",
+      "required": false,
+      "description": "Detect the spoken language of videos (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "frames",
+      "in": "query",
+      "required": false,
+      "description": "Frames per video, 1-3 (default 3).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: claimedPlace (string), transcribeSpeech (boolean), urls (array), videoFrames (integer)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "geolocation_post",
+    "summary": "Photo & Video Geolocation (JSON body)",
+    "description": "Where was a photo or video taken, from an image or video link or an Instagram, TikTok, X or Facebook post: best-guess place with coordinates and radius, alternatives, confidence (two AI engines agree or not), clues, GPS in the file, spoken language, electric hum (50/60 Hz); a privacy report of what gives the place away, and a check of a claimed place. Media is not stored. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+         },
+         "claim": {
+          "type": "string",
+          "description": "Optional place to verify (e.g. Lisbon, Portugal): each result says consistent, inconsistent or uncertain, with the distance."
+         },
+         "speech": {
+          "type": "boolean",
+          "description": "Detect the spoken language of videos (default true)."
+         },
+         "frames": {
+          "type": "integer",
+          "description": "Frames per video, 1-3 (default 3)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "claimedPlace": {
+            "type": "string"
+           },
+           "transcribeSpeech": {
+            "type": "boolean"
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "videoFrames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/geolocation/where-was-it-taken": {
+   "get": {
+    "operationId": "geolocation_where_was_it_taken",
+    "summary": "Where Was It Taken",
+    "description": "Best-guess place of a photo or video (or an Instagram, TikTok, X or Facebook post) with coordinates, radius, alternatives, confidence and the clues, plus any GPS in the file. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+     },
+     {
+      "name": "frames",
+      "in": "query",
+      "required": false,
+      "description": "Frames per video, 1-3 (default 3).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "geolocation_where_was_it_taken_post",
+    "summary": "Where Was It Taken (JSON body)",
+    "description": "Best-guess place of a photo or video (or an Instagram, TikTok, X or Facebook post) with coordinates, radius, alternatives, confidence and the clues, plus any GPS in the file. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+         },
+         "frames": {
+          "type": "integer",
+          "description": "Frames per video, 1-3 (default 3)."
+         }
+        },
+        "example": {
+         "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/geolocation/privacy-check": {
+   "get": {
+    "operationId": "geolocation_privacy_check",
+    "summary": "Location Privacy Check",
+    "description": "What in a photo or video gives away where it was taken: GPS in the file, readable signs, house numbers, plates, landmarks, capture time, phone model, spoken language and electric hum, each with its risk and the fix. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+     },
+     {
+      "name": "speech",
+      "in": "query",
+      "required": false,
+      "description": "Detect the spoken language of videos (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "geolocation_privacy_check_post",
+    "summary": "Location Privacy Check (JSON body)",
+    "description": "What in a photo or video gives away where it was taken: GPS in the file, readable signs, house numbers, plates, landmarks, capture time, phone model, spoken language and electric hum, each with its risk and the fix. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+         },
+         "speech": {
+          "type": "boolean",
+          "description": "Detect the spoken language of videos (default true)."
+         }
+        },
+        "example": {
+         "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/geolocation/verify-claim": {
+   "get": {
+    "operationId": "geolocation_verify_claim",
+    "summary": "Verify a Claimed Place",
+    "description": "Was this photo or video really taken where the caption says? Returns consistent, inconsistent or uncertain, with the distance between the claimed place and where the image points. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+     },
+     {
+      "name": "claim",
+      "in": "query",
+      "required": true,
+      "description": "Optional place to verify (e.g. Lisbon, Portugal): each result says consistent, inconsistent or uncertain, with the distance.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Lisbon, Portugal"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "geolocation_verify_claim_post",
+    "summary": "Verify a Claimed Place (JSON body)",
+    "description": "Was this photo or video really taken where the caption says? Returns consistent, inconsistent or uncertain, with the distance between the claimed place and where the image points. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the photos you send, which can show people), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url",
+         "claim"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public photo or video link, or a social media post (Instagram, TikTok, X, Facebook, Threads...). Comma-separate several (max 3 per call). YouTube is not supported here (too slow for one call).",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg"
+         },
+         "claim": {
+          "type": "string",
+          "description": "Optional place to verify (e.g. Lisbon, Portugal): each result says consistent, inconsistent or uncertain, with the distance.",
+          "example": "Lisbon, Portugal"
+         }
+        },
+        "example": {
+         "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+         "claim": "Lisbon, Portugal"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "analysis",
+           "input": "https://upload.wikimedia.org/wikipedia/commons/0/0f/0123_RUA_AUGUSTA_Lisbon.jpg",
+           "mediaType": "image",
+           "status": "ok",
+           "confidence": "high",
+           "bestGuess": {
+            "lat": 38.7118,
+            "lon": -9.1383,
+            "city": "Lisbon",
+            "country": "Portugal",
+            "radiusKm": 0.05,
+            "engine": "A"
+           },
+           "enginesApartKm": 0.1,
+           "clues": [
+            "Rua Augusta Arch at the end of the street"
+           ],
+           "visibleLeaks": [
+            "Rua Augusta Arch"
+           ],
+           "fileGps": null,
+           "privacy": {
+            "risk": "high"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

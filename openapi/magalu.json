@@ -1,0 +1,574 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Magalu Prices, Coupons, Cheapest Seller & Cart Saver",
+  "version": "1.0.0",
+  "description": "Magalu (magazineluiza.com.br) without login: keyword or photo search, product pages with the Pix and installment price, list price, seller, other sellers of the same product and the coupon code the seller shows with the price after it, the same product for less, coupon codes seen on products right now, and a cart saver for several links with the best option of each item and the coupons ranked.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/magalu": {
+   "get": {
+    "operationId": "magalu",
+    "summary": "Magalu Prices, Coupons, Cheapest Seller & Cart Saver",
+    "description": "Magalu (magazineluiza.com.br) without login: keyword or photo search, product pages with the Pix and installment price, list price, seller, other sellers of the same product and the coupon code the seller shows with the price after it, the same product for less, coupon codes seen on products right now, and a cart saver for several links with the best option of each item and the coupons ranked. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for links and product codes), cheaper (the same product for less), cart (several product links: the best option of each and the coupons ranked for the whole cart), coupons (coupon codes seen on products, with the products).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cheaper",
+        "cart",
+        "coupons"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product and cheaper: product link (magazineluiza.com.br/.../p/<code>/...) or product code. cart: product links or codes (add \" x2\" for quantity). coupons: optional keywords to look for coupons in. Comma-separate several (max 5; cart max 30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://a-static.mlcdn.com.br/800x800/console-sony-playstation-5-slim-digital-825-gb-branco/mcscomerciodevariedades/8679542/6e7de015a1a0128bfa617e2730d73768.jpg"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search: products per keyword (1-60, default 30); cheaper: listings (1-20, default 10); coupons: products per coupon (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "cheaper and cart: AI confirms each cheaper listing is the same product (default true; false matches by brand and numbers only, faster).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "cb167fbh9g",
+           "title": "Console Sony PlayStation 5 Slim Digital 825 GB Branco",
+           "url": "https://www.magazineluiza.com.br/console-sony-playstation-5-slim-digital-825-gb-branco/p/cb167fbh9g/ga/gap5/",
+           "price": 8799.12,
+           "priceInstallments": 9999,
+           "priceWithCoupon": 8769.12,
+           "seller": "Mcs Comercio de Variedades",
+           "coupons": [
+            {
+             "code": "PRESENTE30",
+             "amount": 30,
+             "saving": 30,
+             "priceWithCoupon": 8769.12,
+             "testedInCart": false
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "magalu_post",
+    "summary": "Magalu Prices, Coupons, Cheapest Seller & Cart Saver (JSON body)",
+    "description": "Magalu (magazineluiza.com.br) without login: keyword or photo search, product pages with the Pix and installment price, list price, seller, other sellers of the same product and the coupon code the seller shows with the price after it, the same product for less, coupon codes seen on products right now, and a cart saver for several links with the best option of each item and the coupons ranked. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for links and product codes), cheaper (the same product for less), cart (several product links: the best option of each and the coupons ranked for the whole cart), coupons (coupon codes seen on products, with the products).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cheaper",
+           "cart",
+           "coupons"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product and cheaper: product link (magazineluiza.com.br/.../p/<code>/...) or product code. cart: product links or codes (add \" x2\" for quantity). coupons: optional keywords to look for coupons in. Comma-separate several (max 5; cart max 30).",
+          "example": "air fryer"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://a-static.mlcdn.com.br/800x800/console-sony-playstation-5-slim-digital-825-gb-branco/mcscomerciodevariedades/8679542/6e7de015a1a0128bfa617e2730d73768.jpg"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search: products per keyword (1-60, default 30); cheaper: listings (1-20, default 10); coupons: products per coupon (1-100, default 30).",
+          "example": 30
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "cheaper and cart: AI confirms each cheaper listing is the same product (default true; false matches by brand and numbers only, faster).",
+          "example": true
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "air fryer",
+         "image": "https://a-static.mlcdn.com.br/800x800/console-sony-playstation-5-slim-digital-825-gb-branco/mcscomerciodevariedades/8679542/6e7de015a1a0128bfa617e2730d73768.jpg",
+         "max": 30,
+         "ai": true
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "cb167fbh9g",
+           "title": "Console Sony PlayStation 5 Slim Digital 825 GB Branco",
+           "url": "https://www.magazineluiza.com.br/console-sony-playstation-5-slim-digital-825-gb-branco/p/cb167fbh9g/ga/gap5/",
+           "price": 8799.12,
+           "priceInstallments": 9999,
+           "priceWithCoupon": 8769.12,
+           "seller": "Mcs Comercio de Variedades",
+           "coupons": [
+            {
+             "code": "PRESENTE30",
+             "amount": 30,
+             "saving": 30,
+             "priceWithCoupon": 8769.12,
+             "testedInCart": false
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/casas-bahia": {
+   "get": {
+    "operationId": "casas_bahia",
+    "summary": "Casas Bahia, Ponto & Extra Prices, Coupons & Cart Saver",
+    "description": "Casas Bahia, Ponto and Extra without login: keyword or photo search with the price in all three stores (card, Pix and with the coupon), product pages with installments, seller and the coupon code of each store, the same product for less, the coupon codes running now with the percent and eligible products, and a cart saver that picks the cheapest store and option for each item, the best seller and the best rated, with add-to-cart links.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for product links: price in the 3 stores, Pix, installments, coupon), cheaper (the same product for less), cart (several product links: cheapest store and option per item, best seller, best rated, coupon codes, totals and add-to-cart links), coupons (codes running now with percent and eligible products).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cheaper",
+        "cart",
+        "coupons"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product, cheaper and cart: product link (casasbahia.com.br/.../p/55071527, pontofrio.com.br, extra.com.br) or the product number (add \" x2\" for quantity in cart). Comma-separate several (max 5; cart max 30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "stores",
+      "in": "query",
+      "required": false,
+      "description": "comma-separated stores: casasbahia, pontofrio, extra (default all three; the first one is used for search).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "casasbahia,pontofrio"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://imgs.casasbahia.com.br/55071527/1xg.jpg"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search and image: products per keyword (1-100, default 21); cheaper: listings (default 10); coupons: codes (default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 21
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search order (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "bestSelling",
+        "priceAsc",
+        "priceDesc",
+        "popularity"
+       ]
+      },
+      "example": "bestSelling"
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "coupons mode: only codes with an eligible product whose title has this word.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "geladeira"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "sku": "55071527",
+           "title": "Fritadeira Elétrica Air Fryer Oven Philco PAF15A 15L Redstone Preta/Inox",
+           "price": 576.67,
+           "listPrice": 686.24,
+           "pixPrice": 519,
+           "priceWithCoupon": 547.84,
+           "couponCode": "PRESENTE",
+           "bestPrice": 519,
+           "bestPriceHow": "pix",
+           "cheapestStore": "Ponto",
+           "stores": {
+            "casasbahia": {
+             "price": 584.44,
+             "pixPrice": 526,
+             "couponCode": "NATAL",
+             "priceWithCoupon": 555.22
+            },
+            "pontofrio": {
+             "price": 576.67,
+             "pixPrice": 519,
+             "couponCode": "PRESENTE",
+             "priceWithCoupon": 547.84
+            },
+            "extra": {
+             "price": 576.67,
+             "pixPrice": 519
+            }
+           },
+           "addToCartUrl": "https://carrinho.pontofrio.com.br/Servicos/55071527/16/1?origem=PD"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "casas_bahia_post",
+    "summary": "Casas Bahia, Ponto & Extra Prices, Coupons & Cart Saver (JSON body)",
+    "description": "Casas Bahia, Ponto and Extra without login: keyword or photo search with the price in all three stores (card, Pix and with the coupon), product pages with installments, seller and the coupon code of each store, the same product for less, the coupon codes running now with the percent and eligible products, and a cart saver that picks the cheapest store and option for each item, the best seller and the best rated, with add-to-cart links. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for product links: price in the 3 stores, Pix, installments, coupon), cheaper (the same product for less), cart (several product links: cheapest store and option per item, best seller, best rated, coupon codes, totals and add-to-cart links), coupons (codes running now with percent and eligible products).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cheaper",
+           "cart",
+           "coupons"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product, cheaper and cart: product link (casasbahia.com.br/.../p/55071527, pontofrio.com.br, extra.com.br) or the product number (add \" x2\" for quantity in cart). Comma-separate several (max 5; cart max 30).",
+          "example": "air fryer"
+         },
+         "stores": {
+          "type": "string",
+          "description": "comma-separated stores: casasbahia, pontofrio, extra (default all three; the first one is used for search).",
+          "example": "casasbahia,pontofrio"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://imgs.casasbahia.com.br/55071527/1xg.jpg"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search and image: products per keyword (1-100, default 21); cheaper: listings (default 10); coupons: codes (default 100).",
+          "example": 21
+         },
+         "sort": {
+          "type": "string",
+          "description": "search order (default relevance).",
+          "enum": [
+           "relevance",
+           "bestSelling",
+           "priceAsc",
+           "priceDesc",
+           "popularity"
+          ],
+          "example": "bestSelling"
+         },
+         "keyword": {
+          "type": "string",
+          "description": "coupons mode: only codes with an eligible product whose title has this word.",
+          "example": "geladeira"
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "air fryer",
+         "stores": "casasbahia,pontofrio",
+         "image": "https://imgs.casasbahia.com.br/55071527/1xg.jpg",
+         "max": 21,
+         "sort": "bestSelling",
+         "keyword": "geladeira"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "sku": "55071527",
+           "title": "Fritadeira Elétrica Air Fryer Oven Philco PAF15A 15L Redstone Preta/Inox",
+           "price": 576.67,
+           "listPrice": 686.24,
+           "pixPrice": 519,
+           "priceWithCoupon": 547.84,
+           "couponCode": "PRESENTE",
+           "bestPrice": 519,
+           "bestPriceHow": "pix",
+           "cheapestStore": "Ponto",
+           "stores": {
+            "casasbahia": {
+             "price": 584.44,
+             "pixPrice": 526,
+             "couponCode": "NATAL",
+             "priceWithCoupon": 555.22
+            },
+            "pontofrio": {
+             "price": 576.67,
+             "pixPrice": 519,
+             "couponCode": "PRESENTE",
+             "priceWithCoupon": 547.84
+            },
+            "extra": {
+             "price": 576.67,
+             "pixPrice": 519
+            }
+           },
+           "addToCartUrl": "https://carrinho.pontofrio.com.br/Servicos/55071527/16/1?origem=PD"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

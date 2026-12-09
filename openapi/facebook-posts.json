@@ -1,0 +1,2417 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Facebook Page Posts",
+  "version": "1.0.0",
+  "description": "Public posts of any Facebook page, no login: text, date, link, total reactions and each type, comments, shares, photo and video links, author, links, hashtags and mentions in the text, link preview, top comment, video length, tagged place, shared post, page name and followers. Optional free summary per page (averages, engagement by post type, posts per week, best post, busiest hours).",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/facebook-posts": {
+   "get": {
+    "operationId": "facebook_posts",
+    "summary": "Facebook Page Posts",
+    "description": "Public posts of any Facebook page, no login: text, date, link, total reactions and each type, comments, shares, photo and video links, author, links, hashtags and mentions in the text, link preview, top comment, video length, tagged place, shared post, page name and followers. Optional free summary per page (averages, engagement by post type, posts per week, best post, busiest hours). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "post",
+      "in": "query",
+      "required": false,
+      "description": "Links to single posts, photos, videos or reels (max 3): you get their comments.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only posts older than this (same formats); with since, a date window. Skipped posts are free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "summary",
+      "in": "query",
+      "required": false,
+      "description": "Add one free summary row per page: totals and averages, engagement by post type, posts per week, best post, top hashtags, busiest hours and days (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Add one row per page with its details: bio, categories, e-mails, phones, WhatsApp, address, websites and social links, rating, price range, services, verified badge, followers (charged per page; default false). With max=0, the page details only.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Add the comments of each post, one row each (\"type\": \"comment\"): text, date, author name, link and photo, likes, number of replies, links and mentions, comment link (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "commentsMax",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Comment order: relevant (default), newest or all, as in the post comment menu.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "commentsSince",
+      "in": "query",
+      "required": false,
+      "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transcript",
+      "in": "query",
+      "required": false,
+      "description": "For video posts, the captions as text and with times (videoTranscript, transcriptSegments), when the video has captions; free (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "transcriptLanguage",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption language when a video has several (en, pt, Spanish...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxTotal",
+      "in": "query",
+      "required": false,
+      "description": "Most posts for the whole call, across all pages (optional); pages after it are skipped for free.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "coverage",
+      "in": "query",
+      "required": false,
+      "description": "Add one free row per page (type page_coverage) saying why reading stopped (date_reached, end_of_timeline, page_max_reached, run_max_reached...) and whether the date window was read to the end (complete) (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "onlyNew",
+      "in": "query",
+      "required": false,
+      "description": "Only posts published since your last call for the same page and stateKey; posts you already got are never charged again (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With onlyNew: a name you choose for this monitor (letters, numbers, - and _; up to 60), so each of your monitors keeps its own place. Pick one only you use.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: commentsSortOrder (string: RANKED_THREADED|RECENT_ACTIVITY|RANKED_UNFILTERED), includeCommentReplies (boolean), includeComments (boolean), includeCoverage (boolean), includePageDetails (boolean), includeSummary (boolean), includeTranscript (boolean), includeVideoViews (boolean), maxCommentsPerPost (integer), maxPostsPerPage (integer), maxPostsTotal (integer), onlyCommentsNewerThan (string), onlyNewPosts (boolean), onlyPostsNewerThan (string), onlyPostsOlderThan (string), pages (array), stateKey (string), transcriptLanguage (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_post",
+    "summary": "Facebook Page Posts (JSON body)",
+    "description": "Public posts of any Facebook page, no login: text, date, link, total reactions and each type, comments, shares, photo and video links, author, links, hashtags and mentions in the text, link preview, top comment, video length, tagged place, shared post, page name and followers. Optional free summary per page (averages, engagement by post type, posts per week, best post, busiest hours). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "post": {
+          "type": "string",
+          "description": "Links to single posts, photos, videos or reels (max 3): you get their comments."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "since": {
+          "type": "string",
+          "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\"."
+         },
+         "until": {
+          "type": "string",
+          "description": "Only posts older than this (same formats); with since, a date window. Skipped posts are free."
+         },
+         "summary": {
+          "type": "boolean",
+          "description": "Add one free summary row per page: totals and averages, engagement by post type, posts per week, best post, top hashtags, busiest hours and days (default false)."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Add one row per page with its details: bio, categories, e-mails, phones, WhatsApp, address, websites and social links, rating, price range, services, verified badge, followers (charged per page; default false). With max=0, the page details only."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Add the comments of each post, one row each (\"type\": \"comment\"): text, date, author name, link and photo, likes, number of replies, links and mentions, comment link (default false)."
+         },
+         "commentsMax": {
+          "type": "integer",
+          "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Comment order: relevant (default), newest or all, as in the post comment menu."
+         },
+         "commentsSince": {
+          "type": "string",
+          "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free."
+         },
+         "transcript": {
+          "type": "boolean",
+          "description": "For video posts, the captions as text and with times (videoTranscript, transcriptSegments), when the video has captions; free (default false)."
+         },
+         "transcriptLanguage": {
+          "type": "string",
+          "description": "Preferred caption language when a video has several (en, pt, Spanish...)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "maxTotal": {
+          "type": "integer",
+          "description": "Most posts for the whole call, across all pages (optional); pages after it are skipped for free."
+         },
+         "coverage": {
+          "type": "boolean",
+          "description": "Add one free row per page (type page_coverage) saying why reading stopped (date_reached, end_of_timeline, page_max_reached, run_max_reached...) and whether the date window was read to the end (complete) (default false)."
+         },
+         "onlyNew": {
+          "type": "boolean",
+          "description": "Only posts published since your last call for the same page and stateKey; posts you already got are never charged again (default false)."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With onlyNew: a name you choose for this monitor (letters, numbers, - and _; up to 60), so each of your monitors keeps its own place. Pick one only you use."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "commentsSortOrder": {
+            "type": "string",
+            "enum": [
+             "RANKED_THREADED",
+             "RECENT_ACTIVITY",
+             "RANKED_UNFILTERED"
+            ]
+           },
+           "includeCommentReplies": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeCoverage": {
+            "type": "boolean"
+           },
+           "includePageDetails": {
+            "type": "boolean"
+           },
+           "includeSummary": {
+            "type": "boolean"
+           },
+           "includeTranscript": {
+            "type": "boolean"
+           },
+           "includeVideoViews": {
+            "type": "boolean"
+           },
+           "maxCommentsPerPost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+           },
+           "maxPostsPerPage": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+           },
+           "maxPostsTotal": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "onlyCommentsNewerThan": {
+            "type": "string"
+           },
+           "onlyNewPosts": {
+            "type": "boolean"
+           },
+           "onlyPostsNewerThan": {
+            "type": "string"
+           },
+           "onlyPostsOlderThan": {
+            "type": "string"
+           },
+           "pages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "transcriptLanguage": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/latest": {
+   "get": {
+    "operationId": "facebook_posts_latest",
+    "summary": "Latest Page Posts",
+    "description": "Newest posts of public Facebook pages with text, reactions, comments, shares, media and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_latest_post",
+    "summary": "Latest Page Posts (JSON body)",
+    "description": "Newest posts of public Facebook pages with text, reactions, comments, shares, media and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/since": {
+   "get": {
+    "operationId": "facebook_posts_since",
+    "summary": "Page Posts Since a Date",
+    "description": "Posts of public Facebook pages newer than a date or a period (7 days, 2 weeks, 1 month). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": true,
+      "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1 month"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_since_post",
+    "summary": "Page Posts Since a Date (JSON body)",
+    "description": "Posts of public Facebook pages newer than a date or a period (7 days, 2 weeks, 1 month). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page",
+         "since"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "since": {
+          "type": "string",
+          "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+          "example": "1 month"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "since": "1 month",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/page-details": {
+   "get": {
+    "operationId": "facebook_posts_page_details",
+    "summary": "Page Details (contacts)",
+    "description": "Details of public Facebook pages, no posts: bio, categories, e-mails, phones, WhatsApp, address, websites and social links, rating (recommend % and reviews), price range, services, verified badge, confirmed owner and followers. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pizzariabraz"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "categories"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_page_details_post",
+    "summary": "Page Details (contacts) (JSON body)",
+    "description": "Details of public Facebook pages, no posts: bio, categories, e-mails, phones, WhatsApp, address, websites and social links, rating (recommend % and reviews), price range, services, verified badge, confirmed owner and followers. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "pizzariabraz"
+         }
+        },
+        "example": {
+         "page": "pizzariabraz"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/page-report": {
+   "get": {
+    "operationId": "facebook_posts_page_report",
+    "summary": "Page Performance Report",
+    "description": "Latest posts of a public Facebook page plus a free summary row: average reactions, comments and shares, engagement by post type, posts per week, the best post, top hashtags and the busiest hours and days. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "avgEngagement"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_page_report_post",
+    "summary": "Page Performance Report (JSON body)",
+    "description": "Latest posts of a public Facebook page plus a free summary row: average reactions, comments and shares, engagement by post type, posts per week, the best post, top hashtags and the busiest hours and days. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "since": {
+          "type": "string",
+          "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\"."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/date-range-audit": {
+   "get": {
+    "operationId": "facebook_posts_date_range_audit",
+    "summary": "Posts in a Date Range with Coverage",
+    "description": "All posts of public Facebook pages inside your dates, plus one free row per page saying whether the whole date window was read (complete) and why reading stopped, so a short result is never silent. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only posts older than this (same formats); with since, a date window. Skipped posts are free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "maxTotal",
+      "in": "query",
+      "required": false,
+      "description": "Most posts for the whole call, across all pages (optional); pages after it are skipped for free.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "stoppedBecause"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_date_range_audit_post",
+    "summary": "Posts in a Date Range with Coverage (JSON body)",
+    "description": "All posts of public Facebook pages inside your dates, plus one free row per page saying whether the whole date window was read (complete) and why reading stopped, so a short result is never silent. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "since": {
+          "type": "string",
+          "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+          "example": "7 days"
+         },
+         "until": {
+          "type": "string",
+          "description": "Only posts older than this (same formats); with since, a date window. Skipped posts are free."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 20
+         },
+         "maxTotal": {
+          "type": "integer",
+          "description": "Most posts for the whole call, across all pages (optional); pages after it are skipped for free."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "since": "7 days",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/new-posts": {
+   "get": {
+    "operationId": "facebook_posts_new_posts",
+    "summary": "New Posts Since Last Call",
+    "description": "Only the posts a public Facebook page published since your last call with the same stateKey, for monitors and schedules; posts you already got are not charged again. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": true,
+      "description": "With onlyNew: a name you choose for this monitor (letters, numbers, - and _; up to 60), so each of your monitors keeps its own place. Pick one only you use.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "my-nasa-monitor"
+     },
+     {
+      "name": "transcript",
+      "in": "query",
+      "required": false,
+      "description": "For video posts, the captions as text and with times (videoTranscript, transcriptSegments), when the video has captions; free (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_new_posts_post",
+    "summary": "New Posts Since Last Call (JSON body)",
+    "description": "Only the posts a public Facebook page published since your last call with the same stateKey, for monitors and schedules; posts you already got are not charged again. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page",
+         "stateKey"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With onlyNew: a name you choose for this monitor (letters, numbers, - and _; up to 60), so each of your monitors keeps its own place. Pick one only you use.",
+          "example": "my-nasa-monitor"
+         },
+         "transcript": {
+          "type": "boolean",
+          "description": "For video posts, the captions as text and with times (videoTranscript, transcriptSegments), when the video has captions; free (default false)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": 10,
+         "stateKey": "my-nasa-monitor"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/video-transcripts": {
+   "get": {
+    "operationId": "facebook_posts_video_transcripts",
+    "summary": "Video Transcripts",
+    "description": "Latest posts of a public Facebook page with the transcript of each video (its captions as text and with times, and the caption languages), when the video has captions. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transcriptLanguage",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption language when a video has several (en, pt, Spanish...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "videoTranscript"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_video_transcripts_post",
+    "summary": "Video Transcripts (JSON body)",
+    "description": "Latest posts of a public Facebook page with the transcript of each video (its captions as text and with times, and the caption languages), when the video has captions. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": 10
+         },
+         "since": {
+          "type": "string",
+          "description": "Only posts newer than this: a date (2026-11-01) or \"7 days\", \"2 weeks\", \"1 month\"."
+         },
+         "transcriptLanguage": {
+          "type": "string",
+          "description": "Preferred caption language when a video has several (en, pt, Spanish...)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/post-comments": {
+   "get": {
+    "operationId": "facebook_posts_post_comments",
+    "summary": "Post Comments",
+    "description": "Comments of one Facebook post, photo, video or reel link, and their replies if asked: text, date, author name, link and photo, likes, number of replies, the comment they answer, links and mentions, comment link. Orders: relevant, newest or all. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "post",
+      "in": "query",
+      "required": true,
+      "description": "Links to single posts, photos, videos or reels (max 3): you get their comments.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.facebook.com/reel/2470894823717065/"
+     },
+     {
+      "name": "commentsMax",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": "true"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Comment order: relevant (default), newest or all, as in the post comment menu.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "commentsSince",
+      "in": "query",
+      "required": false,
+      "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "commentId"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_post_comments_post",
+    "summary": "Post Comments (JSON body)",
+    "description": "Comments of one Facebook post, photo, video or reel link, and their replies if asked: text, date, author name, link and photo, likes, number of replies, the comment they answer, links and mentions, comment link. Orders: relevant, newest or all. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "post"
+        ],
+        "properties": {
+         "post": {
+          "type": "string",
+          "description": "Links to single posts, photos, videos or reels (max 3): you get their comments.",
+          "example": "https://www.facebook.com/reel/2470894823717065/"
+         },
+         "commentsMax": {
+          "type": "integer",
+          "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false).",
+          "example": "true"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Comment order: relevant (default), newest or all, as in the post comment menu."
+         },
+         "commentsSince": {
+          "type": "string",
+          "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "post": "https://www.facebook.com/reel/2470894823717065/",
+         "replies": "true"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-posts/with-comments": {
+   "get": {
+    "operationId": "facebook_posts_with_comments",
+    "summary": "Posts with Comments",
+    "description": "Latest posts of a public Facebook page, each followed by its comments (and replies if asked). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": true,
+      "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NASA"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "2"
+     },
+     {
+      "name": "commentsMax",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Comment order: relevant (default), newest or all, as in the post comment menu.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "commentsSince",
+      "in": "query",
+      "required": false,
+      "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "commentId"
+    ]
+   },
+   "post": {
+    "operationId": "facebook_posts_with_comments_post",
+    "summary": "Posts with Comments (JSON body)",
+    "description": "Latest posts of a public Facebook page, each followed by its comments (and replies if asked). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "page"
+        ],
+        "properties": {
+         "page": {
+          "type": "string",
+          "description": "Facebook page links, names or numeric ids. Comma-separate several (max 3). Page or post is required.",
+          "example": "NASA"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum posts per page (1-50, default 10). Newest first, pinned post left out.",
+          "example": "2"
+         },
+         "commentsMax": {
+          "type": "integer",
+          "description": "Maximum comments and replies per post (1-30, default 10). With comments, up to 3 posts per call; for more posts, make several calls.",
+          "example": "10"
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Add the replies, and the replies to them (\"type\": \"reply\"), with the comment they answer (default false)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Comment order: relevant (default), newest or all, as in the post comment menu."
+         },
+         "commentsSince": {
+          "type": "string",
+          "description": "Only comments newer than this: a date (2026-11-01) or \"7 days\". Older ones are skipped and free."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "page": "NASA",
+         "max": "2",
+         "commentsMax": "10"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "postId": "1696522545176448",
+           "url": "https://www.facebook.com/reel/2688015701636592/",
+           "text": "Happy Thanksgiving from the International Space Station!",
+           "time": "2026-11-23T19:00:45Z",
+           "reactionsCount": 424,
+           "reactions": {
+            "like": 339,
+            "love": 71,
+            "care": 10
+           },
+           "commentsCount": 31,
+           "sharesCount": 63,
+           "pageName": "NASA - National Aeronautics and Space Administration"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

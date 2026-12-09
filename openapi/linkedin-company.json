@@ -1,0 +1,1267 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "LinkedIn Company",
+  "version": "1.0.0",
+  "description": "Public LinkedIn company page: company ID, name, tagline, industry, size, employees on LinkedIn, followers, headquarters and every office, website, specialties, similar and affiliated companies, open jobs, recent posts. Find it by URL, slug, numeric ID, name or website domain.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/linkedin-company": {
+   "get": {
+    "operationId": "linkedin_company",
+    "summary": "LinkedIn Company",
+    "description": "Public LinkedIn company page: company ID, name, tagline, industry, size, employees on LinkedIn, followers, headquarters and every office, website, specialties, similar and affiliated companies, open jobs, recent posts. Find it by URL, slug, numeric ID, name or website domain. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google"
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "required": false,
+      "description": "Company name, e.g. Goldman Sachs: looked up in LinkedIn company search (most relevant match; resolutionConfidence says how sure). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "Website domain, e.g. stripe.com: we read the LinkedIn link on the company site. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Include recent public posts (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "jobs",
+      "in": "query",
+      "required": false,
+      "description": "Include open jobs: count worldwide, link and the 10 latest (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Monitor name: the next call with the same stateKey compares followers, employees, open jobs, name, industry, size, HQ, website and tagline, with delta and deltaPercent.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "onlyChanged",
+      "in": "query",
+      "required": false,
+      "description": "With stateKey: return only companies that changed; unchanged ones come back free as unchanged.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "watch",
+      "in": "query",
+      "required": false,
+      "description": "With onlyChanged: comma-separated fields that count as a change (e.g. employeeCount,openJobsCount). Default: all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "liAt",
+      "in": "query",
+      "required": false,
+      "description": "Optional: your LinkedIn li_at cookie, only for phone, funding and staff count range (logged-in fields).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: companies (array), companyDomains (array), companyNames (array), includeJobs (boolean), includeRecentPosts (boolean), liAt (string), maxCompanies (integer), onlyChanged (boolean), stateKey (string), watchFields (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_post",
+    "summary": "LinkedIn Company (JSON body)",
+    "description": "Public LinkedIn company page: company ID, name, tagline, industry, size, employees on LinkedIn, followers, headquarters and every office, website, specialties, similar and affiliated companies, open jobs, recent posts. Find it by URL, slug, numeric ID, name or website domain. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+          "example": "google"
+         },
+         "name": {
+          "type": "string",
+          "description": "Company name, e.g. Goldman Sachs: looked up in LinkedIn company search (most relevant match; resolutionConfidence says how sure). Comma-separate several."
+         },
+         "domain": {
+          "type": "string",
+          "description": "Website domain, e.g. stripe.com: we read the LinkedIn link on the company site. Comma-separate several."
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Include recent public posts (default true)."
+         },
+         "jobs": {
+          "type": "boolean",
+          "description": "Include open jobs: count worldwide, link and the 10 latest (default true)."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Monitor name: the next call with the same stateKey compares followers, employees, open jobs, name, industry, size, HQ, website and tagline, with delta and deltaPercent."
+         },
+         "onlyChanged": {
+          "type": "boolean",
+          "description": "With stateKey: return only companies that changed; unchanged ones come back free as unchanged."
+         },
+         "watch": {
+          "type": "string",
+          "description": "With onlyChanged: comma-separated fields that count as a change (e.g. employeeCount,openJobsCount). Default: all."
+         },
+         "liAt": {
+          "type": "string",
+          "description": "Optional: your LinkedIn li_at cookie, only for phone, funding and staff count range (logged-in fields)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "companies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyNames": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeJobs": {
+            "type": "boolean"
+           },
+           "includeRecentPosts": {
+            "type": "boolean"
+           },
+           "liAt": {
+            "type": "string"
+           },
+           "maxCompanies": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+           },
+           "onlyChanged": {
+            "type": "boolean"
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "watchFields": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "company": "google"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/profile": {
+   "get": {
+    "operationId": "linkedin_company_profile",
+    "summary": "Company Profile",
+    "description": "Public LinkedIn company page: company ID, tagline, description, industry, size, employees on LinkedIn, followers, headquarters and every office, website, founding year, specialties, similar and affiliated companies. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_profile_post",
+    "summary": "Company Profile (JSON body)",
+    "description": "Public LinkedIn company page: company ID, tagline, description, industry, size, employees on LinkedIn, followers, headquarters and every office, website, founding year, specialties, similar and affiliated companies. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+          "example": "google"
+         }
+        },
+        "example": {
+         "company": "google"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/recent-posts": {
+   "get": {
+    "operationId": "linkedin_company_recent_posts",
+    "summary": "Company & Recent Posts",
+    "description": "Public LinkedIn company page plus its recent public posts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_recent_posts_post",
+    "summary": "Company & Recent Posts (JSON body)",
+    "description": "Public LinkedIn company page plus its recent public posts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+          "example": "google"
+         }
+        },
+        "example": {
+         "company": "google"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/by-name": {
+   "get": {
+    "operationId": "linkedin_company_by_name",
+    "summary": "Find Company by Name",
+    "description": "LinkedIn company from its name (e.g. Goldman Sachs), with the match it took, resolutionConfidence, other close matches and the full company page. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "description": "Company name, e.g. Goldman Sachs: looked up in LinkedIn company search (most relevant match; resolutionConfidence says how sure). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Goldman Sachs"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "resolvedCompanyName"
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_by_name_post",
+    "summary": "Find Company by Name (JSON body)",
+    "description": "LinkedIn company from its name (e.g. Goldman Sachs), with the match it took, resolutionConfidence, other close matches and the full company page. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Company name, e.g. Goldman Sachs: looked up in LinkedIn company search (most relevant match; resolutionConfidence says how sure). Comma-separate several.",
+          "example": "Goldman Sachs"
+         }
+        },
+        "example": {
+         "name": "Goldman Sachs"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/by-domain": {
+   "get": {
+    "operationId": "linkedin_company_by_domain",
+    "summary": "Find Company by Website",
+    "description": "LinkedIn company from its website domain (e.g. stripe.com), read from the link on the company site, with the full company page. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Website domain, e.g. stripe.com: we read the LinkedIn link on the company site. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "stripe.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "universalName"
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_by_domain_post",
+    "summary": "Find Company by Website (JSON body)",
+    "description": "LinkedIn company from its website domain (e.g. stripe.com), read from the link on the company site, with the full company page. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Website domain, e.g. stripe.com: we read the LinkedIn link on the company site. Comma-separate several.",
+          "example": "stripe.com"
+         }
+        },
+        "example": {
+         "domain": "stripe.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/open-jobs": {
+   "get": {
+    "operationId": "linkedin_company_open_jobs",
+    "summary": "Company Open Jobs",
+    "description": "How many jobs the company has open on LinkedIn worldwide, the link to all of them and the 10 latest with title, location and date, plus the company page. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "openJobsCount"
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_open_jobs_post",
+    "summary": "Company Open Jobs (JSON body)",
+    "description": "How many jobs the company has open on LinkedIn worldwide, the link to all of them and the 10 latest with title, location and date, plus the company page. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+          "example": "google"
+         }
+        },
+        "example": {
+         "company": "google"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-company/changes": {
+   "get": {
+    "operationId": "linkedin_company_changes",
+    "summary": "Company Change Monitor",
+    "description": "Only the companies whose followers, employees, open jobs, name, industry, size, HQ, website or tagline changed since your last call with the same stateKey, with before, after, delta and deltaPercent; unchanged ones are free. The first call saves the list. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "netflix,nubank"
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": true,
+      "description": "Monitor name: the next call with the same stateKey compares followers, employees, open jobs, name, industry, size, HQ, website and tagline, with delta and deltaPercent.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "competitors"
+     },
+     {
+      "name": "watch",
+      "in": "query",
+      "required": false,
+      "description": "With onlyChanged: comma-separated fields that count as a change (e.g. employeeCount,openJobsCount). Default: all.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "employeeCount,openJobsCount"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_company_changes_post",
+    "summary": "Company Change Monitor (JSON body)",
+    "description": "Only the companies whose followers, employees, open jobs, name, industry, size, HQ, website or tagline changed since your last call with the same stateKey, with before, after, delta and deltaPercent; unchanged ones are free. The first call saves the list. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company",
+         "stateKey"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company page URL (linkedin.com/company/...), slug or numeric company ID. Comma-separate several (max 10). Or use name or domain.",
+          "example": "netflix,nubank"
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Monitor name: the next call with the same stateKey compares followers, employees, open jobs, name, industry, size, HQ, website and tagline, with delta and deltaPercent.",
+          "example": "competitors"
+         },
+         "watch": {
+          "type": "string",
+          "description": "With onlyChanged: comma-separated fields that count as a change (e.g. employeeCount,openJobsCount). Default: all.",
+          "example": "employeeCount,openJobsCount"
+         }
+        },
+        "example": {
+         "company": "netflix,nubank",
+         "stateKey": "competitors",
+         "watch": "employeeCount,openJobsCount"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "name": "Google",
+           "companyId": "1441",
+           "industry": "Software Development",
+           "followerCount": 39000000,
+           "employeeCount": 320000,
+           "openJobsCount": 4000,
+           "website": "https://goo.gle/3m1IN7m"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

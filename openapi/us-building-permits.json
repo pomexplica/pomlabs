@@ -1,0 +1,440 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "US Building Permits + Owner",
+  "version": "1.0.0",
+  "description": "Fresh US building permits from Chicago, New York, Austin, Los Angeles, Seattle and San Francisco, newest first: type, work description, project value, address and contractor, plus the property owner and mailing address for Chicago and New York. Filter by city, date, permit type, work words, value and ZIP.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/us-building-permits": {
+   "get": {
+    "operationId": "us_building_permits",
+    "summary": "US Building Permits + Owner",
+    "description": "Fresh US building permits from Chicago, New York, Austin, Los Angeles, Seattle and San Francisco, newest first: type, work description, project value, address and contractor, plus the property owner and mailing address for Chicago and New York. Filter by city, date, permit type, work words, value and ZIP.",
+    "parameters": [
+     {
+      "name": "cities",
+      "in": "query",
+      "required": false,
+      "description": "Cities, comma-separated: chicago, nyc, austin, la, seattle, sf (default chicago).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "chicago,nyc"
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Issued in the last N days (default 7). Ignored when from is given.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 14
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Issued on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Issued on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "description": "Words in the work description, comma-separated; any matches.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "roof,solar"
+     },
+     {
+      "name": "types",
+      "in": "query",
+      "required": false,
+      "description": "Words in the permit type, comma-separated; any matches.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "electrical"
+     },
+     {
+      "name": "zip_codes",
+      "in": "query",
+      "required": false,
+      "description": "Full ZIP codes or prefixes, comma-separated (not for Chicago).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "787"
+     },
+     {
+      "name": "min_value",
+      "in": "query",
+      "required": false,
+      "description": "Minimum project value in US dollars.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_value",
+      "in": "query",
+      "required": false,
+      "description": "Maximum project value in US dollars.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "with_owner_only",
+      "in": "query",
+      "required": false,
+      "description": "Only permits where the owner is known (Chicago and New York).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "with_contractor_only",
+      "in": "query",
+      "required": false,
+      "description": "Only permits that name the contractor.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "include_owner",
+      "in": "query",
+      "required": false,
+      "description": "Look up the owner (default true). false returns the cheaper permit rows without it.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Permits returned (default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: cities (array), includeOwner (boolean), issuedFrom (string), issuedLastDays (integer), issuedTo (string), keywords (array), maxItems (integer), maxValue (number), minValue (number), permitTypes (array), withContractorOnly (boolean), withOwnerOnly (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "city": "Chicago",
+           "state": "IL",
+           "permitId": "B200000000",
+           "issuedDate": "2026-12-04",
+           "permitType": "PERMIT - RENOVATION/ALTERATION",
+           "workType": "Renovation",
+           "description": "INTERIOR RENOVATION OF A SINGLE FAMILY HOME",
+           "status": "ISSUED",
+           "address": "100 W EXAMPLE ST",
+           "valuation": 45000,
+           "contractorName": "EXAMPLE BUILDERS INC",
+           "ownerName": "EXAMPLE OWNER LLC",
+           "ownerMailingAddress": "1 Main St, Chicago, IL 60601",
+           "ownerSource": "Cook County Assessor",
+           "parcelId": "1400000000",
+           "source": "data.cityofchicago.org/ydr8-5enu"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "us_building_permits_post",
+    "summary": "US Building Permits + Owner (JSON body)",
+    "description": "Fresh US building permits from Chicago, New York, Austin, Los Angeles, Seattle and San Francisco, newest first: type, work description, project value, address and contractor, plus the property owner and mailing address for Chicago and New York. Filter by city, date, permit type, work words, value and ZIP. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cities": {
+          "type": "string",
+          "description": "Cities, comma-separated: chicago, nyc, austin, la, seattle, sf (default chicago).",
+          "example": "chicago,nyc"
+         },
+         "days": {
+          "type": "integer",
+          "description": "Issued in the last N days (default 7). Ignored when from is given.",
+          "example": 14
+         },
+         "from": {
+          "type": "string",
+          "description": "Issued on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Issued on or before this date (YYYY-MM-DD)."
+         },
+         "keywords": {
+          "type": "string",
+          "description": "Words in the work description, comma-separated; any matches.",
+          "example": "roof,solar"
+         },
+         "types": {
+          "type": "string",
+          "description": "Words in the permit type, comma-separated; any matches.",
+          "example": "electrical"
+         },
+         "zip_codes": {
+          "type": "string",
+          "description": "Full ZIP codes or prefixes, comma-separated (not for Chicago).",
+          "example": "787"
+         },
+         "min_value": {
+          "type": "number",
+          "description": "Minimum project value in US dollars."
+         },
+         "max_value": {
+          "type": "number",
+          "description": "Maximum project value in US dollars."
+         },
+         "with_owner_only": {
+          "type": "boolean",
+          "description": "Only permits where the owner is known (Chicago and New York)."
+         },
+         "with_contractor_only": {
+          "type": "boolean",
+          "description": "Only permits that name the contractor."
+         },
+         "include_owner": {
+          "type": "boolean",
+          "description": "Look up the owner (default true). false returns the cheaper permit rows without it."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Permits returned (default 50).",
+          "example": 5
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeOwner": {
+            "type": "boolean"
+           },
+           "issuedFrom": {
+            "type": "string"
+           },
+           "issuedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "issuedTo": {
+            "type": "string"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxValue": {
+            "type": "number"
+           },
+           "minValue": {
+            "type": "number"
+           },
+           "permitTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withContractorOnly": {
+            "type": "boolean"
+           },
+           "withOwnerOnly": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "cities": "chicago,nyc",
+         "days": 14,
+         "keywords": "roof,solar",
+         "types": "electrical",
+         "zip_codes": "787",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "city": "Chicago",
+           "state": "IL",
+           "permitId": "B200000000",
+           "issuedDate": "2026-12-04",
+           "permitType": "PERMIT - RENOVATION/ALTERATION",
+           "workType": "Renovation",
+           "description": "INTERIOR RENOVATION OF A SINGLE FAMILY HOME",
+           "status": "ISSUED",
+           "address": "100 W EXAMPLE ST",
+           "valuation": 45000,
+           "contractorName": "EXAMPLE BUILDERS INC",
+           "ownerName": "EXAMPLE OWNER LLC",
+           "ownerMailingAddress": "1 Main St, Chicago, IL 60601",
+           "ownerSource": "Cook County Assessor",
+           "parcelId": "1400000000",
+           "source": "data.cityofchicago.org/ydr8-5enu"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

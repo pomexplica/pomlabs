@@ -1,0 +1,302 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Temu Prices, Item Coupons, Photo Search & Cart Total",
+  "version": "1.0.0",
+  "description": "Temu (temu.com/br): keyword or photo search with price, sold count and rating; product links (also the app share link) with the price the cart charges after the item coupons, the price before them and, on request, each coupon and discount Temu applies; a cart total with the item coupons and free shipping; and the current Temu coupon rules.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/temu": {
+   "get": {
+    "operationId": "temu",
+    "summary": "Temu Prices, Item Coupons, Photo Search & Cart Total",
+    "description": "Temu (temu.com/br): keyword or photo search with price, sold count and rating; product links (also the app share link) with the price the cart charges after the item coupons, the price before them and, on request, each coupon and discount Temu applies; a cart total with the item coupons and free shipping; and the current Temu coupon rules.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for links and goods ids), cart (several product links: each item, total before and after the item coupons, free shipping), coupons (the current Temu coupon rules).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cart",
+        "coupons"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product and cart: product link (temu.com/br/...-g-<id>.html or the app share link) or goods id (add \" x2\" for quantity in cart). Comma-separate several (max 5; cart max 15).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "fone bluetooth"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/2c5bc11ec4be242731b1b788f40a9841.jpg"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search and image: products per keyword (1-120, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "coupon_details",
+      "in": "query",
+      "required": false,
+      "description": "product and cart: list each coupon and discount on the item (slower; default true).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: couponDetails (boolean), imageUrl (string), maxResults (integer), mode (string: auto|search|image|product|cart|coupons), queries (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "601099513224343",
+           "title": "tablet de desenho x1 640 caneta com 8192 níveis",
+           "price": 183.16,
+           "currency": "BRL",
+           "url": "https://www.temu.com/br/-g-601099513224343.html"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "temu_post",
+    "summary": "Temu Prices, Item Coupons, Photo Search & Cart Total (JSON body)",
+    "description": "Temu (temu.com/br): keyword or photo search with price, sold count and rating; product links (also the app share link) with the price the cart charges after the item coupons, the price before them and, on request, each coupon and discount Temu applies; a cart total with the item coupons and free shipping; and the current Temu coupon rules. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for links and goods ids), cart (several product links: each item, total before and after the item coupons, free shipping), coupons (the current Temu coupon rules).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cart",
+           "coupons"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product and cart: product link (temu.com/br/...-g-<id>.html or the app share link) or goods id (add \" x2\" for quantity in cart). Comma-separate several (max 5; cart max 15).",
+          "example": "fone bluetooth"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/2c5bc11ec4be242731b1b788f40a9841.jpg"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search and image: products per keyword (1-120, default 20).",
+          "example": 20
+         },
+         "coupon_details": {
+          "type": "boolean",
+          "description": "product and cart: list each coupon and discount on the item (slower; default true).",
+          "example": true
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "couponDetails": {
+            "type": "boolean"
+           },
+           "imageUrl": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "image",
+             "product",
+             "cart",
+             "coupons"
+            ]
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "fone bluetooth",
+         "image": "https://img.kwcdn.com/product/Fancyalgo/VirtualModelMatting/2c5bc11ec4be242731b1b788f40a9841.jpg",
+         "max": 20,
+         "coupon_details": true
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "601099513224343",
+           "title": "tablet de desenho x1 640 caneta com 8192 níveis",
+           "price": 183.16,
+           "currency": "BRL",
+           "url": "https://www.temu.com/br/-g-601099513224343.html"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

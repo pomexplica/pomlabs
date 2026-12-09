@@ -1,0 +1,1555 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Douyin Profiles, Videos, Comments & Trending",
+  "version": "1.0.0",
+  "description": "Douyin (Chinese TikTok) without login: creator profiles with their latest posts (date filter, no-watermark video links), video stats with paginated comments and bullet comments (danmaku), videos that use a sound, the five hot-search boards with each topic's lead video, and creator search by keyword. Clean English fields.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/douyin": {
+   "get": {
+    "operationId": "douyin",
+    "summary": "Douyin Profiles, Videos, Comments & Trending",
+    "description": "Douyin (Chinese TikTok) without login: creator profiles with their latest posts (date filter, no-watermark video links), video stats with paginated comments and bullet comments (danmaku), videos that use a sound, the five hot-search boards with each topic's lead video, and creator search by keyword. Clean English fields. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "For video links: how many comments (0-200, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "For video links: also the related videos.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "danmaku",
+      "in": "query",
+      "required": false,
+      "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "boards",
+      "in": "query",
+      "required": false,
+      "description": "For trending: hot, entertainment, society, seeding (product picks), challenge; comma-separate several (default hot).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "hot,society"
+     },
+     {
+      "name": "trend_videos",
+      "in": "query",
+      "required": false,
+      "description": "For trending: also the video Douyin opens for each topic, with full stats.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: only posts from the last N days.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: only posts published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2026-11-01"
+     },
+     {
+      "name": "no_pinned",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: skip pinned posts.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: downloadCovers (boolean), downloadImages (boolean), downloadVideos (boolean), excludePinned (boolean), includeRelated (boolean), includeTrendVideos (boolean), maxComments (integer), maxDanmaku (integer), maxResults (integer), oldestPostDate (string), queries (array), recentDays (integer), trendBoards (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_post",
+    "summary": "Douyin Profiles, Videos, Comments & Trending (JSON body)",
+    "description": "Douyin (Chinese TikTok) without login: creator profiles with their latest posts (date filter, no-watermark video links), video stats with paginated comments and bullet comments (danmaku), videos that use a sound, the five hot-search boards with each topic's lead video, and creator search by keyword. Clean English fields. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+          "example": 20
+         },
+         "comments": {
+          "type": "integer",
+          "description": "For video links: how many comments (0-200, default 0).",
+          "example": 20
+         },
+         "related": {
+          "type": "boolean",
+          "description": "For video links: also the related videos."
+         },
+         "danmaku": {
+          "type": "integer",
+          "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+          "example": 50
+         },
+         "boards": {
+          "type": "string",
+          "description": "For trending: hot, entertainment, society, seeding (product picks), challenge; comma-separate several (default hot).",
+          "example": "hot,society"
+         },
+         "trend_videos": {
+          "type": "boolean",
+          "description": "For trending: also the video Douyin opens for each topic, with full stats."
+         },
+         "days": {
+          "type": "integer",
+          "description": "For profiles: only posts from the last N days.",
+          "example": 30
+         },
+         "since": {
+          "type": "string",
+          "description": "For profiles: only posts published on or after this date (YYYY-MM-DD).",
+          "example": "2026-11-01"
+         },
+         "no_pinned": {
+          "type": "boolean",
+          "description": "For profiles: skip pinned posts."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "downloadCovers": {
+            "type": "boolean"
+           },
+           "downloadImages": {
+            "type": "boolean"
+           },
+           "downloadVideos": {
+            "type": "boolean"
+           },
+           "excludePinned": {
+            "type": "boolean"
+           },
+           "includeRelated": {
+            "type": "boolean"
+           },
+           "includeTrendVideos": {
+            "type": "boolean"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxDanmaku": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "oldestPostDate": {
+            "type": "string"
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "recentDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+           },
+           "trendBoards": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4",
+         "max": 20,
+         "comments": 20,
+         "danmaku": 50,
+         "boards": "hot,society",
+         "days": 30,
+         "since": "2026-11-01"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/profile": {
+   "get": {
+    "operationId": "douyin_profile",
+    "summary": "Profile & Latest Posts",
+    "description": "Douyin creator profile (followers, total likes, posts, bio, IP location) and the latest posts with likes, comments, shares, favorites, length, Douyin topic tags, AI label and a no-watermark video link that does not expire; filter by date and skip pinned posts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: only posts from the last N days.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: only posts published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2026-11-01"
+     },
+     {
+      "name": "no_pinned",
+      "in": "query",
+      "required": false,
+      "description": "For profiles: skip pinned posts.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_profile_post",
+    "summary": "Profile & Latest Posts (JSON body)",
+    "description": "Douyin creator profile (followers, total likes, posts, bio, IP location) and the latest posts with likes, comments, shares, favorites, length, Douyin topic tags, AI label and a no-watermark video link that does not expire; filter by date and skip pinned posts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+          "example": 20
+         },
+         "days": {
+          "type": "integer",
+          "description": "For profiles: only posts from the last N days.",
+          "example": 30
+         },
+         "since": {
+          "type": "string",
+          "description": "For profiles: only posts published on or after this date (YYYY-MM-DD).",
+          "example": "2026-11-01"
+         },
+         "no_pinned": {
+          "type": "boolean",
+          "description": "For profiles: skip pinned posts."
+         }
+        },
+        "example": {
+         "q": "https://www.douyin.com/user/MS4wLjABAAAA8U_l6rBzmy7bcy6xOJel4v0RzoR_wfAubGPeJimN__4",
+         "max": 20,
+         "days": 30,
+         "since": "2026-11-01"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/video": {
+   "get": {
+    "operationId": "douyin_video",
+    "summary": "Video Details & Comments",
+    "description": "Full stats of Douyin videos (likes, comments, shares, favorites, length, sound and its audio link, hashtags, Douyin topic tags, AI label, no-watermark video link) with their comments (likes, IP location), bullet comments and related videos. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7709904111285587242"
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "For video links: how many comments (0-200, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "danmaku",
+      "in": "query",
+      "required": false,
+      "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "For video links: also the related videos.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_video_post",
+    "summary": "Video Details & Comments (JSON body)",
+    "description": "Full stats of Douyin videos (likes, comments, shares, favorites, length, sound and its audio link, hashtags, Douyin topic tags, AI label, no-watermark video link) with their comments (likes, IP location), bullet comments and related videos. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "7709904111285587242"
+         },
+         "comments": {
+          "type": "integer",
+          "description": "For video links: how many comments (0-200, default 0).",
+          "example": 20
+         },
+         "danmaku": {
+          "type": "integer",
+          "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+          "example": 50
+         },
+         "related": {
+          "type": "boolean",
+          "description": "For video links: also the related videos."
+         }
+        },
+        "example": {
+         "q": "7709904111285587242",
+         "comments": 20,
+         "danmaku": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/sound": {
+   "get": {
+    "operationId": "douyin_sound",
+    "summary": "Videos Using a Sound",
+    "description": "Douyin videos that use a sound (music id or douyin.com/music link), with their numbers. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.douyin.com/music/7709904108207344410"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_sound_post",
+    "summary": "Videos Using a Sound (JSON body)",
+    "description": "Douyin videos that use a sound (music id or douyin.com/music link), with their numbers. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "https://www.douyin.com/music/7709904108207344410"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+          "example": 20
+         }
+        },
+        "example": {
+         "q": "https://www.douyin.com/music/7709904108207344410",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/trending": {
+   "get": {
+    "operationId": "douyin_trending",
+    "summary": "Hot Search Boards",
+    "description": "Douyin's five hot-search boards right now (hot topics 热点榜, entertainment 娱乐榜, society 社会榜, product picks 种草榜, challenges 挑战榜): heat value, views, video count, best rank, cover, topic link and, for challenges, the most used sound; optionally the lead video of each topic with full stats. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "boards",
+      "in": "query",
+      "required": false,
+      "description": "For trending: hot, entertainment, society, seeding (product picks), challenge; comma-separate several (default hot).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "hot,society"
+     },
+     {
+      "name": "trend_videos",
+      "in": "query",
+      "required": false,
+      "description": "For trending: also the video Douyin opens for each topic, with full stats.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_trending_post",
+    "summary": "Hot Search Boards (JSON body)",
+    "description": "Douyin's five hot-search boards right now (hot topics 热点榜, entertainment 娱乐榜, society 社会榜, product picks 种草榜, challenges 挑战榜): heat value, views, video count, best rank, cover, topic link and, for challenges, the most used sound; optionally the lead video of each topic with full stats. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": "integer",
+          "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+          "example": 10
+         },
+         "boards": {
+          "type": "string",
+          "description": "For trending: hot, entertainment, society, seeding (product picks), challenge; comma-separate several (default hot).",
+          "example": "hot,society"
+         },
+         "trend_videos": {
+          "type": "boolean",
+          "description": "For trending: also the video Douyin opens for each topic, with full stats."
+         }
+        },
+        "example": {
+         "max": 10,
+         "boards": "hot,society"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/danmaku": {
+   "get": {
+    "operationId": "douyin_danmaku",
+    "summary": "Video Danmaku (Bullet Comments)",
+    "description": "The on-screen bullet comments (弹幕) of Douyin videos, each with the second of the video it appears at, plus the video stats. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7610711200906065509"
+     },
+     {
+      "name": "danmaku",
+      "in": "query",
+      "required": false,
+      "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_danmaku_post",
+    "summary": "Video Danmaku (Bullet Comments) (JSON body)",
+    "description": "The on-screen bullet comments (弹幕) of Douyin videos, each with the second of the video it appears at, plus the video stats. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "7610711200906065509"
+         },
+         "danmaku": {
+          "type": "integer",
+          "description": "For video links: how many on-screen bullet comments (弹幕), each with the second it appears at (0-500, default 0).",
+          "example": 50
+         }
+        },
+        "example": {
+         "q": "7610711200906065509",
+         "danmaku": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/douyin/creator-search": {
+   "get": {
+    "operationId": "douyin_creator_search",
+    "summary": "Creator Search",
+    "description": "Douyin creators for a keyword with followers, total likes and posts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "美食"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "douyin_creator_search_post",
+    "summary": "Creator Search (JSON body)",
+    "description": "Douyin creators for a keyword with followers, total likes and posts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Douyin profile link, video link or id, v.douyin.com share link, sound link (douyin.com/music/<id>), trending, trending:videos (top videos of the last 24 hours, with views), or a keyword (creator search). Comma-separate several (max 3).",
+          "example": "美食"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts per profile, videos per sound, trends or creators (1-100, default 30).",
+          "example": 20
+         }
+        },
+        "example": {
+         "q": "美食",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "profile",
+           "rank": 1,
+           "awemeId": "7709904111285587242",
+           "url": "https://www.douyin.com/video/7709904111285587242",
+           "description": "...",
+           "author": "人民日报",
+           "likes": 230830,
+           "comments": 100,
+           "shares": 2578,
+           "favorites": 5325,
+           "durationSec": 24,
+           "publishedAt": "2026-11-19T15:25:48Z",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

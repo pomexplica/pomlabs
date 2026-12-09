@@ -1,0 +1,2840 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "YouTube Transcript, Subtitles & Translation",
+  "version": "1.0.0",
+  "description": "Full transcript (captions) of YouTube videos and Shorts with timestamps, for single videos or the newest videos of a channel, a playlist or a search; chapters with the text said inside each; translations into other languages with the same timestamps (the creator subtitle track when it exists, machine translation otherwise), every human subtitle track the creator uploaded, SRT/VTT files and extended metadata (exact likes, publish date, comments, subscribers). A drop-in alternative to youtube-transcript-api.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/youtube-transcript": {
+   "get": {
+    "operationId": "youtube_transcript",
+    "summary": "YouTube Transcript, Subtitles & Translation",
+    "description": "Full transcript (captions) of YouTube videos and Shorts with timestamps, for single videos or the newest videos of a channel, a playlist or a search; chapters with the text said inside each; translations into other languages with the same timestamps (the creator subtitle track when it exists, machine translation otherwise), every human subtitle track the creator uploaded, SRT/VTT files and extended metadata (exact likes, publish date, comments, subscribers). A drop-in alternative to youtube-transcript-api. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "playlist",
+      "in": "query",
+      "required": false,
+      "description": "Playlist URL or id (PL...): its videos in order (max 3).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "YouTube search: the top videos for these words (max 3 searches, comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "tab",
+      "in": "query",
+      "required": false,
+      "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Transcribe the channel, playlist or search videos (default true). false returns only the list: title, views, duration, date, thumbnail, channel and subscribers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Caption kind: any (creator first), manual only or auto-generated only (default any).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "manual",
+        "generated"
+       ]
+      }
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pt,es"
+     },
+     {
+      "name": "allLanguages",
+      "in": "query",
+      "required": false,
+      "description": "Also return every human subtitle track the creator uploaded (big channels often have 5 to 30).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Add ready subtitle files (srt, vtt or both) for the transcript and each extra language (default none).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "srt",
+        "vtt",
+        "both"
+       ]
+      }
+     },
+     {
+      "name": "timestamps",
+      "in": "query",
+      "required": false,
+      "description": "Include timed segments (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "chapters",
+      "in": "query",
+      "required": false,
+      "description": "Chapters with start, end, title and the transcript said inside each (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "metadata",
+      "in": "query",
+      "required": false,
+      "description": "Extended metadata: exact like count, publish and upload date, category, availability, comment count, channel subscribers and avatar (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "listOnly",
+      "in": "query",
+      "required": false,
+      "description": "Only list the caption tracks each video has (language, auto-generated, translatable), without the transcript.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "formatting",
+      "in": "query",
+      "required": false,
+      "description": "Keep italic and bold tags in the text (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: allLanguages (boolean), channelTabs (array), channels (array), dateFrom (string), dateTo (string), includeChannelDescription (boolean), includeChapters (boolean), includeExtendedMetadata (boolean), includeTimestamps (boolean), languages (array), listOnly (boolean), maxVideosPerChannel (integer), maxVideosPerPlaylist (integer), maxVideosPerSearch (integer), playlists (array), preserveFormatting (boolean), searchKeywords (array), subtitleFormat (string: none|srt|vtt|both), transcribeListedVideos (boolean), transcriptType (string: any|manual|generated), translateTo (array), urls (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_post",
+    "summary": "YouTube Transcript, Subtitles & Translation (JSON body)",
+    "description": "Full transcript (captions) of YouTube videos and Shorts with timestamps, for single videos or the newest videos of a channel, a playlist or a search; chapters with the text said inside each; translations into other languages with the same timestamps (the creator subtitle track when it exists, machine translation otherwise), every human subtitle track the creator uploaded, SRT/VTT files and extended metadata (exact likes, publish date, comments, subscribers). A drop-in alternative to youtube-transcript-api. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         },
+         "channel": {
+          "type": "string",
+          "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated)."
+         },
+         "playlist": {
+          "type": "string",
+          "description": "Playlist URL or id (PL...): its videos in order (max 3)."
+         },
+         "search": {
+          "type": "string",
+          "description": "YouTube search: the top videos for these words (max 3 searches, comma-separated)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+          "example": 5
+         },
+         "tab": {
+          "type": "string",
+          "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos)."
+         },
+         "from": {
+          "type": "string",
+          "description": "Only channel videos published on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only channel videos published on or before this date (YYYY-MM-DD)."
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Transcribe the channel, playlist or search videos (default true). false returns only the list: title, views, duration, date, thumbnail, channel and subscribers."
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         },
+         "type": {
+          "type": "string",
+          "description": "Caption kind: any (creator first), manual only or auto-generated only (default any).",
+          "enum": [
+           "any",
+           "manual",
+           "generated"
+          ]
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+          "example": "pt,es"
+         },
+         "allLanguages": {
+          "type": "boolean",
+          "description": "Also return every human subtitle track the creator uploaded (big channels often have 5 to 30)."
+         },
+         "format": {
+          "type": "string",
+          "description": "Add ready subtitle files (srt, vtt or both) for the transcript and each extra language (default none).",
+          "enum": [
+           "none",
+           "srt",
+           "vtt",
+           "both"
+          ]
+         },
+         "timestamps": {
+          "type": "boolean",
+          "description": "Include timed segments (default true)."
+         },
+         "chapters": {
+          "type": "boolean",
+          "description": "Chapters with start, end, title and the transcript said inside each (default true)."
+         },
+         "metadata": {
+          "type": "boolean",
+          "description": "Extended metadata: exact like count, publish and upload date, category, availability, comment count, channel subscribers and avatar (default false)."
+         },
+         "listOnly": {
+          "type": "boolean",
+          "description": "Only list the caption tracks each video has (language, auto-generated, translatable), without the transcript."
+         },
+         "formatting": {
+          "type": "boolean",
+          "description": "Keep italic and bold tags in the text (default false)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "allLanguages": {
+            "type": "boolean"
+           },
+           "channelTabs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "channels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "includeChannelDescription": {
+            "type": "boolean"
+           },
+           "includeChapters": {
+            "type": "boolean"
+           },
+           "includeExtendedMetadata": {
+            "type": "boolean"
+           },
+           "includeTimestamps": {
+            "type": "boolean"
+           },
+           "languages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "listOnly": {
+            "type": "boolean"
+           },
+           "maxVideosPerChannel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxVideosPerPlaylist": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "maxVideosPerSearch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "playlists": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "preserveFormatting": {
+            "type": "boolean"
+           },
+           "searchKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "subtitleFormat": {
+            "type": "string",
+            "enum": [
+             "none",
+             "srt",
+             "vtt",
+             "both"
+            ]
+           },
+           "transcribeListedVideos": {
+            "type": "boolean"
+           },
+           "transcriptType": {
+            "type": "string",
+            "enum": [
+             "any",
+             "manual",
+             "generated"
+            ]
+           },
+           "translateTo": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ",
+         "max": 5,
+         "languages": "en",
+         "translateTo": "pt,es"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/transcript": {
+   "get": {
+    "operationId": "youtube_transcript_transcript",
+    "summary": "Transcript",
+    "description": "Transcript of a YouTube video or Short in the preferred language, with timed segments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "timestamps",
+      "in": "query",
+      "required": false,
+      "description": "Include timed segments (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_transcript_post",
+    "summary": "Transcript (JSON body)",
+    "description": "Transcript of a YouTube video or Short in the preferred language, with timed segments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         },
+         "timestamps": {
+          "type": "boolean",
+          "description": "Include timed segments (default true)."
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ",
+         "languages": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/translate": {
+   "get": {
+    "operationId": "youtube_transcript_translate",
+    "summary": "Translated Transcript",
+    "description": "Transcript of a YouTube video plus the same text translated into other languages, with the same timestamps. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": true,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pt,es"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_translate_post",
+    "summary": "Translated Transcript (JSON body)",
+    "description": "Transcript of a YouTube video plus the same text translated into other languages, with the same timestamps. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "translateTo"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+          "example": "pt,es"
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ",
+         "translateTo": "pt,es",
+         "languages": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/subtitles": {
+   "get": {
+    "operationId": "youtube_transcript_subtitles",
+    "summary": "Subtitle File (SRT/VTT)",
+    "description": "Ready SRT or VTT subtitle file of a YouTube video, also for each translated language. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": true,
+      "description": "Add ready subtitle files (srt, vtt or both) for the transcript and each extra language (default none).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "srt",
+        "vtt",
+        "both"
+       ]
+      },
+      "example": "srt"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pt,es"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_subtitles_post",
+    "summary": "Subtitle File (SRT/VTT) (JSON body)",
+    "description": "Ready SRT or VTT subtitle file of a YouTube video, also for each translated language. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "format"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         },
+         "format": {
+          "type": "string",
+          "description": "Add ready subtitle files (srt, vtt or both) for the transcript and each extra language (default none).",
+          "enum": [
+           "none",
+           "srt",
+           "vtt",
+           "both"
+          ],
+          "example": "srt"
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+          "example": "pt,es"
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ",
+         "format": "srt",
+         "languages": "en",
+         "translateTo": "pt,es"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/all-languages": {
+   "get": {
+    "operationId": "youtube_transcript_all_languages",
+    "summary": "All Subtitle Tracks",
+    "description": "Transcript plus every human subtitle track the creator uploaded for the video. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_all_languages_post",
+    "summary": "All Subtitle Tracks (JSON body)",
+    "description": "Transcript plus every human subtitle track the creator uploaded for the video. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/channel": {
+   "get": {
+    "operationId": "youtube_transcript_channel",
+    "summary": "Channel Transcripts",
+    "description": "Transcripts of the newest videos of a YouTube channel (@handle, id or URL), Shorts and live streams too, with a date range. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@mkbhd"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "tab",
+      "in": "query",
+      "required": false,
+      "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pt,es"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "transcript"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_channel_post",
+    "summary": "Channel Transcripts (JSON body)",
+    "description": "Transcripts of the newest videos of a YouTube channel (@handle, id or URL), Shorts and live streams too, with a date range. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated).",
+          "example": "@mkbhd"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+          "example": 2
+         },
+         "tab": {
+          "type": "string",
+          "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos)."
+         },
+         "from": {
+          "type": "string",
+          "description": "Only channel videos published on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only channel videos published on or before this date (YYYY-MM-DD)."
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+          "example": "pt,es"
+         }
+        },
+        "example": {
+         "channel": "@mkbhd",
+         "max": 2,
+         "languages": "en",
+         "translateTo": "pt,es"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/playlist": {
+   "get": {
+    "operationId": "youtube_transcript_playlist",
+    "summary": "Playlist Transcripts",
+    "description": "Transcripts of the videos of a YouTube playlist, in playlist order. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "playlist",
+      "in": "query",
+      "required": true,
+      "description": "Playlist URL or id (PL...): its videos in order (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pt,es"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "transcript"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_playlist_post",
+    "summary": "Playlist Transcripts (JSON body)",
+    "description": "Transcripts of the videos of a YouTube playlist, in playlist order. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "playlist"
+        ],
+        "properties": {
+         "playlist": {
+          "type": "string",
+          "description": "Playlist URL or id (PL...): its videos in order (max 3).",
+          "example": "PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+          "example": 2
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 10; e.g. pt,es,ja).",
+          "example": "pt,es"
+         }
+        },
+        "example": {
+         "playlist": "PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU",
+         "max": 2,
+         "languages": "en",
+         "translateTo": "pt,es"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/search": {
+   "get": {
+    "operationId": "youtube_transcript_search",
+    "summary": "Search Transcripts",
+    "description": "Transcripts of the top YouTube videos for a search. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "description": "YouTube search: the top videos for these words (max 3 searches, comma-separated).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "python asyncio tutorial"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "transcript"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_search_post",
+    "summary": "Search Transcripts (JSON body)",
+    "description": "Transcripts of the top YouTube videos for a search. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "search"
+        ],
+        "properties": {
+         "search": {
+          "type": "string",
+          "description": "YouTube search: the top videos for these words (max 3 searches, comma-separated).",
+          "example": "python asyncio tutorial"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+          "example": 2
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         }
+        },
+        "example": {
+         "search": "python asyncio tutorial",
+         "max": 2,
+         "languages": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/channel-videos": {
+   "get": {
+    "operationId": "youtube_transcript_channel_videos",
+    "summary": "Channel Video List",
+    "description": "The newest videos of a YouTube channel with title, views, duration, date, thumbnail, channel subscribers and video count, without transcripts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@mkbhd"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "tab",
+      "in": "query",
+      "required": false,
+      "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only channel videos published on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "viewCount"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_channel_videos_post",
+    "summary": "Channel Video List (JSON body)",
+    "description": "The newest videos of a YouTube channel with title, views, duration, date, thumbnail, channel subscribers and video count, without transcripts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel @handle, id (UC...) or URL: its newest videos (max 3 channels, comma-separated).",
+          "example": "@mkbhd"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Videos per channel tab, playlist or search (1-25, default 5).",
+          "example": 10
+         },
+         "tab": {
+          "type": "string",
+          "description": "Channel tabs, comma-separated: videos, shorts, streams (default videos)."
+         },
+         "from": {
+          "type": "string",
+          "description": "Only channel videos published on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only channel videos published on or before this date (YYYY-MM-DD)."
+         }
+        },
+        "example": {
+         "channel": "@mkbhd",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/chapters": {
+   "get": {
+    "operationId": "youtube_transcript_chapters",
+    "summary": "Chapters with Transcript",
+    "description": "The chapters of a YouTube video (start, end, title), each with the transcript said inside it. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Qb9s3UiMSTA"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "chapters"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_chapters_post",
+    "summary": "Chapters with Transcript (JSON body)",
+    "description": "The chapters of a YouTube video (start, end, title), each with the transcript said inside it. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "Qb9s3UiMSTA"
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         }
+        },
+        "example": {
+         "video": "Qb9s3UiMSTA",
+         "languages": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/metadata": {
+   "get": {
+    "operationId": "youtube_transcript_metadata",
+    "summary": "Transcript & Extended Metadata",
+    "description": "Transcript plus exact like count, publish and upload date, category, availability and country restriction, comment count, channel subscribers and avatar. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "likeCount"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_metadata_post",
+    "summary": "Transcript & Extended Metadata (JSON body)",
+    "description": "Transcript plus exact like count, publish and upload date, category, availability and country restriction, comment count, channel subscribers and avatar. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         },
+         "languages": {
+          "type": "string",
+          "description": "Preferred caption languages in order (comma-separated codes, default en). Falls back to the video language.",
+          "example": "en"
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ",
+         "languages": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-transcript/caption-tracks": {
+   "get": {
+    "operationId": "youtube_transcript_caption_tracks",
+    "summary": "Available Caption Tracks",
+    "description": "Which caption tracks a YouTube video has (language, auto-generated or not, translatable), without the transcript. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": false,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "dQw4w9WgXcQ"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "availableTranscripts"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_transcript_caption_tracks_post",
+    "summary": "Available Caption Tracks (JSON body)",
+    "description": "Which caption tracks a YouTube video has (language, auto-generated or not, translatable), without the transcript. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5). Or use channel, playlist or search.",
+          "example": "dQw4w9WgXcQ"
+         }
+        },
+        "example": {
+         "video": "dQw4w9WgXcQ"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "videoId": "dQw4w9WgXcQ",
+           "language": "en",
+           "transcript": "We're no strangers to love...",
+           "chapters": [
+            {
+             "start": 0,
+             "end": 48,
+             "title": "Intro",
+             "transcript": "..."
+            }
+           ],
+           "otherLanguages": [
+            {
+             "language": "pt-BR",
+             "source": "creator",
+             "transcript": "Não somos estranhos ao amor..."
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

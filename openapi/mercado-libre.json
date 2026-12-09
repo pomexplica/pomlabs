@@ -1,0 +1,5515 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Mercado Libre & Mercado Livre Scraper (18 Countries, No Login)",
+  "version": "1.0.0",
+  "description": "Mercado Libre and Mercado Livre in all 18 countries without login: keyword search with every filter (price, condition, free and Full shipping, official stores, discount, category, sort), product pages with price, buy box offers, variations, stock, shipping, seller, reviews and questions, seller listings, the category tree, best sellers, deals, and a market report per keyword (price bands, top sellers share, shipping and discount mix) that compares countries. Shipping prices and dates to your zip code, a monitor for new listings and price changes, and searches past the 2,000-row wall.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/mercado-libre": {
+   "get": {
+    "operationId": "mercado_libre",
+    "summary": "Mercado Libre & Mercado Livre Scraper (18 Countries, No Login)",
+    "description": "Mercado Libre and Mercado Livre in all 18 countries without login: keyword search with every filter (price, condition, free and Full shipping, official stores, discount, category, sort), product pages with price, buy box offers, variations, stock, shipping, seller, reviews and questions, seller listings, the category tree, best sellers, deals, and a market report per keyword (price bands, top sellers share, shipping and discount mix) that compares countries. Shipping prices and dates to your zip code, a monitor for new listings and price changes, and searches past the 2,000-row wall.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default), product, reviews, questions, seller, categories, bestsellers, deals, market (a report per keyword and country), suggestions (what buyers type in the search box), related (listings similar to a product link or id), stores (official stores the site shows per category; q filters by name, category picks one), fees (selling fees and margin calculator: price or q = sale price).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "product",
+        "reviews",
+        "questions",
+        "seller",
+        "categories",
+        "bestsellers",
+        "deals",
+        "market",
+        "suggestions",
+        "related",
+        "stores",
+        "fees"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search: order of the listings (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "mercadolider",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only top-rated (MercadoLider) sellers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "published_today",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings published today.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "vertical",
+      "in": "query",
+      "required": false,
+      "description": "search: look inside the vehicle or property sections (cars; motorcycles where the site has them; real_estate). Rows add attributes, year, mileageKm, bedrooms, bathrooms, areaM2, parking and location.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "cars",
+        "motorcycles",
+        "real_estate"
+       ]
+      }
+     },
+     {
+      "name": "min_year",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: model year from.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_year",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: model year up to.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_km",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: at most this mileage.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_bedrooms",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this many bedrooms.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_bathrooms",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this many bathrooms.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_area",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this area in m2.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_area",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at most this area in m2.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "price",
+      "in": "query",
+      "required": false,
+      "description": "fees: the sale price (or put it in q).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "listing_type",
+      "in": "query",
+      "required": false,
+      "description": "fees: Classic, Premium or both (default).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "both",
+        "classic",
+        "premium"
+       ]
+      }
+     },
+     {
+      "name": "commission_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: your exact selling fee % (without it, the official Classic 10-14% and Premium 15-19% range).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "fixed_fee",
+      "in": "query",
+      "required": false,
+      "description": "fees: fixed amount per sale.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "shipping_cost",
+      "in": "query",
+      "required": false,
+      "description": "fees: shipping paid by the seller.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "cost_price",
+      "in": "query",
+      "required": false,
+      "description": "fees: what the product costs you (adds profit, margin and break-even price).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "tax_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: tax as % of the price.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "ads_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: advertising as % of the price.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only new, used or refurbished items.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used",
+        "refurbished"
+       ]
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: lowest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: highest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_discount",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this discount (5-100 %).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "full_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings shipped by the marketplace warehouse (Full).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "official_stores",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only official brand stores.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "search and bestsellers: return every listing as its full product page (charged as product; slower).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reviews",
+      "in": "query",
+      "required": false,
+      "description": "product: reviews per product (0-500, default 0; the rating summary always comes).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "questions",
+      "in": "query",
+      "required": false,
+      "description": "product: questions with answers per product (0-500, default 0).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: only reviews with these stars (1-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings rated at least this (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_sold",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this many units sold.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "search: drop listings whose title has any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "interest_free",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with interest-free installments.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "review_order",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: order of the reviews (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "similar",
+      "in": "query",
+      "required": false,
+      "description": "product: when the link now opens another listing, return it marked similarListing (default: error, not charged).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "store_profile",
+      "in": "query",
+      "required": false,
+      "description": "seller: include the store profile row (followers, logo, banner, menu, brand registry). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: adsPercent (number), categoryId (string), commissionPercent (number), condition (string: new|used|refurbished), costPrice (number), countries (array), excludeKeywords (array), fixedFee (number), freeShippingOnly (boolean), fullShippingOnly (boolean), includeSellerProfile (boolean), includeSponsored (boolean), interestFreeOnly (boolean), listingType (string: both|classic|premium), marketSample (integer), maxAreaM2 (number), maxItems (integer), maxItemsPerSeller (integer), maxMileageKm (integer), maxPrice (integer), maxQuestions (integer), maxReviews (integer), maxYear (integer), mercadoLiderOnly (boolean), minAreaM2 (number), minBathrooms (integer), minBedrooms (integer), minDiscount (integer), minPrice (integer), minPriceChangePercent (integer), minRating (integer), minSold (integer), minYear (integer), mode (string: auto|search|product|reviews|questions|seller|categories|bestsellers), officialStoresOnly (boolean), onlyNew (boolean), price (number), publishedTodayOnly (boolean), queries (array), returnSimilarListings (boolean), reviewOrder (string: relevance|dateCreated), reviewRating (integer), scrapeProductDetails (boolean), shippingCost (number), sortBy (string: relevance|price_asc|price_desc|newest), stateKey (string), taxPercent (number), trackPriceChanges (boolean), vertical (string: cars|motorcycles|realEstate), zipCode (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_post",
+    "summary": "Mercado Libre & Mercado Livre Scraper (18 Countries, No Login) (JSON body)",
+    "description": "Mercado Libre and Mercado Livre in all 18 countries without login: keyword search with every filter (price, condition, free and Full shipping, official stores, discount, category, sort), product pages with price, buy box offers, variations, stock, shipping, seller, reviews and questions, seller listings, the category tree, best sellers, deals, and a market report per keyword (price bands, top sellers share, shipping and discount mix) that compares countries. Shipping prices and dates to your zip code, a monitor for new listings and price changes, and searches past the 2,000-row wall. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default), product, reviews, questions, seller, categories, bestsellers, deals, market (a report per keyword and country), suggestions (what buyers type in the search box), related (listings similar to a product link or id), stores (official stores the site shows per category; q filters by name, category picks one), fees (selling fees and margin calculator: price or q = sale price).",
+          "enum": [
+           "search",
+           "product",
+           "reviews",
+           "questions",
+           "seller",
+           "categories",
+           "bestsellers",
+           "deals",
+           "market",
+           "suggestions",
+           "related",
+           "stores",
+           "fees"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "search: order of the listings (default relevance).",
+          "enum": [
+           "relevance",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "mercadolider": {
+          "type": "boolean",
+          "description": "search and market: only top-rated (MercadoLider) sellers."
+         },
+         "published_today": {
+          "type": "boolean",
+          "description": "search and market: only listings published today."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "vertical": {
+          "type": "string",
+          "description": "search: look inside the vehicle or property sections (cars; motorcycles where the site has them; real_estate). Rows add attributes, year, mileageKm, bedrooms, bathrooms, areaM2, parking and location.",
+          "enum": [
+           "cars",
+           "motorcycles",
+           "real_estate"
+          ]
+         },
+         "min_year": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: model year from."
+         },
+         "max_year": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: model year up to."
+         },
+         "max_km": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: at most this mileage."
+         },
+         "min_bedrooms": {
+          "type": "integer",
+          "description": "vertical real_estate: at least this many bedrooms."
+         },
+         "min_bathrooms": {
+          "type": "integer",
+          "description": "vertical real_estate: at least this many bathrooms."
+         },
+         "min_area": {
+          "type": "number",
+          "description": "vertical real_estate: at least this area in m2."
+         },
+         "max_area": {
+          "type": "number",
+          "description": "vertical real_estate: at most this area in m2."
+         },
+         "price": {
+          "type": "number",
+          "description": "fees: the sale price (or put it in q)."
+         },
+         "listing_type": {
+          "type": "string",
+          "description": "fees: Classic, Premium or both (default).",
+          "enum": [
+           "both",
+           "classic",
+           "premium"
+          ]
+         },
+         "commission_percent": {
+          "type": "number",
+          "description": "fees: your exact selling fee % (without it, the official Classic 10-14% and Premium 15-19% range)."
+         },
+         "fixed_fee": {
+          "type": "number",
+          "description": "fees: fixed amount per sale."
+         },
+         "shipping_cost": {
+          "type": "number",
+          "description": "fees: shipping paid by the seller."
+         },
+         "cost_price": {
+          "type": "number",
+          "description": "fees: what the product costs you (adds profit, margin and break-even price)."
+         },
+         "tax_percent": {
+          "type": "number",
+          "description": "fees: tax as % of the price."
+         },
+         "ads_percent": {
+          "type": "number",
+          "description": "fees: advertising as % of the price."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         },
+         "condition": {
+          "type": "string",
+          "description": "search and market: only new, used or refurbished items.",
+          "enum": [
+           "any",
+           "new",
+           "used",
+           "refurbished"
+          ]
+         },
+         "min_price": {
+          "type": "number",
+          "description": "search and market: lowest price, in the local currency."
+         },
+         "max_price": {
+          "type": "number",
+          "description": "search and market: highest price, in the local currency."
+         },
+         "min_discount": {
+          "type": "integer",
+          "description": "search: only listings with at least this discount (5-100 %)."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings with free shipping."
+         },
+         "full_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings shipped by the marketplace warehouse (Full)."
+         },
+         "official_stores": {
+          "type": "boolean",
+          "description": "search and market: only official brand stores."
+         },
+         "category": {
+          "type": "string",
+          "description": "search, market and deals: only this category id (MLB1051). See mode categories."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "search and bestsellers: return every listing as its full product page (charged as product; slower)."
+         },
+         "reviews": {
+          "type": "integer",
+          "description": "product: reviews per product (0-500, default 0; the rating summary always comes)."
+         },
+         "questions": {
+          "type": "integer",
+          "description": "product: questions with answers per product (0-500, default 0)."
+         },
+         "stars": {
+          "type": "integer",
+          "description": "reviews and product: only reviews with these stars (1-5)."
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "search: only listings rated at least this (1-5)."
+         },
+         "min_sold": {
+          "type": "integer",
+          "description": "search: only listings with at least this many units sold."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "search: drop listings whose title has any of these words (comma-separated)."
+         },
+         "interest_free": {
+          "type": "boolean",
+          "description": "search: only listings with interest-free installments."
+         },
+         "review_order": {
+          "type": "string",
+          "description": "reviews and product: order of the reviews (default relevance).",
+          "enum": [
+           "relevance",
+           "newest"
+          ]
+         },
+         "similar": {
+          "type": "boolean",
+          "description": "product: when the link now opens another listing, return it marked similarListing (default: error, not charged)."
+         },
+         "store_profile": {
+          "type": "boolean",
+          "description": "seller: include the store profile row (followers, logo, banner, menu, brand registry). Default true."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "adsPercent": {
+            "type": "number"
+           },
+           "categoryId": {
+            "type": "string"
+           },
+           "commissionPercent": {
+            "type": "number"
+           },
+           "condition": {
+            "type": "string",
+            "enum": [
+             "new",
+             "used",
+             "refurbished"
+            ]
+           },
+           "costPrice": {
+            "type": "number"
+           },
+           "countries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "fixedFee": {
+            "type": "number"
+           },
+           "freeShippingOnly": {
+            "type": "boolean"
+           },
+           "fullShippingOnly": {
+            "type": "boolean"
+           },
+           "includeSellerProfile": {
+            "type": "boolean"
+           },
+           "includeSponsored": {
+            "type": "boolean"
+           },
+           "interestFreeOnly": {
+            "type": "boolean"
+           },
+           "listingType": {
+            "type": "string",
+            "enum": [
+             "both",
+             "classic",
+             "premium"
+            ]
+           },
+           "marketSample": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 1000
+           },
+           "maxAreaM2": {
+            "type": "number"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "maxItemsPerSeller": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+           },
+           "maxMileageKm": {
+            "type": "integer"
+           },
+           "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxQuestions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "maxReviews": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "maxYear": {
+            "type": "integer"
+           },
+           "mercadoLiderOnly": {
+            "type": "boolean"
+           },
+           "minAreaM2": {
+            "type": "number"
+           },
+           "minBathrooms": {
+            "type": "integer"
+           },
+           "minBedrooms": {
+            "type": "integer"
+           },
+           "minDiscount": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minPriceChangePercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "minRating": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minSold": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minYear": {
+            "type": "integer"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "product",
+             "reviews",
+             "questions",
+             "seller",
+             "categories",
+             "bestsellers",
+             "deals",
+             "market",
+             "suggestions",
+             "related",
+             "stores",
+             "fees"
+            ]
+           },
+           "officialStoresOnly": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "price": {
+            "type": "number"
+           },
+           "publishedTodayOnly": {
+            "type": "boolean"
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "returnSimilarListings": {
+            "type": "boolean"
+           },
+           "reviewOrder": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "dateCreated"
+            ]
+           },
+           "reviewRating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+           },
+           "scrapeProductDetails": {
+            "type": "boolean"
+           },
+           "shippingCost": {
+            "type": "number"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "price_asc",
+             "price_desc",
+             "newest"
+            ]
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "taxPercent": {
+            "type": "number"
+           },
+           "trackPriceChanges": {
+            "type": "boolean"
+           },
+           "vertical": {
+            "type": "string",
+            "enum": [
+             "cars",
+             "motorcycles",
+             "realEstate"
+            ]
+           },
+           "zipCode": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "air fryer",
+         "country": "BR",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/search": {
+   "get": {
+    "operationId": "mercado_libre_search",
+    "summary": "Product Search with Every Filter",
+    "description": "Mercado Libre and Mercado Livre listings for a keyword in one or more of the 18 countries: price, list price, discount, installments, units sold, rating, free and Full shipping, official store, seller and category. Filters: price range, condition, discount, free or Full shipping, official stores, MercadoLider sellers, published today, category, sort by price or newest; shipping to your zip code and a new-listing and price-change monitor.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MX"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search: order of the listings (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only new, used or refurbished items.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used",
+        "refurbished"
+       ]
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: lowest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: highest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_discount",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this discount (5-100 %).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "full_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings shipped by the marketplace warehouse (Full).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "official_stores",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only official brand stores.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings rated at least this (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_sold",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this many units sold.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "search: drop listings whose title has any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "interest_free",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with interest-free installments.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "search and bestsellers: return every listing as its full product page (charged as product; slower).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mercadolider",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only top-rated (MercadoLider) sellers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "published_today",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings published today.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_search_post",
+    "summary": "Product Search with Every Filter (JSON body)",
+    "description": "Mercado Libre and Mercado Livre listings for a keyword in one or more of the 18 countries: price, list price, discount, installments, units sold, rating, free and Full shipping, official store, seller and category. Filters: price range, condition, discount, free or Full shipping, official stores, MercadoLider sellers, published today, category, sort by price or newest; shipping to your zip code and a new-listing and price-change monitor. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "MX"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "search: order of the listings (default relevance).",
+          "enum": [
+           "relevance",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "condition": {
+          "type": "string",
+          "description": "search and market: only new, used or refurbished items.",
+          "enum": [
+           "any",
+           "new",
+           "used",
+           "refurbished"
+          ]
+         },
+         "min_price": {
+          "type": "number",
+          "description": "search and market: lowest price, in the local currency."
+         },
+         "max_price": {
+          "type": "number",
+          "description": "search and market: highest price, in the local currency."
+         },
+         "min_discount": {
+          "type": "integer",
+          "description": "search: only listings with at least this discount (5-100 %)."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings with free shipping."
+         },
+         "full_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings shipped by the marketplace warehouse (Full)."
+         },
+         "official_stores": {
+          "type": "boolean",
+          "description": "search and market: only official brand stores."
+         },
+         "category": {
+          "type": "string",
+          "description": "search, market and deals: only this category id (MLB1051). See mode categories."
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "search: only listings rated at least this (1-5)."
+         },
+         "min_sold": {
+          "type": "integer",
+          "description": "search: only listings with at least this many units sold."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "search: drop listings whose title has any of these words (comma-separated)."
+         },
+         "interest_free": {
+          "type": "boolean",
+          "description": "search: only listings with interest-free installments."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "search and bestsellers: return every listing as its full product page (charged as product; slower)."
+         },
+         "mercadolider": {
+          "type": "boolean",
+          "description": "search and market: only top-rated (MercadoLider) sellers."
+         },
+         "published_today": {
+          "type": "boolean",
+          "description": "search and market: only listings published today."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "q": "air fryer",
+         "country": "MX",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/category-listings": {
+   "get": {
+    "operationId": "mercado_libre_category_listings",
+    "summary": "Category Listings without a Keyword",
+    "description": "All listings of a category (id such as MLB1055) with the same filters as the search: a whole category of a country in one call.",
+    "parameters": [
+     {
+      "name": "category",
+      "in": "query",
+      "required": true,
+      "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MLB1055"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search: order of the listings (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only new, used or refurbished items.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used",
+        "refurbished"
+       ]
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: lowest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: highest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "full_shipping",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings shipped by the marketplace warehouse (Full).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "official_stores",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only official brand stores.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_discount",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this discount (5-100 %).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings rated at least this (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_sold",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with at least this many units sold.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "search: drop listings whose title has any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "interest_free",
+      "in": "query",
+      "required": false,
+      "description": "search: only listings with interest-free installments.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mercadolider",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only top-rated (MercadoLider) sellers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "published_today",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings published today.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_category_listings_post",
+    "summary": "Category Listings without a Keyword (JSON body)",
+    "description": "All listings of a category (id such as MLB1055) with the same filters as the search: a whole category of a country in one call. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "category"
+        ],
+        "properties": {
+         "category": {
+          "type": "string",
+          "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+          "example": "MLB1055"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "search: order of the listings (default relevance).",
+          "enum": [
+           "relevance",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "condition": {
+          "type": "string",
+          "description": "search and market: only new, used or refurbished items.",
+          "enum": [
+           "any",
+           "new",
+           "used",
+           "refurbished"
+          ]
+         },
+         "min_price": {
+          "type": "number",
+          "description": "search and market: lowest price, in the local currency."
+         },
+         "max_price": {
+          "type": "number",
+          "description": "search and market: highest price, in the local currency."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings with free shipping."
+         },
+         "full_shipping": {
+          "type": "boolean",
+          "description": "search and market: only listings shipped by the marketplace warehouse (Full)."
+         },
+         "official_stores": {
+          "type": "boolean",
+          "description": "search and market: only official brand stores."
+         },
+         "min_discount": {
+          "type": "integer",
+          "description": "search: only listings with at least this discount (5-100 %)."
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "search: only listings rated at least this (1-5)."
+         },
+         "min_sold": {
+          "type": "integer",
+          "description": "search: only listings with at least this many units sold."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "search: drop listings whose title has any of these words (comma-separated)."
+         },
+         "interest_free": {
+          "type": "boolean",
+          "description": "search: only listings with interest-free installments."
+         },
+         "mercadolider": {
+          "type": "boolean",
+          "description": "search and market: only top-rated (MercadoLider) sellers."
+         },
+         "published_today": {
+          "type": "boolean",
+          "description": "search and market: only listings published today."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "category": "MLB1055",
+         "country": "BR",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/product": {
+   "get": {
+    "operationId": "mercado_libre_product",
+    "summary": "Product Details, Stock, Variations and Shipping",
+    "description": "Full product page from a link or id: price, list price, stock left, units sold, every variation, specs, structured shipping options with delivery dates, the buy-box winner and the other offers, seller with reputation, rating breakdown; optional reviews and questions.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+     },
+     {
+      "name": "reviews",
+      "in": "query",
+      "required": false,
+      "description": "product: reviews per product (0-500, default 0; the rating summary always comes).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "questions",
+      "in": "query",
+      "required": false,
+      "description": "product: questions with answers per product (0-500, default 0).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: only reviews with these stars (1-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "review_order",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: order of the reviews (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "similar",
+      "in": "query",
+      "required": false,
+      "description": "product: when the link now opens another listing, return it marked similarListing (default: error, not charged).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "title"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_product_post",
+    "summary": "Product Details, Stock, Variations and Shipping (JSON body)",
+    "description": "Full product page from a link or id: price, list price, stock left, units sold, every variation, specs, structured shipping options with delivery dates, the buy-box winner and the other offers, seller with reputation, rating breakdown; optional reviews and questions. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+         },
+         "reviews": {
+          "type": "integer",
+          "description": "product: reviews per product (0-500, default 0; the rating summary always comes)."
+         },
+         "questions": {
+          "type": "integer",
+          "description": "product: questions with answers per product (0-500, default 0)."
+         },
+         "stars": {
+          "type": "integer",
+          "description": "reviews and product: only reviews with these stars (1-5)."
+         },
+         "review_order": {
+          "type": "string",
+          "description": "reviews and product: order of the reviews (default relevance).",
+          "enum": [
+           "relevance",
+           "newest"
+          ]
+         },
+         "similar": {
+          "type": "boolean",
+          "description": "product: when the link now opens another listing, return it marked similarListing (default: error, not charged)."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "q": "https://www.mercadolivre.com.br/p/MLB52845211"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/reviews": {
+   "get": {
+    "operationId": "mercado_libre_reviews",
+    "summary": "Product Reviews by Stars",
+    "description": "Reviews of a product (link or id): stars, text, date, likes, photos, country; only 1 to 5 stars if you want.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: only reviews with these stars (1-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "review_order",
+      "in": "query",
+      "required": false,
+      "description": "reviews and product: order of the reviews (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "newest"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "reviewId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_reviews_post",
+    "summary": "Product Reviews by Stars (JSON body)",
+    "description": "Reviews of a product (link or id): stars, text, date, likes, photos, country; only 1 to 5 stars if you want. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "stars": {
+          "type": "integer",
+          "description": "reviews and product: only reviews with these stars (1-5)."
+         },
+         "review_order": {
+          "type": "string",
+          "description": "reviews and product: order of the reviews (default relevance).",
+          "enum": [
+           "relevance",
+           "newest"
+          ]
+         }
+        },
+        "example": {
+         "q": "https://www.mercadolivre.com.br/p/MLB52845211",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/questions": {
+   "get": {
+    "operationId": "mercado_libre_questions",
+    "summary": "Product Questions and Answers",
+    "description": "Questions buyers asked about a product and the seller answers, with dates.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "questionId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_questions_post",
+    "summary": "Product Questions and Answers (JSON body)",
+    "description": "Questions buyers asked about a product and the seller answers, with dates. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         }
+        },
+        "example": {
+         "q": "https://www.mercadolivre.com.br/p/MLB52845211",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/seller": {
+   "get": {
+    "operationId": "mercado_libre_seller",
+    "summary": "Seller Profile and Listings",
+    "description": "A seller or official store (store link, seller link, id, nickname or a link to one of their items): reputation, level, sales, store followers, logo, banner, menu and brand registry, plus their listings with prices.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "store_profile",
+      "in": "query",
+      "required": false,
+      "description": "seller: include the store profile row (followers, logo, banner, menu, brand registry). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "sellerId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_seller_post",
+    "summary": "Seller Profile and Listings (JSON body)",
+    "description": "A seller or official store (store link, seller link, id, nickname or a link to one of their items): reputation, level, sales, store followers, logo, banner, menu and brand registry, plus their listings with prices. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "store_profile": {
+          "type": "boolean",
+          "description": "seller: include the store profile row (followers, logo, banner, menu, brand registry). Default true."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "q": "https://www.mercadolivre.com.br/p/MLB52845211",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/categories": {
+   "get": {
+    "operationId": "mercado_libre_categories",
+    "summary": "Category Tree and Category Finder",
+    "description": "The category tree of a country; or a category id with its path and children; or the category a product name belongs to.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "categoryId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_categories_post",
+    "summary": "Category Tree and Category Finder (JSON body)",
+    "description": "The category tree of a country; or a category id with its path and children; or the category a product name belongs to. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR"
+         }
+        },
+        "example": {
+         "q": "air fryer",
+         "country": "BR"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/best-sellers": {
+   "get": {
+    "operationId": "mercado_libre_best_sellers",
+    "summary": "Best Sellers by Category",
+    "description": "The best-seller ranking of a category (or the home rankings of a country) with rank, price, units sold and rating.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MX"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_best_sellers_post",
+    "summary": "Best Sellers by Category (JSON body)",
+    "description": "The best-seller ranking of a category (or the home rankings of a country) with rank, price, units sold and rating. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "MX"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "country": "MX",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/deals": {
+   "get": {
+    "operationId": "mercado_libre_deals",
+    "summary": "Deals of the Day",
+    "description": "Today's deals of a country with price, list price and discount.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "AR"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "price_changes",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price_change",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: ignore price changes smaller than this percentage.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_deals_post",
+    "summary": "Deals of the Day (JSON body)",
+    "description": "Today's deals of a country with price, list price and discount. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "AR"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Monitor: only listings this API key has not received before for the same query and filters (state kept 90 days)."
+         },
+         "price_changes": {
+          "type": "boolean",
+          "description": "Monitor: listings and products come back when their price changed, with previousPrice and priceChangePercent; new listings come too."
+         },
+         "min_price_change": {
+          "type": "number",
+          "description": "Monitor: ignore price changes smaller than this percentage."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         }
+        },
+        "example": {
+         "country": "AR",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/market-report": {
+   "get": {
+    "operationId": "mercado_libre_market_report",
+    "summary": "Market Report per Keyword",
+    "description": "One row per keyword and country: total listings, price quartiles and bands, share of free shipping, Full, official stores, discounts and ads, average rating and discount, and the top sellers with their share. Compare countries in one call.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR,MX"
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only new, used or refurbished items.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used",
+        "refurbished"
+       ]
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: lowest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: highest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mercadolider",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only top-rated (MercadoLider) sellers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "published_today",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only listings published today.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "totalListings"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_market_report_post",
+    "summary": "Market Report per Keyword (JSON body)",
+    "description": "One row per keyword and country: total listings, price quartiles and bands, share of free shipping, Full, official stores, discounts and ads, average rating and discount, and the top sellers with their share. Compare countries in one call. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR,MX"
+         },
+         "condition": {
+          "type": "string",
+          "description": "search and market: only new, used or refurbished items.",
+          "enum": [
+           "any",
+           "new",
+           "used",
+           "refurbished"
+          ]
+         },
+         "min_price": {
+          "type": "number",
+          "description": "search and market: lowest price, in the local currency."
+         },
+         "max_price": {
+          "type": "number",
+          "description": "search and market: highest price, in the local currency."
+         },
+         "category": {
+          "type": "string",
+          "description": "search, market and deals: only this category id (MLB1051). See mode categories."
+         },
+         "mercadolider": {
+          "type": "boolean",
+          "description": "search and market: only top-rated (MercadoLider) sellers."
+         },
+         "published_today": {
+          "type": "boolean",
+          "description": "search and market: only listings published today."
+         }
+        },
+        "example": {
+         "q": "air fryer",
+         "country": "BR,MX"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/suggestions": {
+   "get": {
+    "operationId": "mercado_libre_suggestions",
+    "summary": "Search Suggestions (Autocomplete)",
+    "description": "What buyers type in the search box after a keyword start, in one or more countries: up to 20 suggestions per query with their position and search link. Find long-tail keywords and compare demand wording across countries.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR,MX"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "suggestion"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_suggestions_post",
+    "summary": "Search Suggestions (Autocomplete) (JSON body)",
+    "description": "What buyers type in the search box after a keyword start, in one or more countries: up to 20 suggestions per query with their position and search link. Find long-tail keywords and compare demand wording across countries. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR,MX"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "air fryer",
+         "country": "BR,MX",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/vehicles-and-property": {
+   "get": {
+    "operationId": "mercado_libre_vehicles_and_property",
+    "summary": "Cars, Motorcycles and Real Estate Listings",
+    "description": "Listings from the vehicle and property sections of Mercado Libre and Mercado Livre: choose cars, motorcycles (where the site has them) or real_estate, filter by model year, mileage, bedrooms, bathrooms, area and price, and get year, mileage, bedrooms, bathrooms and area on every row, with the same sort and shipping options as the search.",
+    "parameters": [
+     {
+      "name": "vertical",
+      "in": "query",
+      "required": true,
+      "description": "search: look inside the vehicle or property sections (cars; motorcycles where the site has them; real_estate). Rows add attributes, year, mileageKm, bedrooms, bathrooms, areaM2, parking and location.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "cars",
+        "motorcycles",
+        "real_estate"
+       ]
+      },
+      "example": "cars"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "hilux"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "AR"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search: order of the listings (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "min_year",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: model year from.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_year",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: model year up to.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_km",
+      "in": "query",
+      "required": false,
+      "description": "vertical cars or motorcycles: at most this mileage.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_bedrooms",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this many bedrooms.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_bathrooms",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this many bathrooms.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_area",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at least this area in m2.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_area",
+      "in": "query",
+      "required": false,
+      "description": "vertical real_estate: at most this area in m2.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: lowest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "search and market: highest price, in the local currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "search and market: only new, used or refurbished items.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used",
+        "refurbished"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "search, market and deals: only this category id (MLB1051). See mode categories.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "zip_code",
+      "in": "query",
+      "required": false,
+      "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_vehicles_and_property_post",
+    "summary": "Cars, Motorcycles and Real Estate Listings (JSON body)",
+    "description": "Listings from the vehicle and property sections of Mercado Libre and Mercado Livre: choose cars, motorcycles (where the site has them) or real_estate, filter by model year, mileage, bedrooms, bathrooms, area and price, and get year, mileage, bedrooms, bathrooms and area on every row, with the same sort and shipping options as the search. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "vertical"
+        ],
+        "properties": {
+         "vertical": {
+          "type": "string",
+          "description": "search: look inside the vehicle or property sections (cars; motorcycles where the site has them; real_estate). Rows add attributes, year, mileageKm, bedrooms, bathrooms, areaM2, parking and location.",
+          "enum": [
+           "cars",
+           "motorcycles",
+           "real_estate"
+          ],
+          "example": "cars"
+         },
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "hilux"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "AR"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 10
+         },
+         "sort": {
+          "type": "string",
+          "description": "search: order of the listings (default relevance).",
+          "enum": [
+           "relevance",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "min_year": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: model year from."
+         },
+         "max_year": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: model year up to."
+         },
+         "max_km": {
+          "type": "integer",
+          "description": "vertical cars or motorcycles: at most this mileage."
+         },
+         "min_bedrooms": {
+          "type": "integer",
+          "description": "vertical real_estate: at least this many bedrooms."
+         },
+         "min_bathrooms": {
+          "type": "integer",
+          "description": "vertical real_estate: at least this many bathrooms."
+         },
+         "min_area": {
+          "type": "number",
+          "description": "vertical real_estate: at least this area in m2."
+         },
+         "max_area": {
+          "type": "number",
+          "description": "vertical real_estate: at most this area in m2."
+         },
+         "min_price": {
+          "type": "number",
+          "description": "search and market: lowest price, in the local currency."
+         },
+         "max_price": {
+          "type": "number",
+          "description": "search and market: highest price, in the local currency."
+         },
+         "condition": {
+          "type": "string",
+          "description": "search and market: only new, used or refurbished items.",
+          "enum": [
+           "any",
+           "new",
+           "used",
+           "refurbished"
+          ]
+         },
+         "category": {
+          "type": "string",
+          "description": "search, market and deals: only this category id (MLB1051). See mode categories."
+         },
+         "zip_code": {
+          "type": "string",
+          "description": "Your postal code, such as 01310-100: each listing and product row gets shippingByZip with the shipping options, prices and delivery dates."
+         }
+        },
+        "example": {
+         "vertical": "cars",
+         "q": "hilux",
+         "country": "AR",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/related": {
+   "get": {
+    "operationId": "mercado_libre_related",
+    "summary": "Related Listings of a Product",
+    "description": "Listings similar to a product (link or id): same category and the words of its title, without the product itself, with price, shipping, rating and seller. Find the competing offers of an item.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BR"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "itemId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_related_post",
+    "summary": "Related Listings of a Product (JSON body)",
+    "description": "Listings similar to a product (link or id): same category and the words of its title, without the product itself, with price, shipping, rating and seller. Find the competing offers of an item. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "https://www.mercadolivre.com.br/p/MLB52845211"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "BR"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "https://www.mercadolivre.com.br/p/MLB52845211",
+         "country": "BR",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/stores": {
+   "get": {
+    "operationId": "mercado_libre_stores",
+    "summary": "Official Stores List by Category",
+    "description": "The official stores a country shows by category: store id, name, link, category and how many stores the category has. Build a list of brand stores to monitor or contact.",
+    "parameters": [
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MX"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "storeId"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_stores_post",
+    "summary": "Official Stores List by Category (JSON body)",
+    "description": "The official stores a country shows by category: store id, name, link, category and how many stores the category has. Build a list of brand stores to monitor or contact. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "MX"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query and country (1-5000, default 50). Above 2000 the search is read price band by price band, cheapest first. reviews and questions: per product.",
+          "example": 20
+         }
+        },
+        "example": {
+         "country": "MX",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/mercado-libre/fees": {
+   "get": {
+    "operationId": "mercado_libre_fees",
+    "summary": "Selling Fees and Margin Calculator",
+    "description": "Selling fee, what you receive, profit, margin and break-even price for a sale price, for Classic and Premium listings. Give your exact commission, fixed fee, shipping, cost, tax and ads percentages, or get the official fee range.",
+    "parameters": [
+     {
+      "name": "price",
+      "in": "query",
+      "required": false,
+      "description": "fees: the sale price (or put it in q).",
+      "schema": {
+       "type": "number"
+      },
+      "example": 500
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MX"
+     },
+     {
+      "name": "listing_type",
+      "in": "query",
+      "required": false,
+      "description": "fees: Classic, Premium or both (default).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "both",
+        "classic",
+        "premium"
+       ]
+      }
+     },
+     {
+      "name": "commission_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: your exact selling fee % (without it, the official Classic 10-14% and Premium 15-19% range).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "fixed_fee",
+      "in": "query",
+      "required": false,
+      "description": "fees: fixed amount per sale.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "shipping_cost",
+      "in": "query",
+      "required": false,
+      "description": "fees: shipping paid by the seller.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "cost_price",
+      "in": "query",
+      "required": false,
+      "description": "fees: what the product costs you (adds profit, margin and break-even price).",
+      "schema": {
+       "type": "number"
+      },
+      "example": 300
+     },
+     {
+      "name": "tax_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: tax as % of the price.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "ads_percent",
+      "in": "query",
+      "required": false,
+      "description": "fees: advertising as % of the price.",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "commissionPercent"
+    ]
+   },
+   "post": {
+    "operationId": "mercado_libre_fees_post",
+    "summary": "Selling Fees and Margin Calculator (JSON body)",
+    "description": "Selling fee, what you receive, profit, margin and break-even price for a sale price, for Classic and Premium listings. Give your exact commission, fixed fee, shipping, cost, tax and ads percentages, or get the official fee range. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "price": {
+          "type": "number",
+          "description": "fees: the sale price (or put it in q).",
+          "example": 500
+         },
+         "q": {
+          "type": "string",
+          "description": "search and market: keyword. product, reviews and questions: product link or id (MLB4049279695, MLA1234567890, or a /p/ catalog link). seller: seller link, seller id or a link to one of their items. categories, bestsellers and deals: category id (optional; categories also takes a name). Comma-separate several (max 5).",
+          "example": "air fryer"
+         },
+         "country": {
+          "type": "string",
+          "description": "Site: BR, AR, MX, CL, CO, UY, PE, EC, VE, BO, PY, DO, PA, CR, GT, HN, NI, SV (or MLB, MLA...). Comma-separate several for search, market, bestsellers, deals and categories: one result set per country. Links pick their own country. Default BR.",
+          "example": "MX"
+         },
+         "listing_type": {
+          "type": "string",
+          "description": "fees: Classic, Premium or both (default).",
+          "enum": [
+           "both",
+           "classic",
+           "premium"
+          ]
+         },
+         "commission_percent": {
+          "type": "number",
+          "description": "fees: your exact selling fee % (without it, the official Classic 10-14% and Premium 15-19% range)."
+         },
+         "fixed_fee": {
+          "type": "number",
+          "description": "fees: fixed amount per sale."
+         },
+         "shipping_cost": {
+          "type": "number",
+          "description": "fees: shipping paid by the seller."
+         },
+         "cost_price": {
+          "type": "number",
+          "description": "fees: what the product costs you (adds profit, margin and break-even price).",
+          "example": 300
+         },
+         "tax_percent": {
+          "type": "number",
+          "description": "fees: tax as % of the price."
+         },
+         "ads_percent": {
+          "type": "number",
+          "description": "fees: advertising as % of the price."
+         }
+        },
+        "example": {
+         "price": 500,
+         "q": "air fryer",
+         "country": "MX",
+         "cost_price": 300
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "listing",
+           "itemId": "MLB5741673858",
+           "productId": "MLB1054106888",
+           "title": "Apple AirPods Pro 3 - Distribuidor Autorizado",
+           "url": "https://www.mercadolivre.com.br/apple-airpods-pro-3-distribuidor-autorizado/p/MLB1054106888",
+           "price": 2202,
+           "originalPrice": 2699,
+           "discountPercent": 18,
+           "currency": "BRL",
+           "installments": "ou 2270 em 10x 227.02 sem juros",
+           "freeShipping": true,
+           "fulfillment": true,
+           "officialStore": true,
+           "isAd": false,
+           "rating": 4.9,
+           "soldQuantity": 5000,
+           "seller": "Apple",
+           "categoryId": "MLB196208",
+           "position": 1,
+           "totalResults": 52929,
+           "site": "MLB",
+           "query": "fone bluetooth",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

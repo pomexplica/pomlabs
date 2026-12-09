@@ -1,0 +1,571 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Email Verifier",
+  "version": "1.0.0",
+  "description": "Verify emails without sending: syntax, MX, SMTP mailbox check (RCPT TO), catch-all, disposable and role addresses, provider and typo fix. Yahoo and Outlook/Hotmail/Microsoft 365 by account lookup. Status valid, invalid, catch_all, disposable, role or unknown.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/email-verifier": {
+   "get": {
+    "operationId": "email_verifier",
+    "summary": "Email Verifier",
+    "description": "Verify emails without sending: syntax, MX, SMTP mailbox check (RCPT TO), catch-all, disposable and role addresses, provider and typo fix. Yahoo and Outlook/Hotmail/Microsoft 365 by account lookup. Status valid, invalid, catch_all, disposable, role or unknown. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "Emails to verify. Comma-separate several (max 50 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "jane.doe@example.com"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "smtp",
+      "in": "query",
+      "required": false,
+      "description": "Check the mailbox on the mail server (default true). false = syntax, MX, disposable and role only.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "catchall",
+      "in": "query",
+      "required": false,
+      "description": "Detect catch-all domains (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: checkCatchAll (boolean), emailField (string), emails (array), greylistRetrySeconds (integer), skipInvalidSyntax (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "email_verifier_post",
+    "summary": "Email Verifier (JSON body)",
+    "description": "Verify emails without sending: syntax, MX, SMTP mailbox check (RCPT TO), catch-all, disposable and role addresses, provider and typo fix. Yahoo and Outlook/Hotmail/Microsoft 365 by account lookup. Status valid, invalid, catch_all, disposable, role or unknown. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "description": "Emails to verify. Comma-separate several (max 50 per call).",
+          "example": "jane.doe@example.com"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "smtp": {
+          "type": "boolean",
+          "description": "Check the mailbox on the mail server (default true). false = syntax, MX, disposable and role only."
+         },
+         "catchall": {
+          "type": "boolean",
+          "description": "Detect catch-all domains (default true)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "checkCatchAll": {
+            "type": "boolean"
+           },
+           "emailField": {
+            "type": "string"
+           },
+           "emails": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "greylistRetrySeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+           },
+           "skipInvalidSyntax": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "email": "jane.doe@example.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/email-verifier/quick": {
+   "get": {
+    "operationId": "email_verifier_quick",
+    "summary": "Quick Check (no SMTP)",
+    "description": "Fast check of e-mail addresses: syntax, MX records, disposable and role addresses, without contacting the mailbox. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "Emails to verify. Comma-separate several (max 50 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "jane.doe@example.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "email_verifier_quick_post",
+    "summary": "Quick Check (no SMTP) (JSON body)",
+    "description": "Fast check of e-mail addresses: syntax, MX records, disposable and role addresses, without contacting the mailbox. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "description": "Emails to verify. Comma-separate several (max 50 per call).",
+          "example": "jane.doe@example.com"
+         }
+        },
+        "example": {
+         "email": "jane.doe@example.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/email-verifier/full": {
+   "get": {
+    "operationId": "email_verifier_full",
+    "summary": "Full Mailbox Check",
+    "description": "Checks if each mailbox exists on the mail server, plus syntax, MX, disposable, role and catch-all domain. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "description": "Emails to verify. Comma-separate several (max 50 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "jane.doe@example.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "email_verifier_full_post",
+    "summary": "Full Mailbox Check (JSON body)",
+    "description": "Checks if each mailbox exists on the mail server, plus syntax, MX, disposable, role and catch-all domain. Same fields as the query parameters, in a JSON body. Personal data: this API receives personal data (the e-mail addresses you send), used only to answer the call. Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "description": "Emails to verify. Comma-separate several (max 50 per call).",
+          "example": "jane.doe@example.com"
+         }
+        },
+        "example": {
+         "email": "jane.doe@example.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "email": "zqnchdhsgmg.naoexiste@gmail.com",
+           "status": "invalid",
+           "reason": "mailbox_not_found",
+           "provider": "Gmail",
+           "isCatchAll": false,
+           "isDisposable": false,
+           "isRole": false,
+           "smtpCode": 550,
+           "smtpEnhancedCode": "5.1.1",
+           "didYouMean": null,
+           "checkMs": 301
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

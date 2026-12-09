@@ -1,0 +1,203 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Amazon.com.br Coupon Checker",
+  "version": "1.0.0",
+  "description": "Find and check amazon.com.br promo codes, live at the store: valid, expired, invalid or not applicable, with the discount, the store message and the history of the code. Without a code it takes one from public coupon lists and checks it. One code per call, 5 to 20 s.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/amazon-coupon-checker": {
+   "get": {
+    "operationId": "amazon_coupon_checker",
+    "summary": "Amazon.com.br Coupon Checker",
+    "description": "Find and check amazon.com.br promo codes, live at the store: valid, expired, invalid or not applicable, with the discount, the store message and the history of the code. Without a code it takes one from public coupon lists and checks it. One code per call, 5 to 20 s.",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "description": "Promo code (letters and digits, 3 to 30 characters). One per call. Leave empty to find one: the best candidate from public coupon lists is checked.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "NAOEXISTE123"
+     },
+     {
+      "name": "product_url",
+      "in": "query",
+      "required": false,
+      "description": "An amazon.com.br product link (/dp/ASIN): the answer adds appliesToProduct (true when the product page offers this code, null when it does not say), the reason and the coupons the product page shows. Cart links cannot be read.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.amazon.com.br/dp/B09B8XVSDP"
+     },
+     {
+      "name": "max_age_hours",
+      "in": "query",
+      "required": false,
+      "description": "Accept a stored result up to this many hours old (0 to 24), answered at once with cached=true. Default 0 (live check), or 6 when no code is sent.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "job",
+      "in": "query",
+      "required": false,
+      "description": "To fetch a result that came back \"pending\": the job id from that answer (kept 1 hour), alone or with the same code. No new check is made.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "NAOEXISTE123",
+           "store": "amazon.com.br",
+           "status": "invalid",
+           "valid": false,
+           "message": "Code does not exist"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_coupon_checker_post",
+    "summary": "Amazon.com.br Coupon Checker (JSON body)",
+    "description": "Find and check amazon.com.br promo codes, live at the store: valid, expired, invalid or not applicable, with the discount, the store message and the history of the code. Without a code it takes one from public coupon lists and checks it. One code per call, 5 to 20 s. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "description": "Promo code (letters and digits, 3 to 30 characters). One per call. Leave empty to find one: the best candidate from public coupon lists is checked.",
+          "example": "NAOEXISTE123"
+         },
+         "product_url": {
+          "type": "string",
+          "description": "An amazon.com.br product link (/dp/ASIN): the answer adds appliesToProduct (true when the product page offers this code, null when it does not say), the reason and the coupons the product page shows. Cart links cannot be read.",
+          "example": "https://www.amazon.com.br/dp/B09B8XVSDP"
+         },
+         "max_age_hours": {
+          "type": "integer",
+          "description": "Accept a stored result up to this many hours old (0 to 24), answered at once with cached=true. Default 0 (live check), or 6 when no code is sent."
+         },
+         "job": {
+          "type": "string",
+          "description": "To fetch a result that came back \"pending\": the job id from that answer (kept 1 hour), alone or with the same code. No new check is made."
+         }
+        },
+        "example": {
+         "code": "NAOEXISTE123",
+         "product_url": "https://www.amazon.com.br/dp/B09B8XVSDP"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "NAOEXISTE123",
+           "store": "amazon.com.br",
+           "status": "invalid",
+           "valid": false,
+           "message": "Code does not exist"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

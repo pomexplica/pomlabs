@@ -1,0 +1,4336 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Facebook Search (No Login)",
+  "version": "1.0.0",
+  "description": "Facebook search without login: posts by keyword (newest or top, by date range and tagged place), people by name, pages and places with contacts, events, videos and reels, posts of public groups with the group details, buy-and-sell listings with price and location, post links, who a profile follows, groups and members. Every post can come with all its comments and replies, contacts found, AI labels and 25 filters.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/facebook-search": {
+   "get": {
+    "operationId": "facebook_search",
+    "summary": "Facebook Search (No Login)",
+    "description": "Facebook search without login: posts by keyword (newest or top, by date range and tagged place), people by name, pages and places with contacts, events, videos and reels, posts of public groups with the group details, buy-and-sell listings with price and location, post links, who a profile follows, groups and members. Every post can come with all its comments and replies, contacts found, AI labels and 25 filters. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "posts (default), top, people, pages, places, events, videos, group_posts, post_urls, following, city_pages, groups or members.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "posts"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "recent",
+      "in": "query",
+      "required": false,
+      "description": "Posts: newest first (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Posts before this date.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "Posts: Facebook's place filter (a supported city name or a Facebook place id); it favours posts tagged there.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "per",
+      "in": "query",
+      "required": false,
+      "description": "city_pages: posts of each page (1-5, default 1).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "reels",
+      "in": "query",
+      "required": false,
+      "description": "videos mode: only reels.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Every first-level comment of each post, inside the post (charged per comment).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per post (1-1000, default 100).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "comments_order",
+      "in": "query",
+      "required": false,
+      "description": "ranked (default), newest, oldest or relevant.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "group_posts: order of the group feed: newest (default), recentActivity (the group's activity order) or mostRelevant (Facebook's top posts).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "mostRelevant"
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "With comments: the replies and the replies to replies.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_replies",
+      "in": "query",
+      "required": false,
+      "description": "Replies per comment (1-200, default 20).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "group_details",
+      "in": "query",
+      "required": false,
+      "description": "Group posts: the group's About once per group (exact members, posts per day and month, created, privacy, description, rules, admins, history).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "contacts",
+      "in": "query",
+      "required": false,
+      "description": "E-mails and phones found in the post text and WhatsApp button.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_contact",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with an e-mail or phone.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_labels",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated labels that finish 'The author ...' (e.g. offers a property for sale); each post gets the labels that apply, with a score.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_ai",
+      "in": "query",
+      "required": false,
+      "description": "With ai_labels: only posts where one applies.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "description": "Keep posts whose text has one of these words (comma-separated, whole words, accents ignored).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keywords_mode",
+      "in": "query",
+      "required": false,
+      "description": "any (default) or all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop posts with these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude_authors",
+      "in": "query",
+      "required": false,
+      "description": "Profile ids or links whose posts are dropped.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_authors",
+      "in": "query",
+      "required": false,
+      "description": "Only posts by these profile ids or links.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "author_name",
+      "in": "query",
+      "required": false,
+      "description": "Only posts whose author name has one of these texts.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "post_types",
+      "in": "query",
+      "required": false,
+      "description": "Only these kinds, comma-separated: text, photo, album, video, link, shared, event, other.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_reactions",
+      "in": "query",
+      "required": false,
+      "description": "Minimum reactions.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_comments",
+      "in": "query",
+      "required": false,
+      "description": "Minimum comments.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_shares",
+      "in": "query",
+      "required": false,
+      "description": "Minimum shares.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_engagement",
+      "in": "query",
+      "required": false,
+      "description": "Minimum engagement score (reactions + 2 x comments + 3 x shares).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "with_media",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with a photo or video.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_no_text",
+      "in": "query",
+      "required": false,
+      "description": "Skip posts without text.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "questions",
+      "in": "query",
+      "required": false,
+      "description": "Only posts Facebook marks as a question.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_ai",
+      "in": "query",
+      "required": false,
+      "description": "Skip posts with Facebook's AI-generated label.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_duplicates",
+      "in": "query",
+      "required": false,
+      "description": "Skip the same text posted again by the same author.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "listings",
+      "in": "query",
+      "required": false,
+      "description": "Only buy-and-sell listings (price, sold flag, seller).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "listing_status",
+      "in": "query",
+      "required": false,
+      "description": "any (default), available or sold.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "listing_location",
+      "in": "query",
+      "required": false,
+      "description": "Listings: city, state, coordinates, condition, category and delivery from the Marketplace page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "Listings priced at least this.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "Listings priced at most this.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "page_details",
+      "in": "query",
+      "required": false,
+      "description": "pages and places: address, phone, e-mail, website, rating and category from the About page (up to 25 per call).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "onlyNew",
+      "in": "query",
+      "required": false,
+      "description": "Only posts never returned to this API key under stateKey before.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With onlyNew: a name for this monitor (3 to 60 letters, numbers, - or _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiLabels (array), authorNameContains (array), commentKeywords (array), commentsSortOrder (string: ranked|oldest|relevant|newest), duplicateScope (string: sameAuthor|anyAuthor), endDate (string), excludeAiGenerated (boolean), excludeAnonymous (boolean), excludeAuthors (array), excludeKeywords (array), extractContacts (boolean), includeComments (boolean), includeGroupDetails (boolean), includeReplies (boolean), keywords (array), keywordsMode (string: any|all), listingStatus (string: any|available|sold), maxCommentsPerPost (integer), maxPrice (number), maxRepliesPerComment (integer), maxResults (integer), minCommentReactions (integer), minComments (integer), minEngagementScore (integer), minPrice (number), minReactions (integer), minShares (integer), mode (string: posts|top|people|pages|places|events|videos|group_posts), onlyAiLabelMatches (boolean), onlyAuthors (array), onlyCommentsNewerThan (string), onlyListings (boolean), onlyNew (boolean), onlyQuestions (boolean), onlyReels (boolean), onlyWithContact (boolean), onlyWithMedia (boolean), postTypes (array), postsPerPage (integer), queries (array), recentPosts (boolean), skipDuplicatePosts (boolean), skipPostsWithoutText (boolean), sortBy (string: newest|recentActivity|mostRelevant), startDate (string), stateKey (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_post",
+    "summary": "Facebook Search (No Login) (JSON body)",
+    "description": "Facebook search without login: posts by keyword (newest or top, by date range and tagged place), people by name, pages and places with contacts, events, videos and reels, posts of public groups with the group details, buy-and-sell listings with price and location, post links, who a profile follows, groups and members. Every post can come with all its comments and replies, contacts found, AI labels and 25 filters. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "mode": {
+          "type": "string",
+          "description": "posts (default), top, people, pages, places, events, videos, group_posts, post_urls, following, city_pages, groups or members.",
+          "example": "posts"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         },
+         "recent": {
+          "type": "boolean",
+          "description": "Posts: newest first (default true)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         },
+         "until": {
+          "type": "string",
+          "description": "Posts before this date."
+         },
+         "location": {
+          "type": "string",
+          "description": "Posts: Facebook's place filter (a supported city name or a Facebook place id); it favours posts tagged there."
+         },
+         "per": {
+          "type": "integer",
+          "description": "city_pages: posts of each page (1-5, default 1)."
+         },
+         "reels": {
+          "type": "boolean",
+          "description": "videos mode: only reels."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Every first-level comment of each post, inside the post (charged per comment)."
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per post (1-1000, default 100)."
+         },
+         "comments_order": {
+          "type": "string",
+          "description": "ranked (default), newest, oldest or relevant."
+         },
+         "sort": {
+          "type": "string",
+          "description": "group_posts: order of the group feed: newest (default), recentActivity (the group's activity order) or mostRelevant (Facebook's top posts).",
+          "example": "mostRelevant"
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "With comments: the replies and the replies to replies."
+         },
+         "max_replies": {
+          "type": "integer",
+          "description": "Replies per comment (1-200, default 20)."
+         },
+         "group_details": {
+          "type": "boolean",
+          "description": "Group posts: the group's About once per group (exact members, posts per day and month, created, privacy, description, rules, admins, history)."
+         },
+         "contacts": {
+          "type": "boolean",
+          "description": "E-mails and phones found in the post text and WhatsApp button."
+         },
+         "only_contact": {
+          "type": "boolean",
+          "description": "Only posts with an e-mail or phone."
+         },
+         "ai_labels": {
+          "type": "string",
+          "description": "Comma-separated labels that finish 'The author ...' (e.g. offers a property for sale); each post gets the labels that apply, with a score."
+         },
+         "only_ai": {
+          "type": "boolean",
+          "description": "With ai_labels: only posts where one applies."
+         },
+         "keywords": {
+          "type": "string",
+          "description": "Keep posts whose text has one of these words (comma-separated, whole words, accents ignored)."
+         },
+         "keywords_mode": {
+          "type": "string",
+          "description": "any (default) or all."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop posts with these words (comma-separated)."
+         },
+         "exclude_authors": {
+          "type": "string",
+          "description": "Profile ids or links whose posts are dropped."
+         },
+         "only_authors": {
+          "type": "string",
+          "description": "Only posts by these profile ids or links."
+         },
+         "author_name": {
+          "type": "string",
+          "description": "Only posts whose author name has one of these texts."
+         },
+         "post_types": {
+          "type": "string",
+          "description": "Only these kinds, comma-separated: text, photo, album, video, link, shared, event, other."
+         },
+         "min_reactions": {
+          "type": "integer",
+          "description": "Minimum reactions."
+         },
+         "min_comments": {
+          "type": "integer",
+          "description": "Minimum comments."
+         },
+         "min_shares": {
+          "type": "integer",
+          "description": "Minimum shares."
+         },
+         "min_engagement": {
+          "type": "integer",
+          "description": "Minimum engagement score (reactions + 2 x comments + 3 x shares)."
+         },
+         "with_media": {
+          "type": "boolean",
+          "description": "Only posts with a photo or video."
+         },
+         "skip_no_text": {
+          "type": "boolean",
+          "description": "Skip posts without text."
+         },
+         "questions": {
+          "type": "boolean",
+          "description": "Only posts Facebook marks as a question."
+         },
+         "skip_ai": {
+          "type": "boolean",
+          "description": "Skip posts with Facebook's AI-generated label."
+         },
+         "skip_duplicates": {
+          "type": "boolean",
+          "description": "Skip the same text posted again by the same author."
+         },
+         "listings": {
+          "type": "boolean",
+          "description": "Only buy-and-sell listings (price, sold flag, seller)."
+         },
+         "listing_status": {
+          "type": "string",
+          "description": "any (default), available or sold."
+         },
+         "listing_location": {
+          "type": "boolean",
+          "description": "Listings: city, state, coordinates, condition, category and delivery from the Marketplace page."
+         },
+         "min_price": {
+          "type": "integer",
+          "description": "Listings priced at least this."
+         },
+         "max_price": {
+          "type": "integer",
+          "description": "Listings priced at most this."
+         },
+         "page_details": {
+          "type": "boolean",
+          "description": "pages and places: address, phone, e-mail, website, rating and category from the About page (up to 25 per call)."
+         },
+         "onlyNew": {
+          "type": "boolean",
+          "description": "Only posts never returned to this API key under stateKey before."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With onlyNew: a name for this monitor (3 to 60 letters, numbers, - or _)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiLabels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "authorNameContains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "commentKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "commentsSortOrder": {
+            "type": "string",
+            "enum": [
+             "ranked",
+             "oldest",
+             "relevant",
+             "newest"
+            ]
+           },
+           "duplicateScope": {
+            "type": "string",
+            "enum": [
+             "sameAuthor",
+             "anyAuthor"
+            ]
+           },
+           "endDate": {
+            "type": "string"
+           },
+           "excludeAiGenerated": {
+            "type": "boolean"
+           },
+           "excludeAnonymous": {
+            "type": "boolean"
+           },
+           "excludeAuthors": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "extractContacts": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeGroupDetails": {
+            "type": "boolean"
+           },
+           "includeReplies": {
+            "type": "boolean"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keywordsMode": {
+            "type": "string",
+            "enum": [
+             "any",
+             "all"
+            ]
+           },
+           "listingStatus": {
+            "type": "string",
+            "enum": [
+             "any",
+             "available",
+             "sold"
+            ]
+           },
+           "maxCommentsPerPost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxPrice": {
+            "type": "number"
+           },
+           "maxRepliesPerComment": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "minCommentReactions": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minComments": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minEngagementScore": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minPrice": {
+            "type": "number"
+           },
+           "minReactions": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minShares": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "posts",
+             "top",
+             "people",
+             "pages",
+             "places",
+             "events",
+             "videos",
+             "group_posts",
+             "post_urls",
+             "following",
+             "city_pages",
+             "groups",
+             "members"
+            ]
+           },
+           "onlyAiLabelMatches": {
+            "type": "boolean"
+           },
+           "onlyAuthors": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyCommentsNewerThan": {
+            "type": "string"
+           },
+           "onlyListings": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "onlyQuestions": {
+            "type": "boolean"
+           },
+           "onlyReels": {
+            "type": "boolean"
+           },
+           "onlyWithContact": {
+            "type": "boolean"
+           },
+           "onlyWithMedia": {
+            "type": "boolean"
+           },
+           "postTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "postsPerPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "recentPosts": {
+            "type": "boolean"
+           },
+           "skipDuplicatePosts": {
+            "type": "boolean"
+           },
+           "skipPostsWithoutText": {
+            "type": "boolean"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "newest",
+             "recentActivity",
+             "mostRelevant"
+            ]
+           },
+           "startDate": {
+            "type": "string"
+           },
+           "stateKey": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "mode": "posts",
+         "max": 10,
+         "since": "7 days",
+         "sort": "mostRelevant"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/posts": {
+   "get": {
+    "operationId": "facebook_search_posts",
+    "summary": "Recent Posts by Keyword",
+    "description": "The newest public Facebook posts that mention a keyword, with author, text, reactions, comments and shares. Date range optional. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "recent",
+      "in": "query",
+      "required": false,
+      "description": "Posts: newest first (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Posts before this date.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_posts_post",
+    "summary": "Recent Posts by Keyword (JSON body)",
+    "description": "The newest public Facebook posts that mention a keyword, with author, text, reactions, comments and shares. Date range optional. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         },
+         "recent": {
+          "type": "boolean",
+          "description": "Posts: newest first (default true)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         },
+         "until": {
+          "type": "string",
+          "description": "Posts before this date."
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "max": 10,
+         "since": "7 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/people": {
+   "get": {
+    "operationId": "facebook_search_people",
+    "summary": "People by Name",
+    "description": "Facebook profiles that match a name, with \"Works at\" and \"Studied at\" when the profile shows them. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "maria"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_people_post",
+    "summary": "People by Name (JSON body)",
+    "description": "Facebook profiles that match a name, with \"Works at\" and \"Studied at\" when the profile shows them. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "maria"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "maria",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/pages": {
+   "get": {
+    "operationId": "facebook_search_pages",
+    "summary": "Pages by Name",
+    "description": "Facebook pages that match a name, with link and verified badge. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "padaria"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_pages_post",
+    "summary": "Pages by Name (JSON body)",
+    "description": "Facebook pages that match a name, with link and verified badge. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "padaria"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "padaria",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/places": {
+   "get": {
+    "operationId": "facebook_search_places",
+    "summary": "Places by Name",
+    "description": "Facebook places (shops, venues, local businesses) that match a name or a city. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nova Iguaçu"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_places_post",
+    "summary": "Places by Name (JSON body)",
+    "description": "Facebook places (shops, venues, local businesses) that match a name or a city. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "Nova Iguaçu"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "Nova Iguaçu",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/group-posts": {
+   "get": {
+    "operationId": "facebook_search_group_posts",
+    "summary": "Public Group Posts",
+    "description": "Posts of a public Facebook group (link or id), newest first or in the order of the group feed (most relevant, recent activity), with a date range. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.facebook.com/groups/1114308329563268/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Posts before this date.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "group_posts: order of the group feed: newest (default), recentActivity (the group's activity order) or mostRelevant (Facebook's top posts).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "mostRelevant"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_group_posts_post",
+    "summary": "Public Group Posts (JSON body)",
+    "description": "Posts of a public Facebook group (link or id), newest first or in the order of the group feed (most relevant, recent activity), with a date range. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "https://www.facebook.com/groups/1114308329563268/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         },
+         "until": {
+          "type": "string",
+          "description": "Posts before this date."
+         },
+         "sort": {
+          "type": "string",
+          "description": "group_posts: order of the group feed: newest (default), recentActivity (the group's activity order) or mostRelevant (Facebook's top posts).",
+          "example": "mostRelevant"
+         }
+        },
+        "example": {
+         "q": "https://www.facebook.com/groups/1114308329563268/",
+         "max": 5,
+         "since": "7 days",
+         "sort": "mostRelevant"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/following": {
+   "get": {
+    "operationId": "facebook_search_following",
+    "summary": "Who a Profile Follows",
+    "description": "The pages and people a public Facebook profile follows. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.facebook.com/profile.php?id=100023525177923"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_following_post",
+    "summary": "Who a Profile Follows (JSON body)",
+    "description": "The pages and people a public Facebook profile follows. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "https://www.facebook.com/profile.php?id=100023525177923"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "https://www.facebook.com/profile.php?id=100023525177923",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/city-pages": {
+   "get": {
+    "operationId": "facebook_search_city_pages",
+    "summary": "Pages of a City with Their Posts",
+    "description": "Places and pages of a city and the latest posts of each one: local news and local business monitoring. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nova Iguaçu"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "per",
+      "in": "query",
+      "required": false,
+      "description": "city_pages: posts of each page (1-5, default 1).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_city_pages_post",
+    "summary": "Pages of a City with Their Posts (JSON body)",
+    "description": "Places and pages of a city and the latest posts of each one: local news and local business monitoring. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "Nova Iguaçu"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 3
+         },
+         "per": {
+          "type": "integer",
+          "description": "city_pages: posts of each page (1-5, default 1)."
+         }
+        },
+        "example": {
+         "q": "Nova Iguaçu",
+         "max": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/groups": {
+   "get": {
+    "operationId": "facebook_search_groups",
+    "summary": "Groups by Keyword",
+    "description": "Facebook groups for a keyword, with privacy, member count and activity. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_groups_post",
+    "summary": "Groups by Keyword (JSON body)",
+    "description": "Facebook groups for a keyword, with privacy, member count and activity. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/members": {
+   "get": {
+    "operationId": "facebook_search_members",
+    "summary": "Group Members",
+    "description": "Members of a Facebook group (link or id), with city and profile details. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1114308329563268"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_members_post",
+    "summary": "Group Members (JSON body)",
+    "description": "Members of a Facebook group (link or id), with city and profile details. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "1114308329563268"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         }
+        },
+        "example": {
+         "q": "1114308329563268",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/top": {
+   "get": {
+    "operationId": "facebook_search_top",
+    "summary": "Top Results (posts, people, pages)",
+    "description": "What Facebook shows first for a keyword: top posts mixed with people, pages and groups. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_top_post",
+    "summary": "Top Results (posts, people, pages) (JSON body)",
+    "description": "What Facebook shows first for a keyword: top posts mixed with people, pages and groups. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/events": {
+   "get": {
+    "operationId": "facebook_search_events",
+    "summary": "Events by Keyword",
+    "description": "Public Facebook events for a keyword or city, with date, place and link. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "music festival"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_events_post",
+    "summary": "Events by Keyword (JSON body)",
+    "description": "Public Facebook events for a keyword or city, with date, place and link. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "music festival"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         }
+        },
+        "example": {
+         "q": "music festival",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/videos": {
+   "get": {
+    "operationId": "facebook_search_videos",
+    "summary": "Videos and Reels by Keyword",
+    "description": "Public Facebook videos and reels for a keyword, with title, views, length, author and link. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "show sertanejo"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "reels",
+      "in": "query",
+      "required": false,
+      "description": "videos mode: only reels.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_videos_post",
+    "summary": "Videos and Reels by Keyword (JSON body)",
+    "description": "Public Facebook videos and reels for a keyword, with title, views, length, author and link. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "show sertanejo"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 5
+         },
+         "reels": {
+          "type": "boolean",
+          "description": "videos mode: only reels."
+         }
+        },
+        "example": {
+         "q": "show sertanejo",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/post-urls": {
+   "get": {
+    "operationId": "facebook_search_post_urls",
+    "summary": "Posts by Link",
+    "description": "The post behind each Facebook post, photo, video or reel link, with text, reactions, comments count and media; comments optional. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.facebook.com/groups/1114308329563268/posts/1897079874619439/"
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Every first-level comment of each post, inside the post (charged per comment).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per post (1-1000, default 100).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "With comments: the replies and the replies to replies.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_post_urls_post",
+    "summary": "Posts by Link (JSON body)",
+    "description": "The post behind each Facebook post, photo, video or reel link, with text, reactions, comments count and media; comments optional. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "https://www.facebook.com/groups/1114308329563268/posts/1897079874619439/"
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Every first-level comment of each post, inside the post (charged per comment)."
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per post (1-1000, default 100)."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "With comments: the replies and the replies to replies."
+         }
+        },
+        "example": {
+         "q": "https://www.facebook.com/groups/1114308329563268/posts/1897079874619439/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/posts-with-comments": {
+   "get": {
+    "operationId": "facebook_search_posts_with_comments",
+    "summary": "Posts with All Comments",
+    "description": "Posts by keyword, each with all its comments and replies (author, text, reactions, date). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per post (1-1000, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "comments_order",
+      "in": "query",
+      "required": false,
+      "description": "ranked (default), newest, oldest or relevant.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "With comments: the replies and the replies to replies.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Posts before this date.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_posts_with_comments_post",
+    "summary": "Posts with All Comments (JSON body)",
+    "description": "Posts by keyword, each with all its comments and replies (author, text, reactions, date). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 2
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per post (1-1000, default 100).",
+          "example": 5
+         },
+         "comments_order": {
+          "type": "string",
+          "description": "ranked (default), newest, oldest or relevant."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "With comments: the replies and the replies to replies."
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         },
+         "until": {
+          "type": "string",
+          "description": "Posts before this date."
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "max": 2,
+         "max_comments": 5,
+         "since": "7 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/group-monitor": {
+   "get": {
+    "operationId": "facebook_search_group_monitor",
+    "summary": "Group Posts with Group Details and Contacts",
+    "description": "Newest posts of a public group with the group About (members, posts per day, rules, admins) and the e-mails and phones in the posts; filters by keyword and engagement. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1114308329563268"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "description": "Keep posts whose text has one of these words (comma-separated, whole words, accents ignored).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_comments",
+      "in": "query",
+      "required": false,
+      "description": "Minimum comments.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "only_contact",
+      "in": "query",
+      "required": false,
+      "description": "Only posts with an e-mail or phone.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "onlyNew",
+      "in": "query",
+      "required": false,
+      "description": "Only posts never returned to this API key under stateKey before.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With onlyNew: a name for this monitor (3 to 60 letters, numbers, - or _).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_group_monitor_post",
+    "summary": "Group Posts with Group Details and Contacts (JSON body)",
+    "description": "Newest posts of a public group with the group About (members, posts per day, rules, admins) and the e-mails and phones in the posts; filters by keyword and engagement. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "1114308329563268"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 3
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         },
+         "keywords": {
+          "type": "string",
+          "description": "Keep posts whose text has one of these words (comma-separated, whole words, accents ignored)."
+         },
+         "min_comments": {
+          "type": "integer",
+          "description": "Minimum comments."
+         },
+         "only_contact": {
+          "type": "boolean",
+          "description": "Only posts with an e-mail or phone."
+         },
+         "onlyNew": {
+          "type": "boolean",
+          "description": "Only posts never returned to this API key under stateKey before."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With onlyNew: a name for this monitor (3 to 60 letters, numbers, - or _)."
+         }
+        },
+        "example": {
+         "q": "1114308329563268",
+         "max": 3,
+         "since": "7 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/listings": {
+   "get": {
+    "operationId": "facebook_search_listings",
+    "summary": "Buy-and-Sell Listings by Keyword",
+    "description": "Facebook posts that are items for sale, with price, currency, sold flag, seller and, optionally, city, coordinates, condition and category. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "vendo iphone"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     },
+     {
+      "name": "recent",
+      "in": "query",
+      "required": false,
+      "description": "Posts: newest first (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "listing_status",
+      "in": "query",
+      "required": false,
+      "description": "any (default), available or sold.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "Listings priced at least this.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "Listings priced at most this.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "listing_location",
+      "in": "query",
+      "required": false,
+      "description": "Listings: city, state, coordinates, condition, category and delivery from the Marketplace page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_listings_post",
+    "summary": "Buy-and-Sell Listings by Keyword (JSON body)",
+    "description": "Facebook posts that are items for sale, with price, currency, sold flag, seller and, optionally, city, coordinates, condition and category. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "vendo iphone"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 1
+         },
+         "recent": {
+          "type": "boolean",
+          "description": "Posts: newest first (default true)."
+         },
+         "listing_status": {
+          "type": "string",
+          "description": "any (default), available or sold."
+         },
+         "min_price": {
+          "type": "integer",
+          "description": "Listings priced at least this."
+         },
+         "max_price": {
+          "type": "integer",
+          "description": "Listings priced at most this."
+         },
+         "listing_location": {
+          "type": "boolean",
+          "description": "Listings: city, state, coordinates, condition, category and delivery from the Marketplace page."
+         },
+         "since": {
+          "type": "string",
+          "description": "Posts after this date (2026-11-01 or 7 days). In posts mode it also goes to Facebook as a date filter, so older posts can be reached.",
+          "example": "7 days"
+         }
+        },
+        "example": {
+         "q": "vendo iphone",
+         "max": 1,
+         "since": "7 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/facebook-search/ai-labels": {
+   "get": {
+    "operationId": "facebook_search_ai_labels",
+    "summary": "Posts Classified by AI Labels",
+    "description": "Posts by keyword or group, each with the labels you wrote that apply to it (score 0-1), e.g. offers something for sale, asks for a recommendation. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "creatina"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "posts (default), top, people, pages, places, events, videos, group_posts, post_urls, following, city_pages, groups or members.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "posts"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-100, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "ai_labels",
+      "in": "query",
+      "required": true,
+      "description": "Comma-separated labels that finish 'The author ...' (e.g. offers a property for sale); each post gets the labels that apply, with a score.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "recommends a product,asks a question"
+     },
+     {
+      "name": "only_ai",
+      "in": "query",
+      "required": false,
+      "description": "With ai_labels: only posts where one applies.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "facebook_search_ai_labels_post",
+    "summary": "Posts Classified by AI Labels (JSON body)",
+    "description": "Posts by keyword or group, each with the labels you wrote that apply to it (score 0-1), e.g. offers something for sale, asks for a recommendation. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "ai_labels"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, city name, group link or id, post link or profile link, depending on mode. Comma-separate several (max 3).",
+          "example": "creatina"
+         },
+         "mode": {
+          "type": "string",
+          "description": "posts (default), top, people, pages, places, events, videos, group_posts, post_urls, following, city_pages, groups or members.",
+          "example": "posts"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-100, default 10).",
+          "example": 3
+         },
+         "ai_labels": {
+          "type": "string",
+          "description": "Comma-separated labels that finish 'The author ...' (e.g. offers a property for sale); each post gets the labels that apply, with a score.",
+          "example": "recommends a product,asks a question"
+         },
+         "only_ai": {
+          "type": "boolean",
+          "description": "With ai_labels: only posts where one applies."
+         }
+        },
+        "example": {
+         "q": "creatina",
+         "mode": "posts",
+         "max": 3,
+         "ai_labels": "recommends a product,asks a question"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "query": "creatina",
+           "postId": "100000000000000001",
+           "url": "https://www.facebook.com/reel/1000000000000001/",
+           "text": "...",
+           "time": "2026-11-25T22:16:57Z",
+           "reactionsCount": 4,
+           "commentsCount": 0,
+           "sharesCount": 0,
+           "authorName": "Página Exemplo",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,2000 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "LinkedIn Ad Library",
+  "version": "1.0.0",
+  "description": "Ads from the LinkedIn Ad Library by company, keyword, payer, ad ID or library URL, with country, date, impression and targeting filters: ad text, headline, button, landing link, images, video and document links, format, payer, run dates, impressions by country and targeting where LinkedIn publishes them, and a B2B intent score. Advertiser ranking for a topic, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/linkedin-ads": {
+   "get": {
+    "operationId": "linkedin_ads",
+    "summary": "LinkedIn Ad Library",
+    "description": "Ads from the LinkedIn Ad Library by company, keyword, payer, ad ID or library URL, with country, date, impression and targeting filters: ad text, headline, button, landing link, images, video and document links, format, payer, run dates, impressions by country and targeting where LinkedIn publishes them, and a B2B intent score. Advertiser ranking for a topic, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you.",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company names, LinkedIn company page URLs or company IDs. Comma-separate several (max 10). Give company, q, payer, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "HubSpot"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Keywords to search in ads. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "crm"
+     },
+     {
+      "name": "payer",
+      "in": "query",
+      "required": false,
+      "description": "Who paid for the ads (name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ad_id",
+      "in": "query",
+      "required": false,
+      "description": "Ad IDs. Comma-separate several (max 20).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "An Ad Library search or ad URL with your filters already set (one per call).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all-time",
+        "last-30-days",
+        "current-month",
+        "current-year",
+        "last-year"
+       ]
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "impressions_min",
+      "in": "query",
+      "required": false,
+      "description": "Only ads with at least this many impressions (published for ads shown in the EU).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "impressions_max",
+      "in": "query",
+      "required": false,
+      "description": "Only ads with at most this many impressions.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "targeting",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that target by these facets, comma-separated: language, location, audience, demographic, company, education, job, interests_and_traits.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude_targeting",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that exclude by these facets (same names as targeting).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Keep only ads whose text, advertiser or link has one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Drop ads with any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active_only",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in the last two days.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_days",
+      "in": "query",
+      "required": false,
+      "description": "Only ads running for at least this many days.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "result_type",
+      "in": "query",
+      "required": false,
+      "description": "advertisers: rank who advertises for the search, from a sample of its ads. Default ads.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ads",
+        "advertisers"
+       ]
+      }
+     },
+     {
+      "name": "sample",
+      "in": "query",
+      "required": false,
+      "description": "With result_type=advertisers: how many ads to sample (default 240, max 2400).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "image_text",
+      "in": "query",
+      "required": false,
+      "description": "The words written on the ad image (imageText).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_analysis",
+      "in": "query",
+      "required": false,
+      "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Only ads this API key has not received before under the same stateKey.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With only_new: name of your monitor (letters, numbers, - and _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "searches",
+      "in": "query",
+      "required": false,
+      "description": "Several different searches in one call: JSON list of up to 10 objects, each with its own company, keyword, payer, countries, startDate, endDate, e.g. [{\"company\":\"HubSpot\",\"countries\":[\"DE\"]},{\"keyword\":\"crm\"}]. Plain text is read as one company name per line.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: accountOwner (string), activeOnly (boolean), adIds (array), adTypes (array), adUrls (array), advertiserSampleAds (integer), analyzeAds (boolean), compact (boolean), companies (array), companyIds (array), countries (array), dateOption (string), downloadMedia (boolean), endDate (string), excludeEmptyFields (boolean), excludeKeywords (array), excludedTargetingFacetCategories (array), impressionsMax (integer), impressionsMin (integer), includeDetails (boolean), includeEmployerBranding (boolean), includeKeywords (array), includedTargetingFacetCategories (array), keyword (string), keywords (array), maxAdsPerSearch (integer), maxItems (integer), minDaysRunning (integer), mode (string: all|new-only), monitorName (string), ocrImageAds (boolean), payer (string), payers (array), resultType (string: ads|advertisers), skipDetails (boolean), startDate (string), startUrls (array), transcribeVideos (boolean), urlsFromFile (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_ads_post",
+    "summary": "LinkedIn Ad Library (JSON body)",
+    "description": "Ads from the LinkedIn Ad Library by company, keyword, payer, ad ID or library URL, with country, date, impression and targeting filters: ad text, headline, button, landing link, images, video and document links, format, payer, run dates, impressions by country and targeting where LinkedIn publishes them, and a B2B intent score. Advertiser ranking for a topic, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company names, LinkedIn company page URLs or company IDs. Comma-separate several (max 10). Give company, q, payer, ad_id or url.",
+          "example": "HubSpot"
+         },
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5).",
+          "example": "crm"
+         },
+         "payer": {
+          "type": "string",
+          "description": "Who paid for the ads (name). Comma-separate several (max 5)."
+         },
+         "ad_id": {
+          "type": "string",
+          "description": "Ad IDs. Comma-separate several (max 20)."
+         },
+         "url": {
+          "type": "string",
+          "description": "An Ad Library search or ad URL with your filters already set (one per call)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries."
+         },
+         "period": {
+          "type": "string",
+          "description": "Only ads shown in this period.",
+          "enum": [
+           "all-time",
+           "last-30-days",
+           "current-month",
+           "current-year",
+           "last-year"
+          ]
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months)."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": 20
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view."
+         },
+         "format": {
+          "type": "string",
+          "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight."
+         },
+         "impressions_min": {
+          "type": "integer",
+          "description": "Only ads with at least this many impressions (published for ads shown in the EU)."
+         },
+         "impressions_max": {
+          "type": "integer",
+          "description": "Only ads with at most this many impressions."
+         },
+         "targeting": {
+          "type": "string",
+          "description": "Only ads that target by these facets, comma-separated: language, location, audience, demographic, company, education, job, interests_and_traits."
+         },
+         "exclude_targeting": {
+          "type": "string",
+          "description": "Only ads that exclude by these facets (same names as targeting)."
+         },
+         "include_keywords": {
+          "type": "string",
+          "description": "Keep only ads whose text, advertiser or link has one of these words (comma-separated)."
+         },
+         "exclude_keywords": {
+          "type": "string",
+          "description": "Drop ads with any of these words (comma-separated)."
+         },
+         "active_only": {
+          "type": "boolean",
+          "description": "Only ads shown in the last two days."
+         },
+         "min_days": {
+          "type": "integer",
+          "description": "Only ads running for at least this many days."
+         },
+         "result_type": {
+          "type": "string",
+          "description": "advertisers: rank who advertises for the search, from a sample of its ads. Default ads.",
+          "enum": [
+           "ads",
+           "advertisers"
+          ]
+         },
+         "sample": {
+          "type": "integer",
+          "description": "With result_type=advertisers: how many ads to sample (default 240, max 2400)."
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest."
+         },
+         "image_text": {
+          "type": "boolean",
+          "description": "The words written on the ad image (imageText)."
+         },
+         "ai_analysis": {
+          "type": "boolean",
+          "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Only ads this API key has not received before under the same stateKey."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With only_new: name of your monitor (letters, numbers, - and _)."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "searches": {
+          "type": "string",
+          "description": "Several different searches in one call: JSON list of up to 10 objects, each with its own company, keyword, payer, countries, startDate, endDate, e.g. [{\"company\":\"HubSpot\",\"countries\":[\"DE\"]},{\"keyword\":\"crm\"}]. Plain text is read as one company name per line."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "accountOwner": {
+            "type": "string"
+           },
+           "activeOnly": {
+            "type": "boolean"
+           },
+           "adIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "adTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "adUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "advertiserSampleAds": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "analyzeAds": {
+            "type": "boolean"
+           },
+           "compact": {
+            "type": "boolean"
+           },
+           "companies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "countries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "dateOption": {
+            "type": "string"
+           },
+           "downloadMedia": {
+            "type": "boolean"
+           },
+           "endDate": {
+            "type": "string"
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludedTargetingFacetCategories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "impressionsMax": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "impressionsMin": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "includeDetails": {
+            "type": "boolean"
+           },
+           "includeEmployerBranding": {
+            "type": "boolean"
+           },
+           "includeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includedTargetingFacetCategories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keyword": {
+            "type": "string"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxAdsPerSearch": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minDaysRunning": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "all",
+             "new-only"
+            ]
+           },
+           "monitorName": {
+            "type": "string"
+           },
+           "ocrImageAds": {
+            "type": "boolean"
+           },
+           "payer": {
+            "type": "string"
+           },
+           "payers": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "resultType": {
+            "type": "string",
+            "enum": [
+             "ads",
+             "advertisers"
+            ]
+           },
+           "skipDetails": {
+            "type": "boolean"
+           },
+           "startDate": {
+            "type": "string"
+           },
+           "startUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "transcribeVideos": {
+            "type": "boolean"
+           },
+           "urlsFromFile": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "company": "HubSpot",
+         "q": "crm",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-ads/company-ads": {
+   "get": {
+    "operationId": "linkedin_ads_company_ads",
+    "summary": "Company Ads",
+    "description": "The ads a company runs on LinkedIn, from the LinkedIn Ad Library: text, headline, button, landing link, media, payer, dates, impressions and targeting where published.",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company names, LinkedIn company page URLs or company IDs. Comma-separate several (max 10). Give company, q, payer, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "HubSpot"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all-time",
+        "last-30-days",
+        "current-month",
+        "current-year",
+        "last-year"
+       ]
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active_only",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in the last two days.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Only ads this API key has not received before under the same stateKey.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With only_new: name of your monitor (letters, numbers, - and _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_ads_company_ads_post",
+    "summary": "Company Ads (JSON body)",
+    "description": "The ads a company runs on LinkedIn, from the LinkedIn Ad Library: text, headline, button, landing link, media, payer, dates, impressions and targeting where published. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company names, LinkedIn company page URLs or company IDs. Comma-separate several (max 10). Give company, q, payer, ad_id or url.",
+          "example": "HubSpot"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries."
+         },
+         "period": {
+          "type": "string",
+          "description": "Only ads shown in this period.",
+          "enum": [
+           "all-time",
+           "last-30-days",
+           "current-month",
+           "current-year",
+           "last-year"
+          ]
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months)."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": 20
+         },
+         "format": {
+          "type": "string",
+          "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight."
+         },
+         "active_only": {
+          "type": "boolean",
+          "description": "Only ads shown in the last two days."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Only ads this API key has not received before under the same stateKey."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With only_new: name of your monitor (letters, numbers, - and _)."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "HubSpot",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-ads/keyword-ads": {
+   "get": {
+    "operationId": "linkedin_ads_keyword_ads",
+    "summary": "Keyword Ads",
+    "description": "LinkedIn ads that mention a keyword, with country, date, format and targeting filters.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords to search in ads. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "crm"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all-time",
+        "last-30-days",
+        "current-month",
+        "current-year",
+        "last-year"
+       ]
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "targeting",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that target by these facets, comma-separated: language, location, audience, demographic, company, education, job, interests_and_traits.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude_targeting",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that exclude by these facets (same names as targeting).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "impressions_min",
+      "in": "query",
+      "required": false,
+      "description": "Only ads with at least this many impressions (published for ads shown in the EU).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "impressions_max",
+      "in": "query",
+      "required": false,
+      "description": "Only ads with at most this many impressions.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_ads_keyword_ads_post",
+    "summary": "Keyword Ads (JSON body)",
+    "description": "LinkedIn ads that mention a keyword, with country, date, format and targeting filters. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5).",
+          "example": "crm"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries."
+         },
+         "period": {
+          "type": "string",
+          "description": "Only ads shown in this period.",
+          "enum": [
+           "all-time",
+           "last-30-days",
+           "current-month",
+           "current-year",
+           "last-year"
+          ]
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, within the last 12 months)."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD, up to yesterday)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": 20
+         },
+         "format": {
+          "type": "string",
+          "description": "Only these formats, comma-separated: single image, video, carousel, document, message, conversation, event, article, text, job, follow company, spotlight."
+         },
+         "targeting": {
+          "type": "string",
+          "description": "Only ads that target by these facets, comma-separated: language, location, audience, demographic, company, education, job, interests_and_traits."
+         },
+         "exclude_targeting": {
+          "type": "string",
+          "description": "Only ads that exclude by these facets (same names as targeting)."
+         },
+         "impressions_min": {
+          "type": "integer",
+          "description": "Only ads with at least this many impressions (published for ads shown in the EU)."
+         },
+         "impressions_max": {
+          "type": "integer",
+          "description": "Only ads with at most this many impressions."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: dates, impressions, targeting, payer, landing link and media (default true). false returns the faster list view."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "crm",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-ads/ad-details": {
+   "get": {
+    "operationId": "linkedin_ads_ad_details",
+    "summary": "Ad Details",
+    "description": "Everything the LinkedIn Ad Library shows about one or more ads, by ad ID: creative, payer, dates, impressions by country and targeting.",
+    "parameters": [
+     {
+      "name": "ad_id",
+      "in": "query",
+      "required": true,
+      "description": "Ad IDs. Comma-separate several (max 20).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1615887163"
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "image_text",
+      "in": "query",
+      "required": false,
+      "description": "The words written on the ad image (imageText).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_analysis",
+      "in": "query",
+      "required": false,
+      "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_ads_ad_details_post",
+    "summary": "Ad Details (JSON body)",
+    "description": "Everything the LinkedIn Ad Library shows about one or more ads, by ad ID: creative, payer, dates, impressions by country and targeting. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "ad_id"
+        ],
+        "properties": {
+         "ad_id": {
+          "type": "string",
+          "description": "Ad IDs. Comma-separate several (max 20).",
+          "example": "1615887163"
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest."
+         },
+         "image_text": {
+          "type": "boolean",
+          "description": "The words written on the ad image (imageText)."
+         },
+         "ai_analysis": {
+          "type": "boolean",
+          "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops logos, duplicate fields and long texts of the targeting."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "ad_id": "1615887163"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-ads/advertisers": {
+   "get": {
+    "operationId": "linkedin_ads_advertisers",
+    "summary": "Top Advertisers",
+    "description": "Who advertises on LinkedIn for a keyword or by payer, ranked by number of ads in a sample, with advertiser pages and sample ads.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Keywords to search in ads. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "crm"
+     },
+     {
+      "name": "payer",
+      "in": "query",
+      "required": false,
+      "description": "Who paid for the ads (name). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown in this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all-time",
+        "last-30-days",
+        "current-month",
+        "current-year",
+        "last-year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "sample",
+      "in": "query",
+      "required": false,
+      "description": "With result_type=advertisers: how many ads to sample (default 240, max 2400).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "48"
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_ads_advertisers_post",
+    "summary": "Top Advertisers (JSON body)",
+    "description": "Who advertises on LinkedIn for a keyword or by payer, ranked by number of ads in a sample, with advertiser pages and sample ads. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5).",
+          "example": "crm"
+         },
+         "payer": {
+          "type": "string",
+          "description": "Who paid for the ads (name). Comma-separate several (max 5)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated. Default: all countries."
+         },
+         "period": {
+          "type": "string",
+          "description": "Only ads shown in this period.",
+          "enum": [
+           "all-time",
+           "last-30-days",
+           "current-month",
+           "current-year",
+           "last-year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 20). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": "10"
+         },
+         "sample": {
+          "type": "integer",
+          "description": "With result_type=advertisers: how many ads to sample (default 240, max 2400).",
+          "example": "48"
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "crm",
+         "max": "10",
+         "sample": "48"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1615887163",
+           "adUrl": "https://www.linkedin.com/ad-library/detail/1615887163",
+           "advertiserName": "HubSpot",
+           "format": "SINGLE_IMAGE",
+           "headline": "Reserve your seat",
+           "body": "Meet the new marketing studio...",
+           "paidBy": "HubSpot, Inc.",
+           "startDate": "2026-12-01",
+           "endDate": "2026-12-04",
+           "daysRunning": 4,
+           "impressions": "100k-150k",
+           "b2bIntentScore": 25
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,2562 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "eBay Sold Listings",
+  "version": "1.0.0",
+  "description": "eBay sold (or completed) listings by keyword on 13 eBay sites (com, co.uk, de, fr, it, es, ca, com.au, at, ch, ie, nl, pl): sold price and currency, sold date, condition, shipping, auction, buy-it-now or best offer (and whether the offer was accepted), bids, item location, seller, feedback and seller type, product id, link and full-size photo; optionally the item page (category path, item specifics, product ids, quantity sold, returns). Filters: condition, price, sort, buying format, seller country, item location, category, item specifics, free shipping, exact phrase, excluded words, last N days, only sales not sent before. Plus one free analysis row per keyword: recommended price with outliers left out, price range, confidence, sales per day, weekly median trend, auction vs fixed-price and new vs used medians, sell-through rate.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/ebay-sold": {
+   "get": {
+    "operationId": "ebay_sold",
+    "summary": "eBay Sold Listings",
+    "description": "eBay sold (or completed) listings by keyword on 13 eBay sites (com, co.uk, de, fr, it, es, ca, com.au, at, ch, ie, nl, pl): sold price and currency, sold date, condition, shipping, auction, buy-it-now or best offer (and whether the offer was accepted), bids, item location, seller, feedback and seller type, product id, link and full-size photo; optionally the item page (category path, item specifics, product ids, quantity sold, returns). Filters: condition, price, sort, buying format, seller country, item location, category, item specifics, free shipping, exact phrase, excluded words, last N days, only sales not sent before. Plus one free analysis row per keyword: recommended price with outliers left out, price range, confidence, sales per day, weekly median trend, auction vs fixed-price and new vs used medians, sell-through rate. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Sort order (default endedRecently).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "endedRecently",
+        "priceHigh",
+        "priceLow",
+        "bestMatch",
+        "newlyListed",
+        "endingSoonest",
+        "distanceNearest"
+       ]
+      }
+     },
+     {
+      "name": "minPrice",
+      "in": "query",
+      "required": false,
+      "description": "Minimum price in the site currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "maxPrice",
+      "in": "query",
+      "required": false,
+      "description": "Maximum price in the site currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "sold",
+      "in": "query",
+      "required": false,
+      "description": "true (default) = only sold listings; false = all completed listings (sold and unsold).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "summary",
+      "in": "query",
+      "required": false,
+      "description": "Add the analysis row per keyword (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only sales of the last N days (1-90).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Buying format (default all).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "auction",
+        "buyItNow",
+        "acceptsOffers"
+       ]
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "Item location relative to the site.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "default",
+        "domestic",
+        "worldwide"
+       ]
+      }
+     },
+     {
+      "name": "seller_country",
+      "in": "query",
+      "required": false,
+      "description": "Only items located in this country (2 letters: US, GB, DE, CN, JP...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "postal_code",
+      "in": "query",
+      "required": false,
+      "description": "Delivery postal code (shipping costs and distance sort).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "seller_type",
+      "in": "query",
+      "required": false,
+      "description": "Private or business sellers (EU sites).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "private",
+        "business"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "eBay category number (the 625 in ebay.com/b/Cameras/625).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aspects",
+      "in": "query",
+      "required": false,
+      "description": "Item specifics, as name=value separated by ; (e.g. Brand=Apple;Storage Capacity=128 GB).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "Only listings with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exact",
+      "in": "query",
+      "required": false,
+      "description": "Exact phrase match.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Words to leave out (comma-separated), e.g. case,box,broken.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "skip_other_models",
+      "in": "query",
+      "required": false,
+      "description": "Drop listings that name a different model than the one in the keyword (ps4 when you asked ps5).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "new_only",
+      "in": "query",
+      "required": false,
+      "description": "Only sales not sent to you before for the same keyword, site and filters (schedule it to monitor new sales).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Also open the item page of the first N listings (0-3): category path, item specifics, product ids, quantity sold, returns.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "raw",
+      "in": "query",
+      "required": false,
+      "description": "Add every text of the listing card (field raw).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aspectFilter (object), buyingFormat (string: all|auction|buyItNow|acceptsOffers), categoryId (string), condition (array), deltaMode (boolean), deltaStateKey (string), exactMatch (boolean), excludeKeywords (array), freeShippingOnly (boolean), includeDetails (boolean), includeRaw (boolean), includeSummary (boolean), itemLocation (string: default|domestic|worldwide), keywords (array), maxDetails (integer), maxItems (integer), maxPrice (integer), maxWaitSeconds (integer), minPrice (integer), postalCode (string), sellerCountry (string), sellerType (string: any|private|business), site (string: com|co.uk|de|fr|it|es|ca|com.au), skipOtherModels (boolean), soldOnly (boolean), soldWithinDays (integer), sort (string: endedRecently|priceHigh|priceLow|bestMatch|newlyListed|endingSoonest|distanceNearest)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_post",
+    "summary": "eBay Sold Listings (JSON body)",
+    "description": "eBay sold (or completed) listings by keyword on 13 eBay sites (com, co.uk, de, fr, it, es, ca, com.au, at, ch, ie, nl, pl): sold price and currency, sold date, condition, shipping, auction, buy-it-now or best offer (and whether the offer was accepted), bids, item location, seller, feedback and seller type, product id, link and full-size photo; optionally the item page (category path, item specifics, product ids, quantity sold, returns). Filters: condition, price, sort, buying format, seller country, item location, category, item specifics, free shipping, exact phrase, excluded words, last N days, only sales not sent before. Plus one free analysis row per keyword: recommended price with outliers left out, price range, confidence, sales per day, weekly median trend, auction vs fixed-price and new vs used medians, sell-through rate. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Sort order (default endedRecently).",
+          "enum": [
+           "endedRecently",
+           "priceHigh",
+           "priceLow",
+           "bestMatch",
+           "newlyListed",
+           "endingSoonest",
+           "distanceNearest"
+          ]
+         },
+         "minPrice": {
+          "type": "number",
+          "description": "Minimum price in the site currency."
+         },
+         "maxPrice": {
+          "type": "number",
+          "description": "Maximum price in the site currency."
+         },
+         "sold": {
+          "type": "boolean",
+          "description": "true (default) = only sold listings; false = all completed listings (sold and unsold)."
+         },
+         "summary": {
+          "type": "boolean",
+          "description": "Add the analysis row per keyword (default true)."
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only sales of the last N days (1-90)."
+         },
+         "format": {
+          "type": "string",
+          "description": "Buying format (default all).",
+          "enum": [
+           "all",
+           "auction",
+           "buyItNow",
+           "acceptsOffers"
+          ]
+         },
+         "location": {
+          "type": "string",
+          "description": "Item location relative to the site.",
+          "enum": [
+           "default",
+           "domestic",
+           "worldwide"
+          ]
+         },
+         "seller_country": {
+          "type": "string",
+          "description": "Only items located in this country (2 letters: US, GB, DE, CN, JP...)."
+         },
+         "postal_code": {
+          "type": "string",
+          "description": "Delivery postal code (shipping costs and distance sort)."
+         },
+         "seller_type": {
+          "type": "string",
+          "description": "Private or business sellers (EU sites).",
+          "enum": [
+           "private",
+           "business"
+          ]
+         },
+         "category": {
+          "type": "string",
+          "description": "eBay category number (the 625 in ebay.com/b/Cameras/625)."
+         },
+         "aspects": {
+          "type": "string",
+          "description": "Item specifics, as name=value separated by ; (e.g. Brand=Apple;Storage Capacity=128 GB)."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "Only listings with free shipping."
+         },
+         "exact": {
+          "type": "boolean",
+          "description": "Exact phrase match."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Words to leave out (comma-separated), e.g. case,box,broken."
+         },
+         "skip_other_models": {
+          "type": "boolean",
+          "description": "Drop listings that name a different model than the one in the keyword (ps4 when you asked ps5)."
+         },
+         "new_only": {
+          "type": "boolean",
+          "description": "Only sales not sent to you before for the same keyword, site and filters (schedule it to monitor new sales)."
+         },
+         "details": {
+          "type": "integer",
+          "description": "Also open the item page of the first N listings (0-3): category path, item specifics, product ids, quantity sold, returns."
+         },
+         "raw": {
+          "type": "boolean",
+          "description": "Add every text of the listing card (field raw)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aspectFilter": {
+            "type": "object"
+           },
+           "buyingFormat": {
+            "type": "string",
+            "enum": [
+             "all",
+             "auction",
+             "buyItNow",
+             "acceptsOffers"
+            ]
+           },
+           "categoryId": {
+            "type": "string"
+           },
+           "condition": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "deltaMode": {
+            "type": "boolean"
+           },
+           "deltaStateKey": {
+            "type": "string"
+           },
+           "exactMatch": {
+            "type": "boolean"
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "freeShippingOnly": {
+            "type": "boolean"
+           },
+           "includeDetails": {
+            "type": "boolean"
+           },
+           "includeRaw": {
+            "type": "boolean"
+           },
+           "includeSummary": {
+            "type": "boolean"
+           },
+           "itemLocation": {
+            "type": "string",
+            "enum": [
+             "default",
+             "domestic",
+             "worldwide"
+            ]
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxDetails": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxWaitSeconds": {
+            "type": "integer",
+            "minimum": 10
+           },
+           "minPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "postalCode": {
+            "type": "string"
+           },
+           "sellerCountry": {
+            "type": "string"
+           },
+           "sellerType": {
+            "type": "string",
+            "enum": [
+             "any",
+             "private",
+             "business"
+            ]
+           },
+           "site": {
+            "type": "string",
+            "enum": [
+             "com",
+             "co.uk",
+             "de",
+             "fr",
+             "it",
+             "es",
+             "ca",
+             "com.au",
+             "at",
+             "ch",
+             "ie",
+             "nl",
+             "pl"
+            ]
+           },
+           "skipOtherModels": {
+            "type": "boolean"
+           },
+           "soldOnly": {
+            "type": "boolean"
+           },
+           "soldWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "endedRecently",
+             "priceHigh",
+             "priceLow",
+             "bestMatch",
+             "newlyListed",
+             "endingSoonest",
+             "distanceNearest"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/sold": {
+   "get": {
+    "operationId": "ebay_sold_sold",
+    "summary": "Sold Listings",
+    "description": "eBay sold listings for keywords with final price, sale date, condition and link, newest first. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Sort order (default endedRecently).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "endedRecently",
+        "priceHigh",
+        "priceLow",
+        "bestMatch",
+        "newlyListed",
+        "endingSoonest",
+        "distanceNearest"
+       ]
+      }
+     },
+     {
+      "name": "minPrice",
+      "in": "query",
+      "required": false,
+      "description": "Minimum price in the site currency.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "maxPrice",
+      "in": "query",
+      "required": false,
+      "description": "Maximum price in the site currency.",
+      "schema": {
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_sold_post",
+    "summary": "Sold Listings (JSON body)",
+    "description": "eBay sold listings for keywords with final price, sale date, condition and link, newest first. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Sort order (default endedRecently).",
+          "enum": [
+           "endedRecently",
+           "priceHigh",
+           "priceLow",
+           "bestMatch",
+           "newlyListed",
+           "endingSoonest",
+           "distanceNearest"
+          ]
+         },
+         "minPrice": {
+          "type": "number",
+          "description": "Minimum price in the site currency."
+         },
+         "maxPrice": {
+          "type": "number",
+          "description": "Maximum price in the site currency."
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/price-summary": {
+   "get": {
+    "operationId": "ebay_sold_price_summary",
+    "summary": "Sold Price Summary",
+    "description": "What an item really sells for on eBay: the summary row per keyword (count, average, median, min and max sold price) plus the sold listings. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_price_summary_post",
+    "summary": "Sold Price Summary (JSON body)",
+    "description": "What an item really sells for on eBay: the summary row per keyword (count, average, median, min and max sold price) plus the sold listings. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/completed": {
+   "get": {
+    "operationId": "ebay_sold_completed",
+    "summary": "Completed Listings (sold and unsold)",
+    "description": "All completed eBay listings for keywords, sold and unsold, to see the sell-through rate. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_completed_post",
+    "summary": "Completed Listings (sold and unsold) (JSON body)",
+    "description": "All completed eBay listings for keywords, sold and unsold, to see the sell-through rate. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/recent-sales": {
+   "get": {
+    "operationId": "ebay_sold_recent_sales",
+    "summary": "Sales of the Last N Days",
+    "description": "Only the eBay sales of the last N days for keywords, newest first, with the price analysis. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only sales of the last N days (1-90).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 7
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_recent_sales_post",
+    "summary": "Sales of the Last N Days (JSON body)",
+    "description": "Only the eBay sales of the last N days for keywords, newest first, with the price analysis. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only sales of the last N days (1-90).",
+          "example": 7
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 10
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "days": 7,
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/new-sales": {
+   "get": {
+    "operationId": "ebay_sold_new_sales",
+    "summary": "New Sales Since Last Call (monitor)",
+    "description": "Only the eBay sales you have not received before for the same keyword, site and filters: schedule it and get only new sales, never charged twice. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only sales of the last N days (1-90).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_new_sales_post",
+    "summary": "New Sales Since Last Call (monitor) (JSON body)",
+    "description": "Only the eBay sales you have not received before for the same keyword, site and filters: schedule it and get only new sales, never charged twice. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only sales of the last N days (1-90)."
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/with-details": {
+   "get": {
+    "operationId": "ebay_sold_with_details",
+    "summary": "Sold Listings with Item Details",
+    "description": "Sold listings plus the item page of the first ones: category path, item specifics, product ids (GTIN, MPN), quantity sold and returns. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "lego 75192"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Also open the item page of the first N listings (0-3): category path, item specifics, product ids, quantity sold, returns.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_with_details_post",
+    "summary": "Sold Listings with Item Details (JSON body)",
+    "description": "Sold listings plus the item page of the first ones: category path, item specifics, product ids (GTIN, MPN), quantity sold and returns. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "lego 75192"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "details": {
+          "type": "integer",
+          "description": "Also open the item page of the first N listings (0-3): category path, item specifics, product ids, quantity sold, returns.",
+          "example": 2
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         }
+        },
+        "example": {
+         "keyword": "lego 75192",
+         "site": "de",
+         "details": 2
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/ebay-sold/price-analysis": {
+   "get": {
+    "operationId": "ebay_sold_price_analysis",
+    "summary": "Price Analysis (recommended price)",
+    "description": "Recommended price with outliers left out, price range, confidence, sales per day, weekly median trend, auction vs fixed-price and new vs used medians and the sell-through rate, plus the sold listings. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nintendo switch oled"
+     },
+     {
+      "name": "site",
+      "in": "query",
+      "required": false,
+      "description": "eBay site (default de).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "com",
+        "co.uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "com.au",
+        "at",
+        "ch",
+        "ie",
+        "nl",
+        "pl"
+       ]
+      },
+      "example": "de"
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Only sales of the last N days (1-90).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "recommendedPrice"
+    ]
+   },
+   "post": {
+    "operationId": "ebay_sold_price_analysis_post",
+    "summary": "Price Analysis (recommended price) (JSON body)",
+    "description": "Recommended price with outliers left out, price range, confidence, sales per day, weekly median trend, auction vs fixed-price and new vs used medians and the sell-through rate, plus the sold listings. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 3).",
+          "example": "nintendo switch oled"
+         },
+         "site": {
+          "type": "string",
+          "description": "eBay site (default de).",
+          "enum": [
+           "com",
+           "co.uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "com.au",
+           "at",
+           "ch",
+           "ie",
+           "nl",
+           "pl"
+          ],
+          "example": "de"
+         },
+         "condition": {
+          "type": "string",
+          "description": "Item condition: any (default), new, open_box, refurbished, used, for_parts; comma-separate several."
+         },
+         "days": {
+          "type": "integer",
+          "description": "Only sales of the last N days (1-90)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum listings per keyword (1-500, default 50). For more, send maxItems (up to 2,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+          "example": 50
+         }
+        },
+        "example": {
+         "keyword": "nintendo switch oled",
+         "site": "de",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "itemId": "407311659764",
+           "sold": true,
+           "title": "LEGO Star Wars UCS Millennium Falcon 75192",
+           "soldPrice": 455,
+           "currency": "USD",
+           "soldDate": "2026-10-25",
+           "condition": "Pre-owned",
+           "shippingCost": 603.69,
+           "shippingCurrency": "GBP",
+           "listingType": "buy_it_now",
+           "bids": null,
+           "itemLocation": "from United States",
+           "seller": "example-seller",
+           "sellerFeedback": "100% positive (248)",
+           "url": "https://www.ebay.co.uk/itm/407311659764",
+           "keyword": "lego 75192",
+           "site": "co.uk",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

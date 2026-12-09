@@ -1,0 +1,1560 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "YouTube Channel Info, Emails & Videos",
+  "version": "1.0.0",
+  "description": "Public data of YouTube channels by URL, @handle, channel ID, video URL or keyword search: name, subscribers, videos, total views, country, joined date, banner, description, links by network and the e-mails written in the description, links and the channel website; plus the channel videos, Shorts and live streams (newest with exact dates, popular or oldest).",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/youtube-channel": {
+   "get": {
+    "operationId": "youtube_channel",
+    "summary": "YouTube Channel Info, Emails & Videos",
+    "description": "Public data of YouTube channels by URL, @handle, channel ID, video URL or keyword search: name, subscribers, videos, total views, country, joined date, banner, description, links by network and the e-mails written in the description, links and the channel website; plus the channel videos, Shorts and live streams (newest with exact dates, popular or oldest). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@veritasium"
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Find channels by keyword (YouTube channel search). Comma-separate up to 3 keywords.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "perSearch",
+      "in": "query",
+      "required": false,
+      "description": "Channels per keyword (1-50, default 10).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "onlyWithEmail",
+      "in": "query",
+      "required": false,
+      "description": "Return only channels with an e-mail in the description or links (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "verifyEmails",
+      "in": "query",
+      "required": false,
+      "description": "Check each e-mail found with our email verifier (valid, invalid, catch_all, disposable, role) in emailChecks. Slower (a few seconds per e-mail).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "scanSite",
+      "in": "query",
+      "required": false,
+      "description": "Also read the e-mails on the channel website (home, /contact, /about). Slower.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "joinedFrom",
+      "in": "query",
+      "required": false,
+      "description": "Only channels created on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "joinedTo",
+      "in": "query",
+      "required": false,
+      "description": "Only channels created on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "videos",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many videos of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "shorts",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many Shorts of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "streams",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many live streams of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "With sort=newest: only videos published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "YouTube page language (hl), e.g. en, pt (default en).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "YouTube region (gl), two letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: channels (array), country (string), joinedDateFrom (string), joinedDateTo (string), language (string), maxResultStreams (integer), maxResults (integer), maxResultsPerQuery (integer), maxResultsShorts (integer), oldestPostDate (string), onlyChannelsWithEmail (boolean), scanLinkedWebsites (boolean), searchQueries (array), sortVideosBy (string: NEWEST|POPULAR|OLDEST), validateEmails (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_post",
+    "summary": "YouTube Channel Info, Emails & Videos (JSON body)",
+    "description": "Public data of YouTube channels by URL, @handle, channel ID, video URL or keyword search: name, subscribers, videos, total views, country, joined date, banner, description, links by network and the e-mails written in the description, links and the channel website; plus the channel videos, Shorts and live streams (newest with exact dates, popular or oldest). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@veritasium"
+         },
+         "search": {
+          "type": "string",
+          "description": "Find channels by keyword (YouTube channel search). Comma-separate up to 3 keywords."
+         },
+         "perSearch": {
+          "type": "integer",
+          "description": "Channels per keyword (1-50, default 10)."
+         },
+         "onlyWithEmail": {
+          "type": "boolean",
+          "description": "Return only channels with an e-mail in the description or links (default false)."
+         },
+         "verifyEmails": {
+          "type": "boolean",
+          "description": "Check each e-mail found with our email verifier (valid, invalid, catch_all, disposable, role) in emailChecks. Slower (a few seconds per e-mail)."
+         },
+         "scanSite": {
+          "type": "boolean",
+          "description": "Also read the e-mails on the channel website (home, /contact, /about). Slower."
+         },
+         "joinedFrom": {
+          "type": "string",
+          "description": "Only channels created on or after this date (YYYY-MM-DD)."
+         },
+         "joinedTo": {
+          "type": "string",
+          "description": "Only channels created on or before this date (YYYY-MM-DD)."
+         },
+         "videos": {
+          "type": "integer",
+          "description": "Also list this many videos of each channel (0-100, default 0)."
+         },
+         "shorts": {
+          "type": "integer",
+          "description": "Also list this many Shorts of each channel (0-100, default 0)."
+         },
+         "streams": {
+          "type": "integer",
+          "description": "Also list this many live streams of each channel (0-100, default 0)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest."
+         },
+         "since": {
+          "type": "string",
+          "description": "With sort=newest: only videos published on or after this date (YYYY-MM-DD)."
+         },
+         "language": {
+          "type": "string",
+          "description": "YouTube page language (hl), e.g. en, pt (default en)."
+         },
+         "country": {
+          "type": "string",
+          "description": "YouTube region (gl), two letters (default US)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "channels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "country": {
+            "type": "string"
+           },
+           "joinedDateFrom": {
+            "type": "string"
+           },
+           "joinedDateTo": {
+            "type": "string"
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxResultStreams": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+           },
+           "maxResultsPerQuery": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "maxResultsShorts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+           },
+           "oldestPostDate": {
+            "type": "string"
+           },
+           "onlyChannelsWithEmail": {
+            "type": "boolean"
+           },
+           "scanLinkedWebsites": {
+            "type": "boolean"
+           },
+           "searchQueries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "sortVideosBy": {
+            "type": "string",
+            "enum": [
+             "NEWEST",
+             "POPULAR",
+             "OLDEST"
+            ]
+           },
+           "validateEmails": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "channel": "@veritasium"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/channel": {
+   "get": {
+    "operationId": "youtube_channel_channel",
+    "summary": "Channel Info",
+    "description": "YouTube channel stats and the About tab: subscribers, views, videos, country, creation date, description, links and e-mails shown publicly. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@veritasium"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_channel_post",
+    "summary": "Channel Info (JSON body)",
+    "description": "YouTube channel stats and the About tab: subscribers, views, videos, country, creation date, description, links and e-mails shown publicly. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@veritasium"
+         }
+        },
+        "example": {
+         "channel": "@veritasium"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/emails": {
+   "get": {
+    "operationId": "youtube_channel_emails",
+    "summary": "Channels with Verified E-mails",
+    "description": "Only the YouTube channels that show an e-mail, each e-mail checked by our verifier (valid, invalid, catch_all, disposable, role). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@veritasium"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_emails_post",
+    "summary": "Channels with Verified E-mails (JSON body)",
+    "description": "Only the YouTube channels that show an e-mail, each e-mail checked by our verifier (valid, invalid, catch_all, disposable, role). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@veritasium"
+         }
+        },
+        "example": {
+         "channel": "@veritasium"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/videos": {
+   "get": {
+    "operationId": "youtube_channel_videos",
+    "summary": "Channel Videos",
+    "description": "The videos of YouTube channels, newest first with the exact publish time (or most popular, or oldest): title, duration, views, date, thumbnail. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@manualdomundo"
+     },
+     {
+      "name": "videos",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many videos of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "5"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "With sort=newest: only videos published on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "duration"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_videos_post",
+    "summary": "Channel Videos (JSON body)",
+    "description": "The videos of YouTube channels, newest first with the exact publish time (or most popular, or oldest): title, duration, views, date, thumbnail. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@manualdomundo"
+         },
+         "videos": {
+          "type": "integer",
+          "description": "Also list this many videos of each channel (0-100, default 0).",
+          "example": "5"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest."
+         },
+         "since": {
+          "type": "string",
+          "description": "With sort=newest: only videos published on or after this date (YYYY-MM-DD)."
+         }
+        },
+        "example": {
+         "channel": "@manualdomundo",
+         "videos": "5"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/shorts": {
+   "get": {
+    "operationId": "youtube_channel_shorts",
+    "summary": "Channel Shorts",
+    "description": "The Shorts of YouTube channels, newest first with the exact publish time: title, views, link and thumbnail. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@manualdomundo"
+     },
+     {
+      "name": "shorts",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many Shorts of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "5"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_shorts_post",
+    "summary": "Channel Shorts (JSON body)",
+    "description": "The Shorts of YouTube channels, newest first with the exact publish time: title, views, link and thumbnail. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@manualdomundo"
+         },
+         "shorts": {
+          "type": "integer",
+          "description": "Also list this many Shorts of each channel (0-100, default 0).",
+          "example": "5"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest."
+         }
+        },
+        "example": {
+         "channel": "@manualdomundo",
+         "shorts": "5"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/streams": {
+   "get": {
+    "operationId": "youtube_channel_streams",
+    "summary": "Channel Live Streams",
+    "description": "The live streams of YouTube channels (past and upcoming): title, duration, views, date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "channel",
+      "in": "query",
+      "required": true,
+      "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "@MrBeast"
+     },
+     {
+      "name": "streams",
+      "in": "query",
+      "required": false,
+      "description": "Also list this many live streams of each channel (0-100, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "3"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_streams_post",
+    "summary": "Channel Live Streams (JSON body)",
+    "description": "The live streams of YouTube channels (past and upcoming): title, duration, views, date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "channel"
+        ],
+        "properties": {
+         "channel": {
+          "type": "string",
+          "description": "Channel URLs, @handles, UC... ids or video URLs. Comma-separate several (max 20). Or use search.",
+          "example": "@MrBeast"
+         },
+         "streams": {
+          "type": "integer",
+          "description": "Also list this many live streams of each channel (0-100, default 0).",
+          "example": "3"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the videos: newest (default; the 15 newest uploads with exact publish time), popular or oldest."
+         }
+        },
+        "example": {
+         "channel": "@MrBeast",
+         "streams": "3"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-channel/search": {
+   "get": {
+    "operationId": "youtube_channel_search",
+    "summary": "Search Channels by Keyword",
+    "description": "Find YouTube channels by keyword and get their stats, links by network and the e-mails they show (optionally only channels with an e-mail, created in a date range). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "description": "Find channels by keyword (YouTube channel search). Comma-separate up to 3 keywords.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "science experiments"
+     },
+     {
+      "name": "perSearch",
+      "in": "query",
+      "required": false,
+      "description": "Channels per keyword (1-50, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "3"
+     },
+     {
+      "name": "onlyWithEmail",
+      "in": "query",
+      "required": false,
+      "description": "Return only channels with an e-mail in the description or links (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "joinedFrom",
+      "in": "query",
+      "required": false,
+      "description": "Only channels created on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "joinedTo",
+      "in": "query",
+      "required": false,
+      "description": "Only channels created on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_channel_search_post",
+    "summary": "Search Channels by Keyword (JSON body)",
+    "description": "Find YouTube channels by keyword and get their stats, links by network and the e-mails they show (optionally only channels with an e-mail, created in a date range). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "search"
+        ],
+        "properties": {
+         "search": {
+          "type": "string",
+          "description": "Find channels by keyword (YouTube channel search). Comma-separate up to 3 keywords.",
+          "example": "science experiments"
+         },
+         "perSearch": {
+          "type": "integer",
+          "description": "Channels per keyword (1-50, default 10).",
+          "example": "3"
+         },
+         "onlyWithEmail": {
+          "type": "boolean",
+          "description": "Return only channels with an e-mail in the description or links (default false)."
+         },
+         "joinedFrom": {
+          "type": "string",
+          "description": "Only channels created on or after this date (YYYY-MM-DD)."
+         },
+         "joinedTo": {
+          "type": "string",
+          "description": "Only channels created on or before this date (YYYY-MM-DD)."
+         }
+        },
+        "example": {
+         "search": "science experiments",
+         "perSearch": "3"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+           "channelName": "Veritasium",
+           "handle": "@veritasium",
+           "subscriberCount": 21500000,
+           "videoCount": 555,
+           "viewCount": 4794659331,
+           "country": "United States",
+           "joinedDate": "2010-07-21",
+           "emails": [
+            "contato@example.com"
+           ],
+           "hasHiddenBusinessEmail": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

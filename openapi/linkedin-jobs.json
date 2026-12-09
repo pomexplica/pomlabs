@@ -1,0 +1,1624 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "LinkedIn Jobs",
+  "version": "1.0.0",
+  "description": "LinkedIn job postings without login: title, company, location, posted date, salary (listed or parsed from the text), full description, seniority, employment type, applicants, the hiring-team poster and the direct apply link on the company ATS when it can be matched, plus company size, industry, website and followers. Filter by keywords, place, date, work type, salary, experience and more; optional AI analysis.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/linkedin-jobs": {
+   "get": {
+    "operationId": "linkedin_jobs",
+    "summary": "LinkedIn Jobs",
+    "description": "LinkedIn job postings without login: title, company, location, posted date, salary (listed or parsed from the text), full description, seniority, employment type, applicants, the hiring-team poster and the direct apply link on the company ATS when it can be matched, plus company size, industry, website and followers. Filter by keywords, place, date, work type, salary, experience and more; optional AI analysis.",
+    "parameters": [
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "description": "Job title or keywords. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "data engineer"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, region or country, e.g. San Francisco or United States. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "United States"
+     },
+     {
+      "name": "date",
+      "in": "query",
+      "required": false,
+      "description": "Posted within: past24Hours, pastWeek (default), pastMonth or anyTime.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "work_type",
+      "in": "query",
+      "required": false,
+      "description": "remote, hybrid or on-site. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contract",
+      "in": "query",
+      "required": false,
+      "description": "Full-time, Part-time, Contract, Temporary or Internship. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "experience",
+      "in": "query",
+      "required": false,
+      "description": "Internship, Entry level, Associate, Mid-Senior level, Director or Executive. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Only jobs of these companies: LinkedIn company URLs or slugs. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "title_exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs whose title has any of these words (e.g. senior, staff). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "salary",
+      "in": "query",
+      "required": false,
+      "description": "Only jobs that show a salary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "easy_apply",
+      "in": "query",
+      "required": false,
+      "description": "Only Easy Apply jobs.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "company_details",
+      "in": "query",
+      "required": false,
+      "description": "Add company size, industry, website, followers and offices (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "Add the AI analysis (skills, salary, work arrangement, seniority, taxonomies, hiring contact). Extra charge per job.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "description",
+      "in": "query",
+      "required": false,
+      "description": "Description format: text (default) or html.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Jobs to return (1-500, default 25). For more, send maxItems (up to 5,000): the first answer comes with nextCursor and the rest is read in pages with cursor.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Monitor name: with only_new, the next call with the same stateKey returns only jobs not seen before.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "With stateKey: return only jobs not returned before.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "aiEmploymentTypeFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs the AI reads as these types. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiExperienceLevelFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs the AI reads as these levels. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiLanguageFilter",
+      "in": "query",
+      "required": false,
+      "description": "ISO language codes the job requires. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiQuestions",
+      "in": "query",
+      "required": false,
+      "description": "Questions to answer from each description, e.g. Does it offer visa sponsorship? Adds aiAnswers and turns on the AI analysis. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiTaxonomiesExclusionFilter",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs in these categories. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiTaxonomiesFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs in these categories. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiTaxonomiesPrimaryFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs whose first category is one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aiVisaSponsorshipFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs the AI reads as sponsoring visas.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "aiWorkArrangementFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs the AI reads as these work arrangements. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "applicationsCountMax",
+      "in": "query",
+      "required": false,
+      "description": "Maximum applicants.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "applicationsCountMin",
+      "in": "query",
+      "required": false,
+      "description": "Minimum applicants.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "applyTypeExclude",
+      "in": "query",
+      "required": false,
+      "description": "EASY_APPLY or EXTERNAL. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "applyTypeInclude",
+      "in": "query",
+      "required": false,
+      "description": "EASY_APPLY or EXTERNAL. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "autoConvertToAiSearch",
+      "in": "query",
+      "required": false,
+      "description": "Read the search URL you paste and run it as a search (always on; accepted for compatibility).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "companyExclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs from companies whose name contains one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companyFollowersCountMax",
+      "in": "query",
+      "required": false,
+      "description": "LinkedIn followers.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "companyFollowersCountMin",
+      "in": "query",
+      "required": false,
+      "description": "LinkedIn followers.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "companyFoundedDateMax",
+      "in": "query",
+      "required": false,
+      "description": "Year.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "companyFoundedDateMin",
+      "in": "query",
+      "required": false,
+      "description": "Year.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "companyIds",
+      "in": "query",
+      "required": false,
+      "description": "Numeric company IDs: only their jobs. Also read from companyId. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companyInclude",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs from companies whose name contains one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companyIndustryExclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these company industries. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companyIndustryInclude",
+      "in": "query",
+      "required": false,
+      "description": "Needs the company page; read automatically. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companyOrganizationTypeInclude",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs from companies of these types (needs the company page; read automatically). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "companySizeMax",
+      "in": "query",
+      "required": false,
+      "description": "Maximum employees on LinkedIn.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "companySizeMin",
+      "in": "query",
+      "required": false,
+      "description": "Minimum employees on LinkedIn.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "datePostedAfter",
+      "in": "query",
+      "required": false,
+      "description": "YYYY-MM-DD. Jobs posted before are left out and not charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "directApply",
+      "in": "query",
+      "required": false,
+      "description": "Drop Easy Apply jobs and keep the ones that apply on the company's own page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "distance",
+      "in": "query",
+      "required": false,
+      "description": "Radius around the location.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "easyApply",
+      "in": "query",
+      "required": false,
+      "description": "Only jobs you apply to inside LinkedIn.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "excludeATSDuplicate",
+      "in": "query",
+      "required": false,
+      "description": "Drop a job posted twice by the same company with the same title and place.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "excludeRecruitingAgencies",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs from companies that look like staffing or recruiting agencies.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "findApplyUrl",
+      "in": "query",
+      "required": false,
+      "description": "On: tries to match each job to the company's own careers page (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee) and returns applyUrl. Not matched: applyUrl is empty. Not charged extra.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "geoId",
+      "in": "query",
+      "required": false,
+      "description": "LinkedIn place ID, used instead of the location text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "industry",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs whose industry contains one of these words, e.g. Software Development. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobDescriptionExclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs whose description has one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobDescriptionInclude",
+      "in": "query",
+      "required": false,
+      "description": "Words or phrases the description needs (any of them). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobDescriptionIncludeMode",
+      "in": "query",
+      "required": false,
+      "description": "With several words in jobDescriptionInclude: any of them, or all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobIndustryExclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs in these industries. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "jobIndustryInclude",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs in these industries. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keywordMatchScoreMin",
+      "in": "query",
+      "required": false,
+      "description": "Minimum percent of resumeKeywords found in the description.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limitPerSource",
+      "in": "query",
+      "required": false,
+      "description": "Jobs to take from each search.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "locationExclusionSearch",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs whose location text contains one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "maxRowsPerUrl",
+      "in": "query",
+      "required": false,
+      "description": "Jobs to take from each search URL.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "noDirectApply",
+      "in": "query",
+      "required": false,
+      "description": "Drop Easy Apply jobs.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "organizationSizeFilter",
+      "in": "query",
+      "required": false,
+      "description": "Ranges such as 51-200, 1,001-5,000. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "organizationSlugExclusionFilter",
+      "in": "query",
+      "required": false,
+      "description": "Drop these LinkedIn company slugs. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "organizationSlugFilter",
+      "in": "query",
+      "required": false,
+      "description": "Keep only these LinkedIn company slugs. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "populateAiRemoteLocation",
+      "in": "query",
+      "required": false,
+      "description": "Add the AI's read of where remote work is allowed.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "populateAiRemoteLocationDerived",
+      "in": "query",
+      "required": false,
+      "description": "Same, derived.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "requireRecruiterProfile",
+      "in": "query",
+      "required": false,
+      "description": "Keep only jobs that show the person who posted them.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "requireSalaryInfo",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs that post a salary range.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "resumeKeywords",
+      "in": "query",
+      "required": false,
+      "description": "Words from your resume. Each job gets matchedKeywords, unmatchedKeywords and keywordMatchScorePercentage. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "salaryBase",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs whose posted salary tops out below this (per year).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "saveOnlyMatchingJobs",
+      "in": "query",
+      "required": false,
+      "description": "Keep only jobs that contain at least one resume keyword.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skipJobId",
+      "in": "query",
+      "required": false,
+      "description": "Job IDs you already have. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "splitByLocation",
+      "in": "query",
+      "required": false,
+      "description": "Run the search per posting window (past day, week, month) to go past the 450-jobs cap of one search.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "splitCountry",
+      "in": "query",
+      "required": false,
+      "description": "Same split as splitByLocation, for country-wide searches.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "subLocationExclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop jobs whose location text contains one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "subLocationInclude",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs whose location text contains one of these. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "titleInclude",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs whose title contains one of these words. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "under10Applicants",
+      "in": "query",
+      "required": false,
+      "description": "Keep jobs that show fewer than 10 applicants (read from the job).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "urlParam",
+      "in": "query",
+      "required": false,
+      "description": "Extra search parameters such as f_TPR=r86400&distance=25.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "urlPath",
+      "in": "query",
+      "required": false,
+      "description": "A LinkedIn jobs search URL or its /jobs/search/... path.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "urls",
+      "in": "query",
+      "required": false,
+      "description": "Paste linkedin.com/jobs/search URLs (filters inside are used) or linkedin.com/jobs/view URLs for one job. Also read from startUrls. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiEmploymentTypeFilter (array), aiExperienceLevelFilter (array), aiLanguageFilter (array), aiQuestions (array), aiTaxonomiesExclusionFilter (array), aiTaxonomiesFilter (array), aiTaxonomiesPrimaryFilter (array), aiVisaSponsorshipFilter (boolean), aiWorkArrangementFilter (array), applicationsCountMax (integer), applicationsCountMin (integer), applyTypeExclude (array), applyTypeInclude (array), autoConvertToAiSearch (boolean), companyExclude (array), companyFollowersCountMax (integer), companyFollowersCountMin (integer), companyFoundedDateMax (integer), companyFoundedDateMin (integer), companyIds (array), companyInclude (array), companyIndustryExclude (array), companyIndustryInclude (array), companyOrganizationTypeInclude (array), companySizeMax (integer), companySizeMin (integer), companyUrls (array), contractTypes (array), datePosted (string: anyTime|past24Hours|pastWeek|pastMonth), datePostedAfter (string), descriptionType (string: text|html), directApply (boolean), distance (integer), easyApply (boolean), excludeATSDuplicate (boolean), excludeRecruitingAgencies (boolean), experienceLevels (array), findApplyUrl (boolean), geoId (string), industry (array), jobDescriptionExclude (array), jobDescriptionInclude (array), jobDescriptionIncludeMode (string: any|all), jobIndustryExclude (array), jobIndustryInclude (array), keywordMatchScoreMin (integer), keywords (array), limitPerSource (integer), location (array), locationExclusionSearch (array), maxItems (integer), maxRowsPerUrl (integer), noDirectApply (boolean), onlyNew (boolean), organizationSizeFilter (array), organizationSlugExclusionFilter (array), organizationSlugFilter (array), populateAiRemoteLocation (boolean), populateAiRemoteLocationDerived (boolean), requireRecruiterProfile (boolean), requireSalaryInfo (boolean), resumeKeywords (array), salaryBase (integer), saveOnlyMatchingJobs (boolean), scrapeCompany (boolean), skipJobId (array), splitByLocation (boolean), splitCountry (boolean), stateKey (string), subLocationExclude (array), subLocationInclude (array), titleExclude (array), titleInclude (array), under10Applicants (boolean), urlParam (string), urlPath (string), urls (array), useAiJobDescriptionParsing (boolean), workTypes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "id": "4012345678",
+           "title": "Senior Data Engineer",
+           "companyName": "Example Corp",
+           "location": "San Francisco, CA",
+           "postedAt": "2026-12-05",
+           "salaryInfo": [
+            "$150,000",
+            "$190,000"
+           ],
+           "applyUrl": "https://boards.greenhouse.io/example/jobs/1234567",
+           "applyUrlSource": "greenhouse",
+           "employmentType": "Full-time",
+           "seniorityLevel": "Mid-Senior level",
+           "companyEmployeesCount": 5200,
+           "companyIndustry": "Software Development"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_jobs_post",
+    "summary": "LinkedIn Jobs (JSON body)",
+    "description": "LinkedIn job postings without login: title, company, location, posted date, salary (listed or parsed from the text), full description, seniority, employment type, applicants, the hiring-team poster and the direct apply link on the company ATS when it can be matched, plus company size, industry, website and followers. Filter by keywords, place, date, work type, salary, experience and more; optional AI analysis. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "keywords": {
+          "type": "string",
+          "description": "Job title or keywords. Comma-separate several (max 10).",
+          "example": "data engineer"
+         },
+         "location": {
+          "type": "string",
+          "description": "City, region or country, e.g. San Francisco or United States. Comma-separate several (max 10).",
+          "example": "United States"
+         },
+         "date": {
+          "type": "string",
+          "description": "Posted within: past24Hours, pastWeek (default), pastMonth or anyTime."
+         },
+         "work_type": {
+          "type": "string",
+          "description": "remote, hybrid or on-site. Comma-separate several."
+         },
+         "contract": {
+          "type": "string",
+          "description": "Full-time, Part-time, Contract, Temporary or Internship. Comma-separate several."
+         },
+         "experience": {
+          "type": "string",
+          "description": "Internship, Entry level, Associate, Mid-Senior level, Director or Executive. Comma-separate several."
+         },
+         "company": {
+          "type": "string",
+          "description": "Only jobs of these companies: LinkedIn company URLs or slugs. Comma-separate several (max 10)."
+         },
+         "title_exclude": {
+          "type": "string",
+          "description": "Drop jobs whose title has any of these words (e.g. senior, staff). Comma-separate several."
+         },
+         "salary": {
+          "type": "boolean",
+          "description": "Only jobs that show a salary."
+         },
+         "easy_apply": {
+          "type": "boolean",
+          "description": "Only Easy Apply jobs."
+         },
+         "company_details": {
+          "type": "boolean",
+          "description": "Add company size, industry, website, followers and offices (default true)."
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "Add the AI analysis (skills, salary, work arrangement, seniority, taxonomies, hiring contact). Extra charge per job."
+         },
+         "description": {
+          "type": "string",
+          "description": "Description format: text (default) or html."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Jobs to return (1-500, default 25). For more, send maxItems (up to 5,000): the first answer comes with nextCursor and the rest is read in pages with cursor."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Monitor name: with only_new, the next call with the same stateKey returns only jobs not seen before."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "With stateKey: return only jobs not returned before."
+         },
+         "aiEmploymentTypeFilter": {
+          "type": "string",
+          "description": "Keep jobs the AI reads as these types. Comma-separate several."
+         },
+         "aiExperienceLevelFilter": {
+          "type": "string",
+          "description": "Keep jobs the AI reads as these levels. Comma-separate several."
+         },
+         "aiLanguageFilter": {
+          "type": "string",
+          "description": "ISO language codes the job requires. Comma-separate several."
+         },
+         "aiQuestions": {
+          "type": "string",
+          "description": "Questions to answer from each description, e.g. Does it offer visa sponsorship? Adds aiAnswers and turns on the AI analysis. Comma-separate several."
+         },
+         "aiTaxonomiesExclusionFilter": {
+          "type": "string",
+          "description": "Drop jobs in these categories. Comma-separate several."
+         },
+         "aiTaxonomiesFilter": {
+          "type": "string",
+          "description": "Keep jobs in these categories. Comma-separate several."
+         },
+         "aiTaxonomiesPrimaryFilter": {
+          "type": "string",
+          "description": "Keep jobs whose first category is one of these. Comma-separate several."
+         },
+         "aiVisaSponsorshipFilter": {
+          "type": "boolean",
+          "description": "Keep jobs the AI reads as sponsoring visas."
+         },
+         "aiWorkArrangementFilter": {
+          "type": "string",
+          "description": "Keep jobs the AI reads as these work arrangements. Comma-separate several."
+         },
+         "applicationsCountMax": {
+          "type": "integer",
+          "description": "Maximum applicants."
+         },
+         "applicationsCountMin": {
+          "type": "integer",
+          "description": "Minimum applicants."
+         },
+         "applyTypeExclude": {
+          "type": "string",
+          "description": "EASY_APPLY or EXTERNAL. Comma-separate several."
+         },
+         "applyTypeInclude": {
+          "type": "string",
+          "description": "EASY_APPLY or EXTERNAL. Comma-separate several."
+         },
+         "autoConvertToAiSearch": {
+          "type": "boolean",
+          "description": "Read the search URL you paste and run it as a search (always on; accepted for compatibility)."
+         },
+         "companyExclude": {
+          "type": "string",
+          "description": "Drop jobs from companies whose name contains one of these. Comma-separate several."
+         },
+         "companyFollowersCountMax": {
+          "type": "integer",
+          "description": "LinkedIn followers."
+         },
+         "companyFollowersCountMin": {
+          "type": "integer",
+          "description": "LinkedIn followers."
+         },
+         "companyFoundedDateMax": {
+          "type": "integer",
+          "description": "Year."
+         },
+         "companyFoundedDateMin": {
+          "type": "integer",
+          "description": "Year."
+         },
+         "companyIds": {
+          "type": "string",
+          "description": "Numeric company IDs: only their jobs. Also read from companyId. Comma-separate several."
+         },
+         "companyInclude": {
+          "type": "string",
+          "description": "Keep jobs from companies whose name contains one of these. Comma-separate several."
+         },
+         "companyIndustryExclude": {
+          "type": "string",
+          "description": "Drop these company industries. Comma-separate several."
+         },
+         "companyIndustryInclude": {
+          "type": "string",
+          "description": "Needs the company page; read automatically. Comma-separate several."
+         },
+         "companyOrganizationTypeInclude": {
+          "type": "string",
+          "description": "Keep jobs from companies of these types (needs the company page; read automatically). Comma-separate several."
+         },
+         "companySizeMax": {
+          "type": "integer",
+          "description": "Maximum employees on LinkedIn."
+         },
+         "companySizeMin": {
+          "type": "integer",
+          "description": "Minimum employees on LinkedIn."
+         },
+         "datePostedAfter": {
+          "type": "string",
+          "description": "YYYY-MM-DD. Jobs posted before are left out and not charged."
+         },
+         "directApply": {
+          "type": "boolean",
+          "description": "Drop Easy Apply jobs and keep the ones that apply on the company's own page."
+         },
+         "distance": {
+          "type": "integer",
+          "description": "Radius around the location."
+         },
+         "easyApply": {
+          "type": "boolean",
+          "description": "Only jobs you apply to inside LinkedIn."
+         },
+         "excludeATSDuplicate": {
+          "type": "boolean",
+          "description": "Drop a job posted twice by the same company with the same title and place."
+         },
+         "excludeRecruitingAgencies": {
+          "type": "boolean",
+          "description": "Drop jobs from companies that look like staffing or recruiting agencies."
+         },
+         "findApplyUrl": {
+          "type": "boolean",
+          "description": "On: tries to match each job to the company's own careers page (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee) and returns applyUrl. Not matched: applyUrl is empty. Not charged extra."
+         },
+         "geoId": {
+          "type": "string",
+          "description": "LinkedIn place ID, used instead of the location text."
+         },
+         "industry": {
+          "type": "string",
+          "description": "Keep jobs whose industry contains one of these words, e.g. Software Development. Comma-separate several."
+         },
+         "jobDescriptionExclude": {
+          "type": "string",
+          "description": "Drop jobs whose description has one of these. Comma-separate several."
+         },
+         "jobDescriptionInclude": {
+          "type": "string",
+          "description": "Words or phrases the description needs (any of them). Comma-separate several."
+         },
+         "jobDescriptionIncludeMode": {
+          "type": "string",
+          "description": "With several words in jobDescriptionInclude: any of them, or all."
+         },
+         "jobIndustryExclude": {
+          "type": "string",
+          "description": "Drop jobs in these industries. Comma-separate several."
+         },
+         "jobIndustryInclude": {
+          "type": "string",
+          "description": "Keep jobs in these industries. Comma-separate several."
+         },
+         "keywordMatchScoreMin": {
+          "type": "integer",
+          "description": "Minimum percent of resumeKeywords found in the description."
+         },
+         "limitPerSource": {
+          "type": "integer",
+          "description": "Jobs to take from each search."
+         },
+         "locationExclusionSearch": {
+          "type": "string",
+          "description": "Drop jobs whose location text contains one of these. Comma-separate several."
+         },
+         "maxRowsPerUrl": {
+          "type": "integer",
+          "description": "Jobs to take from each search URL."
+         },
+         "noDirectApply": {
+          "type": "boolean",
+          "description": "Drop Easy Apply jobs."
+         },
+         "organizationSizeFilter": {
+          "type": "string",
+          "description": "Ranges such as 51-200, 1,001-5,000. Comma-separate several."
+         },
+         "organizationSlugExclusionFilter": {
+          "type": "string",
+          "description": "Drop these LinkedIn company slugs. Comma-separate several."
+         },
+         "organizationSlugFilter": {
+          "type": "string",
+          "description": "Keep only these LinkedIn company slugs. Comma-separate several."
+         },
+         "populateAiRemoteLocation": {
+          "type": "boolean",
+          "description": "Add the AI's read of where remote work is allowed."
+         },
+         "populateAiRemoteLocationDerived": {
+          "type": "boolean",
+          "description": "Same, derived."
+         },
+         "requireRecruiterProfile": {
+          "type": "boolean",
+          "description": "Keep only jobs that show the person who posted them."
+         },
+         "requireSalaryInfo": {
+          "type": "boolean",
+          "description": "Keep jobs that post a salary range."
+         },
+         "resumeKeywords": {
+          "type": "string",
+          "description": "Words from your resume. Each job gets matchedKeywords, unmatchedKeywords and keywordMatchScorePercentage. Comma-separate several."
+         },
+         "salaryBase": {
+          "type": "integer",
+          "description": "Drop jobs whose posted salary tops out below this (per year)."
+         },
+         "saveOnlyMatchingJobs": {
+          "type": "boolean",
+          "description": "Keep only jobs that contain at least one resume keyword."
+         },
+         "skipJobId": {
+          "type": "string",
+          "description": "Job IDs you already have. Comma-separate several."
+         },
+         "splitByLocation": {
+          "type": "boolean",
+          "description": "Run the search per posting window (past day, week, month) to go past the 450-jobs cap of one search."
+         },
+         "splitCountry": {
+          "type": "boolean",
+          "description": "Same split as splitByLocation, for country-wide searches."
+         },
+         "subLocationExclude": {
+          "type": "string",
+          "description": "Drop jobs whose location text contains one of these. Comma-separate several."
+         },
+         "subLocationInclude": {
+          "type": "string",
+          "description": "Keep jobs whose location text contains one of these. Comma-separate several."
+         },
+         "titleInclude": {
+          "type": "string",
+          "description": "Keep jobs whose title contains one of these words. Comma-separate several."
+         },
+         "under10Applicants": {
+          "type": "boolean",
+          "description": "Keep jobs that show fewer than 10 applicants (read from the job)."
+         },
+         "urlParam": {
+          "type": "string",
+          "description": "Extra search parameters such as f_TPR=r86400&distance=25."
+         },
+         "urlPath": {
+          "type": "string",
+          "description": "A LinkedIn jobs search URL or its /jobs/search/... path."
+         },
+         "urls": {
+          "type": "string",
+          "description": "Paste linkedin.com/jobs/search URLs (filters inside are used) or linkedin.com/jobs/view URLs for one job. Also read from startUrls. Comma-separate several."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiEmploymentTypeFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiExperienceLevelFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiLanguageFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiQuestions": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiTaxonomiesExclusionFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiTaxonomiesFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiTaxonomiesPrimaryFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiVisaSponsorshipFilter": {
+            "type": "boolean"
+           },
+           "aiWorkArrangementFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "applicationsCountMax": {
+            "type": "integer"
+           },
+           "applicationsCountMin": {
+            "type": "integer"
+           },
+           "applyTypeExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "applyTypeInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "autoConvertToAiSearch": {
+            "type": "boolean"
+           },
+           "companyExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyFollowersCountMax": {
+            "type": "integer"
+           },
+           "companyFollowersCountMin": {
+            "type": "integer"
+           },
+           "companyFoundedDateMax": {
+            "type": "integer"
+           },
+           "companyFoundedDateMin": {
+            "type": "integer"
+           },
+           "companyIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyIndustryExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyIndustryInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyOrganizationTypeInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companySizeMax": {
+            "type": "integer"
+           },
+           "companySizeMin": {
+            "type": "integer"
+           },
+           "companyUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "datePosted": {
+            "type": "string",
+            "enum": [
+             "anyTime",
+             "past24Hours",
+             "pastWeek",
+             "pastMonth"
+            ]
+           },
+           "datePostedAfter": {
+            "type": "string"
+           },
+           "descriptionType": {
+            "type": "string",
+            "enum": [
+             "text",
+             "html"
+            ]
+           },
+           "directApply": {
+            "type": "boolean"
+           },
+           "distance": {
+            "type": "integer"
+           },
+           "easyApply": {
+            "type": "boolean"
+           },
+           "excludeATSDuplicate": {
+            "type": "boolean"
+           },
+           "excludeRecruitingAgencies": {
+            "type": "boolean"
+           },
+           "experienceLevels": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "findApplyUrl": {
+            "type": "boolean"
+           },
+           "geoId": {
+            "type": "string"
+           },
+           "industry": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobDescriptionExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobDescriptionInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobDescriptionIncludeMode": {
+            "type": "string",
+            "enum": [
+             "any",
+             "all"
+            ]
+           },
+           "jobIndustryExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobIndustryInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keywordMatchScoreMin": {
+            "type": "integer"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "limitPerSource": {
+            "type": "integer"
+           },
+           "location": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "locationExclusionSearch": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "maxRowsPerUrl": {
+            "type": "integer"
+           },
+           "noDirectApply": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "organizationSizeFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "organizationSlugExclusionFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "organizationSlugFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "populateAiRemoteLocation": {
+            "type": "boolean"
+           },
+           "populateAiRemoteLocationDerived": {
+            "type": "boolean"
+           },
+           "requireRecruiterProfile": {
+            "type": "boolean"
+           },
+           "requireSalaryInfo": {
+            "type": "boolean"
+           },
+           "resumeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "salaryBase": {
+            "type": "integer"
+           },
+           "saveOnlyMatchingJobs": {
+            "type": "boolean"
+           },
+           "scrapeCompany": {
+            "type": "boolean"
+           },
+           "skipJobId": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "splitByLocation": {
+            "type": "boolean"
+           },
+           "splitCountry": {
+            "type": "boolean"
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "subLocationExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "subLocationInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "titleExclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "titleInclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "under10Applicants": {
+            "type": "boolean"
+           },
+           "urlParam": {
+            "type": "string"
+           },
+           "urlPath": {
+            "type": "string"
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "useAiJobDescriptionParsing": {
+            "type": "boolean"
+           },
+           "workTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "keywords": "data engineer",
+         "location": "United States"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "id": "4012345678",
+           "title": "Senior Data Engineer",
+           "companyName": "Example Corp",
+           "location": "San Francisco, CA",
+           "postedAt": "2026-12-05",
+           "salaryInfo": [
+            "$150,000",
+            "$190,000"
+           ],
+           "applyUrl": "https://boards.greenhouse.io/example/jobs/1234567",
+           "applyUrlSource": "greenhouse",
+           "employmentType": "Full-time",
+           "seniorityLevel": "Mid-Senior level",
+           "companyEmployeesCount": 5200,
+           "companyIndustry": "Software Development"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

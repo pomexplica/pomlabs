@@ -1,0 +1,1505 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Semrush Domain Overview",
+  "version": "1.0.0",
+  "description": "Semrush figures of any domain from its public overview page: Authority Score, visits and monthly change, traffic sources, countries, devices, organic and paid search traffic, top keywords, backlinks and referring domains, AI assistant referrals and competitors. Also top websites rankings, competitor comparison, Moz Domain Authority, on-page SEO audit and AI reading. Keyword research too (mode=keyword): volume, difficulty, CPC, intent, 12-month trend, volume by country, variations, questions, topic clusters and the search results page. Backlink profile too (mode=backlinks): totals, follow and nofollow, top anchors, most linked pages, top backlinks, referring domains by country, zone and Authority Score, backlink competitors and monthly history. No Semrush account needed.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/semrush": {
+   "get": {
+    "operationId": "semrush",
+    "summary": "Semrush Domain Overview",
+    "description": "Semrush figures of any domain from its public overview page: Authority Score, visits and monthly change, traffic sources, countries, devices, organic and paid search traffic, top keywords, backlinks and referring domains, AI assistant referrals and competitors. Also top websites rankings, competitor comparison, Moz Domain Authority, on-page SEO audit and AI reading. Keyword research too (mode=keyword): volume, difficulty, CPC, intent, 12-month trend, volume by country, variations, questions, topic clusters and the search results page. Backlink profile too (mode=backlinks): totals, follow and nofollow, top anchors, most linked pages, top backlinks, referring domains by country, zone and Authority Score, backlink competitors and monthly history. No Semrush account needed.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "canva.com"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "overview: figures of your domains (default). keyword: keyword research for your keywords. backlinks: backlink profile of your domains. top: the most visited websites by country and industry.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "overview",
+        "keyword",
+        "backlinks",
+        "top"
+       ]
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "mode=keyword: keywords, comma-separated (max 100). Giving only keyword selects this mode.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "coffee maker"
+     },
+     {
+      "name": "database",
+      "in": "query",
+      "required": false,
+      "description": "mode=keyword: country database, 2 letters (default 'us').",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "root",
+      "in": "query",
+      "required": false,
+      "description": "Read the root domain when a subdomain has no page (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "competitors",
+      "in": "query",
+      "required": false,
+      "description": "Add the figures of each competitor listed for the domain.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "landscape",
+      "in": "query",
+      "required": false,
+      "description": "Return a full row for each competitor of your domain too.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_competitors",
+      "in": "query",
+      "required": false,
+      "description": "landscape: competitors per domain (1-7).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "compare",
+      "in": "query",
+      "required": false,
+      "description": "Add a free row ranking your domains by visits, authority, search and AI traffic.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "moz",
+      "in": "query",
+      "required": false,
+      "description": "Add Moz Domain Authority, spam score, linking root domains, top pages and top linking domains.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "audit",
+      "in": "query",
+      "required": false,
+      "description": "Add an on-page SEO audit of the home page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "Add an AI competitive reading of the figures.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "monitor",
+      "in": "query",
+      "required": false,
+      "description": "Name of a monitor: each call compares with the previous one under the same name.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_changed",
+      "in": "query",
+      "required": false,
+      "description": "Return only domains whose figures changed since the last call of this monitor.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "history",
+      "in": "query",
+      "required": false,
+      "description": "Include the monthly visits history (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: 'global' or 2-letter country codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "global"
+     },
+     {
+      "name": "industry",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: 'all' or industry slugs, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_top",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: websites per ranking (1-100).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_visits",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: only websites with at least this many visits.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum rows in total.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: compareDomains (boolean), competitorLandscape (boolean), database (string), domains (array), excludeEmptyFields (boolean), includeAiInsights (boolean), includeCompetitorDetails (boolean), includeHistory (boolean), includeMozMetrics (boolean), includeSeoAudit (boolean), keywords (array), maxItems (integer), maxLandscapeCompetitors (integer), maxTopSites (integer), minVisits (integer), mode (string: domainOverview|keywordOverview|backlinks|topWebsites), monitorName (string), onlyChanged (boolean), startUrls (array), topCountry (string), topIndustry (string), urlsFromFile (string), useRootDomain (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "semrush_post",
+    "summary": "Semrush Domain Overview (JSON body)",
+    "description": "Semrush figures of any domain from its public overview page: Authority Score, visits and monthly change, traffic sources, countries, devices, organic and paid search traffic, top keywords, backlinks and referring domains, AI assistant referrals and competitors. Also top websites rankings, competitor comparison, Moz Domain Authority, on-page SEO audit and AI reading. Keyword research too (mode=keyword): volume, difficulty, CPC, intent, 12-month trend, volume by country, variations, questions, topic clusters and the search results page. Backlink profile too (mode=backlinks): totals, follow and nofollow, top anchors, most linked pages, top backlinks, referring domains by country, zone and Authority Score, backlink competitors and monthly history. No Semrush account needed. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+          "example": "canva.com"
+         },
+         "mode": {
+          "type": "string",
+          "description": "overview: figures of your domains (default). keyword: keyword research for your keywords. backlinks: backlink profile of your domains. top: the most visited websites by country and industry.",
+          "enum": [
+           "overview",
+           "keyword",
+           "backlinks",
+           "top"
+          ]
+         },
+         "keyword": {
+          "type": "string",
+          "description": "mode=keyword: keywords, comma-separated (max 100). Giving only keyword selects this mode.",
+          "example": "coffee maker"
+         },
+         "database": {
+          "type": "string",
+          "description": "mode=keyword: country database, 2 letters (default 'us')."
+         },
+         "root": {
+          "type": "boolean",
+          "description": "Read the root domain when a subdomain has no page (default true)."
+         },
+         "competitors": {
+          "type": "boolean",
+          "description": "Add the figures of each competitor listed for the domain."
+         },
+         "landscape": {
+          "type": "boolean",
+          "description": "Return a full row for each competitor of your domain too."
+         },
+         "max_competitors": {
+          "type": "integer",
+          "description": "landscape: competitors per domain (1-7)."
+         },
+         "compare": {
+          "type": "boolean",
+          "description": "Add a free row ranking your domains by visits, authority, search and AI traffic."
+         },
+         "moz": {
+          "type": "boolean",
+          "description": "Add Moz Domain Authority, spam score, linking root domains, top pages and top linking domains."
+         },
+         "audit": {
+          "type": "boolean",
+          "description": "Add an on-page SEO audit of the home page."
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "Add an AI competitive reading of the figures."
+         },
+         "monitor": {
+          "type": "string",
+          "description": "Name of a monitor: each call compares with the previous one under the same name."
+         },
+         "only_changed": {
+          "type": "boolean",
+          "description": "Return only domains whose figures changed since the last call of this monitor."
+         },
+         "history": {
+          "type": "boolean",
+          "description": "Include the monthly visits history (default true)."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "country": {
+          "type": "string",
+          "description": "mode=top: 'global' or 2-letter country codes, comma-separated.",
+          "example": "global"
+         },
+         "industry": {
+          "type": "string",
+          "description": "mode=top: 'all' or industry slugs, comma-separated."
+         },
+         "max_top": {
+          "type": "integer",
+          "description": "mode=top: websites per ranking (1-100)."
+         },
+         "min_visits": {
+          "type": "integer",
+          "description": "mode=top: only websites with at least this many visits."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum rows in total."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "compareDomains": {
+            "type": "boolean"
+           },
+           "competitorLandscape": {
+            "type": "boolean"
+           },
+           "database": {
+            "type": "string"
+           },
+           "domains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "includeAiInsights": {
+            "type": "boolean"
+           },
+           "includeCompetitorDetails": {
+            "type": "boolean"
+           },
+           "includeHistory": {
+            "type": "boolean"
+           },
+           "includeMozMetrics": {
+            "type": "boolean"
+           },
+           "includeSeoAudit": {
+            "type": "boolean"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxLandscapeCompetitors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+           },
+           "maxTopSites": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "minVisits": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "domainOverview",
+             "keywordOverview",
+             "backlinks",
+             "topWebsites"
+            ]
+           },
+           "monitorName": {
+            "type": "string"
+           },
+           "onlyChanged": {
+            "type": "boolean"
+           },
+           "startUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "topCountry": {
+            "type": "string"
+           },
+           "topIndustry": {
+            "type": "string"
+           },
+           "urlsFromFile": {
+            "type": "string"
+           },
+           "useRootDomain": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "domain": "canva.com",
+         "keyword": "coffee maker",
+         "country": "global"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/semrush/overview": {
+   "get": {
+    "operationId": "semrush_overview",
+    "summary": "Domain Overview",
+    "description": "Authority Score, visits and monthly change, traffic sources, countries, search traffic, top keywords, backlinks and competitors of your domains.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "canva.com"
+     },
+     {
+      "name": "history",
+      "in": "query",
+      "required": false,
+      "description": "Include the monthly visits history (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "root",
+      "in": "query",
+      "required": false,
+      "description": "Read the root domain when a subdomain has no page (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "authorityScore"
+    ]
+   },
+   "post": {
+    "operationId": "semrush_overview_post",
+    "summary": "Domain Overview (JSON body)",
+    "description": "Authority Score, visits and monthly change, traffic sources, countries, search traffic, top keywords, backlinks and competitors of your domains. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+          "example": "canva.com"
+         },
+         "history": {
+          "type": "boolean",
+          "description": "Include the monthly visits history (default true)."
+         },
+         "root": {
+          "type": "boolean",
+          "description": "Read the root domain when a subdomain has no page (default true)."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         }
+        },
+        "example": {
+         "domain": "canva.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/semrush/compare": {
+   "get": {
+    "operationId": "semrush_compare",
+    "summary": "Compare Domains",
+    "description": "Each domain with its figures plus one free row ranking them by visits, authority, search traffic and AI assistant referrals.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "canva.com,figma.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "authorityScore"
+    ]
+   },
+   "post": {
+    "operationId": "semrush_compare_post",
+    "summary": "Compare Domains (JSON body)",
+    "description": "Each domain with its figures plus one free row ranking them by visits, authority, search traffic and AI assistant referrals. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+          "example": "canva.com,figma.com"
+         }
+        },
+        "example": {
+         "domain": "canva.com,figma.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/semrush/competitors": {
+   "get": {
+    "operationId": "semrush_competitors",
+    "summary": "Competitor Landscape",
+    "description": "The domain and a full row for each of its listed competitors, to map a market in one call.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "canva.com"
+     },
+     {
+      "name": "max_competitors",
+      "in": "query",
+      "required": false,
+      "description": "landscape: competitors per domain (1-7).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "2"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "authorityScore"
+    ]
+   },
+   "post": {
+    "operationId": "semrush_competitors_post",
+    "summary": "Competitor Landscape (JSON body)",
+    "description": "The domain and a full row for each of its listed competitors, to map a market in one call. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+          "example": "canva.com"
+         },
+         "max_competitors": {
+          "type": "integer",
+          "description": "landscape: competitors per domain (1-7).",
+          "example": "2"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "domain": "canva.com",
+         "max_competitors": "2"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/semrush/top-websites": {
+   "get": {
+    "operationId": "semrush_top_websites",
+    "summary": "Top Websites",
+    "description": "The most visited websites of the world or of a country, optionally by industry, with visits and traffic figures.",
+    "parameters": [
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: 'global' or 2-letter country codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "us"
+     },
+     {
+      "name": "industry",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: 'all' or industry slugs, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_top",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: websites per ranking (1-100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "min_visits",
+      "in": "query",
+      "required": false,
+      "description": "mode=top: only websites with at least this many visits.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "domain"
+    ]
+   },
+   "post": {
+    "operationId": "semrush_top_websites_post",
+    "summary": "Top Websites (JSON body)",
+    "description": "The most visited websites of the world or of a country, optionally by industry, with visits and traffic figures. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "country": {
+          "type": "string",
+          "description": "mode=top: 'global' or 2-letter country codes, comma-separated.",
+          "example": "us"
+         },
+         "industry": {
+          "type": "string",
+          "description": "mode=top: 'all' or industry slugs, comma-separated."
+         },
+         "max_top": {
+          "type": "integer",
+          "description": "mode=top: websites per ranking (1-100).",
+          "example": "10"
+         },
+         "min_visits": {
+          "type": "integer",
+          "description": "mode=top: only websites with at least this many visits."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "country": "us",
+         "max_top": "10"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/semrush/authority": {
+   "get": {
+    "operationId": "semrush_authority",
+    "summary": "Domain Authority",
+    "description": "Domain overview plus Moz Domain Authority, spam score, linking root domains, top pages and top linking domains.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "canva.com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "moz"
+    ]
+   },
+   "post": {
+    "operationId": "semrush_authority_post",
+    "summary": "Domain Authority (JSON body)",
+    "description": "Domain overview plus Moz Domain Authority, spam score, linking root domains, top pages and top linking domains. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Domains or website URLs, comma-separated (max 100). Give domain, keyword, or mode=top for the rankings.",
+          "example": "canva.com"
+         }
+        },
+        "example": {
+         "domain": "canva.com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "canva.com",
+           "status": "ok",
+           "authorityScore": 100,
+           "visits": 867017210,
+           "visitsChangePercent": -5.19,
+           "bounceRatePercent": 26.11,
+           "organicSearchTraffic": 242666720,
+           "paidSearchTraffic": 40776,
+           "backlinks": 124289691,
+           "referringDomains": 652228,
+           "mainCountry": "US",
+           "dataMonth": "2026-10"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

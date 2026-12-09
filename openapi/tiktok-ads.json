@@ -1,0 +1,2202 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "TikTok Ad Library",
+  "version": "1.0.0",
+  "description": "Ads from the TikTok Ad Library (Commercial Content Library: European Economic Area, CH, GB, TR and BR) by keyword, exact phrase, advertiser, ad ID or library URL, with date, format, status, age, gender and reach filters: ad text, video and image links, landing page, button, advertiser and payer, run dates, impressions by country, age and gender, and targeting. Advertiser and keyword suggestions, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/tiktok-ads": {
+   "get": {
+    "operationId": "tiktok_ads",
+    "summary": "TikTok Ad Library",
+    "description": "Ads from the TikTok Ad Library (Commercial Content Library: European Economic Area, CH, GB, TR and BR) by keyword, exact phrase, advertiser, ad ID or library URL, with date, format, status, age, gender and reach filters: ad text, video and image links, landing page, button, advertiser and payer, run dates, impressions by country, age and gender, and targeting. Advertiser and keyword suggestions, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "shoes"
+     },
+     {
+      "name": "advertiser",
+      "in": "query",
+      "required": false,
+      "description": "Advertiser name. The library registers company names, so a brand name also matches the registered names that carry it. Separate several with a newline (max 10).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "advertiser_id",
+      "in": "query",
+      "required": false,
+      "description": "Advertiser ID, together with one advertiser name.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ad_id",
+      "in": "query",
+      "required": false,
+      "description": "Ad IDs. Comma-separate several (max 20).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "A TikTok Ad Library search or ad URL with your filters already set (one per call).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exact",
+      "in": "query",
+      "required": false,
+      "description": "Match q as an exact phrase.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "timezone",
+      "in": "query",
+      "required": false,
+      "description": "Time zone the dates are read in, e.g. Europe/Berlin. Default UTC.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ad_type",
+      "in": "query",
+      "required": false,
+      "description": "Ad format.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "video",
+        "image"
+       ]
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Only running or only ended ads.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "active",
+        "inactive"
+       ]
+      }
+     },
+     {
+      "name": "ages",
+      "in": "query",
+      "required": false,
+      "description": "Target age groups, comma-separated: 13-17, 18-24, 25-34, 35-44, 45-54, 55+.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "gender",
+      "in": "query",
+      "required": false,
+      "description": "Target gender: female or male.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "reach",
+      "in": "query",
+      "required": false,
+      "description": "Unique users reached, comma-separated: 0-10K, 10K-100K, 100K+.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the results.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last_shown",
+        "newest",
+        "oldest",
+        "impressions",
+        "longest_running"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 12
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "result_type",
+      "in": "query",
+      "required": false,
+      "description": "advertisers: registered advertiser names that match the text. keyword_ideas: searches the library suggests. Default ads.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ads",
+        "advertisers",
+        "keyword_ideas"
+       ]
+      }
+     },
+     {
+      "name": "include_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Keep only ads whose text, advertiser or link has one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Drop ads with any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_days",
+      "in": "query",
+      "required": false,
+      "description": "Only ads running for at least this many days.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "image_text",
+      "in": "query",
+      "required": false,
+      "description": "The words written on the ad image or video cover (imageText).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_analysis",
+      "in": "query",
+      "required": false,
+      "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Only ads this API key has not received before under the same stateKey.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With only_new: name of your monitor (letters, numbers, - and _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops the per-country breakdowns and duplicate fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: activeOnly (boolean), adIds (array), adReach (array), adStatus (string: all|active|inactive|0|1|2), adType (string: all|video|image), adUrls (array), advertiserBizId (string), advertiserName (string), advertiserNames (array), ages (array), analyzeAds (boolean), compact (boolean), countries (array), country (string), downloadMedia (boolean), endDate (string), exactMatch (boolean), exactPhrases (array), excludeEmptyFields (boolean), excludeKeywords (array), gender (string: ALL|FEMALE|MALE), includeDetails (boolean), includeKeywords (array), keywords (array), maxAdsPerSearch (integer), maxItems (integer), maxPages (integer), minDaysRunning (integer), mode (string: all|new-only), monitorName (string), ocrImageAds (boolean), query (string), queryType (string: 1|2|url), quickSearch (boolean), removeDuplicates (boolean), resultType (string: ads|advertisers|keyword_ideas), skipDetails (boolean), sortBy (string: last_shown|newest|oldest|impressions|longest_running|last_shown_date,desc|last_shown_date,asc|create_time,desc), startDate (string), startUrls (array), timezone (string), transcribeVideos (boolean), urlsFromFile (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_post",
+    "summary": "TikTok Ad Library (JSON body)",
+    "description": "Ads from the TikTok Ad Library (Commercial Content Library: European Economic Area, CH, GB, TR and BR) by keyword, exact phrase, advertiser, ad ID or library URL, with date, format, status, age, gender and reach filters: ad text, video and image links, landing page, button, advertiser and payer, run dates, impressions by country, age and gender, and targeting. Advertiser and keyword suggestions, new-ads monitor, video transcript, text on the image and AI marketing analysis. No login or cookies needed from you. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+          "example": "shoes"
+         },
+         "advertiser": {
+          "type": "string",
+          "description": "Advertiser name. The library registers company names, so a brand name also matches the registered names that carry it. Separate several with a newline (max 10)."
+         },
+         "advertiser_id": {
+          "type": "string",
+          "description": "Advertiser ID, together with one advertiser name."
+         },
+         "ad_id": {
+          "type": "string",
+          "description": "Ad IDs. Comma-separate several (max 20)."
+         },
+         "url": {
+          "type": "string",
+          "description": "A TikTok Ad Library search or ad URL with your filters already set (one per call)."
+         },
+         "exact": {
+          "type": "boolean",
+          "description": "Match q as an exact phrase."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States."
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD)."
+         },
+         "timezone": {
+          "type": "string",
+          "description": "Time zone the dates are read in, e.g. Europe/Berlin. Default UTC."
+         },
+         "ad_type": {
+          "type": "string",
+          "description": "Ad format.",
+          "enum": [
+           "all",
+           "video",
+           "image"
+          ]
+         },
+         "status": {
+          "type": "string",
+          "description": "Only running or only ended ads.",
+          "enum": [
+           "all",
+           "active",
+           "inactive"
+          ]
+         },
+         "ages": {
+          "type": "string",
+          "description": "Target age groups, comma-separated: 13-17, 18-24, 25-34, 35-44, 45-54, 55+."
+         },
+         "gender": {
+          "type": "string",
+          "description": "Target gender: female or male."
+         },
+         "reach": {
+          "type": "string",
+          "description": "Unique users reached, comma-separated: 0-10K, 10K-100K, 100K+."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the results.",
+          "enum": [
+           "last_shown",
+           "newest",
+           "oldest",
+           "impressions",
+           "longest_running"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": 12
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view."
+         },
+         "result_type": {
+          "type": "string",
+          "description": "advertisers: registered advertiser names that match the text. keyword_ideas: searches the library suggests. Default ads.",
+          "enum": [
+           "ads",
+           "advertisers",
+           "keyword_ideas"
+          ]
+         },
+         "include_keywords": {
+          "type": "string",
+          "description": "Keep only ads whose text, advertiser or link has one of these words (comma-separated)."
+         },
+         "exclude_keywords": {
+          "type": "string",
+          "description": "Drop ads with any of these words (comma-separated)."
+         },
+         "min_days": {
+          "type": "integer",
+          "description": "Only ads running for at least this many days."
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest."
+         },
+         "image_text": {
+          "type": "boolean",
+          "description": "The words written on the ad image or video cover (imageText)."
+         },
+         "ai_analysis": {
+          "type": "boolean",
+          "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Only ads this API key has not received before under the same stateKey."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With only_new: name of your monitor (letters, numbers, - and _)."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops the per-country breakdowns and duplicate fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "activeOnly": {
+            "type": "boolean"
+           },
+           "adIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "adReach": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "adStatus": {
+            "type": "string",
+            "enum": [
+             "all",
+             "active",
+             "inactive",
+             "0",
+             "1",
+             "2"
+            ]
+           },
+           "adType": {
+            "type": "string",
+            "enum": [
+             "all",
+             "video",
+             "image"
+            ]
+           },
+           "adUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "advertiserBizId": {
+            "type": "string"
+           },
+           "advertiserName": {
+            "type": "string"
+           },
+           "advertiserNames": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "ages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "analyzeAds": {
+            "type": "boolean"
+           },
+           "compact": {
+            "type": "boolean"
+           },
+           "countries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "country": {
+            "type": "string"
+           },
+           "downloadMedia": {
+            "type": "boolean"
+           },
+           "endDate": {
+            "type": "string"
+           },
+           "exactMatch": {
+            "type": "boolean"
+           },
+           "exactPhrases": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "gender": {
+            "type": "string",
+            "enum": [
+             "ALL",
+             "FEMALE",
+             "MALE"
+            ]
+           },
+           "includeDetails": {
+            "type": "boolean"
+           },
+           "includeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxAdsPerSearch": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxPages": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minDaysRunning": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "all",
+             "new-only"
+            ]
+           },
+           "monitorName": {
+            "type": "string"
+           },
+           "ocrImageAds": {
+            "type": "boolean"
+           },
+           "query": {
+            "type": "string"
+           },
+           "queryType": {
+            "type": "string",
+            "enum": [
+             "1",
+             "2",
+             "url"
+            ]
+           },
+           "quickSearch": {
+            "type": "boolean"
+           },
+           "removeDuplicates": {
+            "type": "boolean"
+           },
+           "resultType": {
+            "type": "string",
+            "enum": [
+             "ads",
+             "advertisers",
+             "keyword_ideas"
+            ]
+           },
+           "skipDetails": {
+            "type": "boolean"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "last_shown",
+             "newest",
+             "oldest",
+             "impressions",
+             "longest_running",
+             "last_shown_date,desc",
+             "last_shown_date,asc",
+             "create_time,desc",
+             "create_time,asc",
+             "impression,desc",
+             "impression,asc"
+            ]
+           },
+           "startDate": {
+            "type": "string"
+           },
+           "startUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "timezone": {
+            "type": "string"
+           },
+           "transcribeVideos": {
+            "type": "boolean"
+           },
+           "urlsFromFile": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "shoes",
+         "max": 12
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tiktok-ads/advertiser-ads": {
+   "get": {
+    "operationId": "tiktok_ads_advertiser_ads",
+    "summary": "Advertiser Ads",
+    "description": "The ads an advertiser runs on TikTok, from the TikTok Ad Library: text, video and images, landing page, payer, run dates, impressions and targeting.",
+    "parameters": [
+     {
+      "name": "advertiser",
+      "in": "query",
+      "required": true,
+      "description": "Advertiser name. The library registers company names, so a brand name also matches the registered names that carry it. Separate several with a newline (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "enmosport.net"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "3"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Only running or only ended ads.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "active",
+        "inactive"
+       ]
+      }
+     },
+     {
+      "name": "ad_type",
+      "in": "query",
+      "required": false,
+      "description": "Ad format.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "video",
+        "image"
+       ]
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the results.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last_shown",
+        "newest",
+        "oldest",
+        "impressions",
+        "longest_running"
+       ]
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Only ads this API key has not received before under the same stateKey.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With only_new: name of your monitor (letters, numbers, - and _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops the per-country breakdowns and duplicate fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_advertiser_ads_post",
+    "summary": "Advertiser Ads (JSON body)",
+    "description": "The ads an advertiser runs on TikTok, from the TikTok Ad Library: text, video and images, landing page, payer, run dates, impressions and targeting. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "advertiser"
+        ],
+        "properties": {
+         "advertiser": {
+          "type": "string",
+          "description": "Advertiser name. The library registers company names, so a brand name also matches the registered names that carry it. Separate several with a newline (max 10).",
+          "example": "enmosport.net"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States."
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": "3"
+         },
+         "status": {
+          "type": "string",
+          "description": "Only running or only ended ads.",
+          "enum": [
+           "all",
+           "active",
+           "inactive"
+          ]
+         },
+         "ad_type": {
+          "type": "string",
+          "description": "Ad format.",
+          "enum": [
+           "all",
+           "video",
+           "image"
+          ]
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the results.",
+          "enum": [
+           "last_shown",
+           "newest",
+           "oldest",
+           "impressions",
+           "longest_running"
+          ]
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Only ads this API key has not received before under the same stateKey."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With only_new: name of your monitor (letters, numbers, - and _)."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops the per-country breakdowns and duplicate fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "advertiser": "enmosport.net",
+         "max": "3"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tiktok-ads/keyword-ads": {
+   "get": {
+    "operationId": "tiktok_ads_keyword_ads",
+    "summary": "Keyword Ads",
+    "description": "TikTok ads that mention a keyword, with country, date, format, age, gender and reach filters.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "shoes"
+     },
+     {
+      "name": "exact",
+      "in": "query",
+      "required": false,
+      "description": "Match q as an exact phrase.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads shown on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 12
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Only running or only ended ads.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "active",
+        "inactive"
+       ]
+      }
+     },
+     {
+      "name": "ad_type",
+      "in": "query",
+      "required": false,
+      "description": "Ad format.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "video",
+        "image"
+       ]
+      }
+     },
+     {
+      "name": "ages",
+      "in": "query",
+      "required": false,
+      "description": "Target age groups, comma-separated: 13-17, 18-24, 25-34, 35-44, 45-54, 55+.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "gender",
+      "in": "query",
+      "required": false,
+      "description": "Target gender: female or male.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "reach",
+      "in": "query",
+      "required": false,
+      "description": "Unique users reached, comma-separated: 0-10K, 10K-100K, 100K+.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the results.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "last_shown",
+        "newest",
+        "oldest",
+        "impressions",
+        "longest_running"
+       ]
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops the per-country breakdowns and duplicate fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_keyword_ads_post",
+    "summary": "Keyword Ads (JSON body)",
+    "description": "TikTok ads that mention a keyword, with country, date, format, age, gender and reach filters. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+          "example": "shoes"
+         },
+         "exact": {
+          "type": "boolean",
+          "description": "Match q as an exact phrase."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States."
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only ads shown on or after this date (YYYY-MM-DD, the library starts in 2022-10). Default: the last 12 months."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only ads shown on or before this date (YYYY-MM-DD)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": 12
+         },
+         "status": {
+          "type": "string",
+          "description": "Only running or only ended ads.",
+          "enum": [
+           "all",
+           "active",
+           "inactive"
+          ]
+         },
+         "ad_type": {
+          "type": "string",
+          "description": "Ad format.",
+          "enum": [
+           "all",
+           "video",
+           "image"
+          ]
+         },
+         "ages": {
+          "type": "string",
+          "description": "Target age groups, comma-separated: 13-17, 18-24, 25-34, 35-44, 45-54, 55+."
+         },
+         "gender": {
+          "type": "string",
+          "description": "Target gender: female or male."
+         },
+         "reach": {
+          "type": "string",
+          "description": "Unique users reached, comma-separated: 0-10K, 10K-100K, 100K+."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the results.",
+          "enum": [
+           "last_shown",
+           "newest",
+           "oldest",
+           "impressions",
+           "longest_running"
+          ]
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each ad: landing page, button, payer, impressions by country, age and gender, targeting (default true). false returns the faster list view."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops the per-country breakdowns and duplicate fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "shoes",
+         "max": 12
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tiktok-ads/ad-details": {
+   "get": {
+    "operationId": "tiktok_ads_ad_details",
+    "summary": "Ad Details",
+    "description": "Everything the TikTok Ad Library shows about one or more ads, by ad ID: creative, landing page, payer, run dates, impressions by country, age and gender, and targeting.",
+    "parameters": [
+     {
+      "name": "ad_id",
+      "in": "query",
+      "required": true,
+      "description": "Ad IDs. Comma-separate several (max 20).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1853503986660497"
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "image_text",
+      "in": "query",
+      "required": false,
+      "description": "The words written on the ad image or video cover (imageText).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_analysis",
+      "in": "query",
+      "required": false,
+      "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops the per-country breakdowns and duplicate fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_ad_details_post",
+    "summary": "Ad Details (JSON body)",
+    "description": "Everything the TikTok Ad Library shows about one or more ads, by ad ID: creative, landing page, payer, run dates, impressions by country, age and gender, and targeting. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "ad_id"
+        ],
+        "properties": {
+         "ad_id": {
+          "type": "string",
+          "description": "Ad IDs. Comma-separate several (max 20).",
+          "example": "1853503986660497"
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Speech of each video ad as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest."
+         },
+         "image_text": {
+          "type": "boolean",
+          "description": "The words written on the ad image or video cover (imageText)."
+         },
+         "ai_analysis": {
+          "type": "boolean",
+          "description": "Marketing reading of each ad (analysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops the per-country breakdowns and duplicate fields."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "ad_id": "1853503986660497"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tiktok-ads/advertisers": {
+   "get": {
+    "operationId": "tiktok_ads_advertisers",
+    "summary": "Find Advertisers",
+    "description": "Registered advertiser names and IDs in the TikTok Ad Library that match a brand or company text.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nike"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "5"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "advertiserName"
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_advertisers_post",
+    "summary": "Find Advertisers (JSON body)",
+    "description": "Registered advertiser names and IDs in the TikTok Ad Library that match a brand or company text. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+          "example": "nike"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": "5"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "nike",
+         "max": "5"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/tiktok-ads/keyword-ideas": {
+   "get": {
+    "operationId": "tiktok_ads_keyword_ideas",
+    "summary": "Keyword Ideas",
+    "description": "Searches the TikTok Ad Library suggests for a text.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "shoes"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "5"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "keywordIdea"
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_ads_keyword_ideas_post",
+    "summary": "Keyword Ideas (JSON body)",
+    "description": "Searches the TikTok Ad Library suggests for a text. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search in ads. Comma-separate several (max 5). Give q, advertiser, ad_id or url.",
+          "example": "shoes"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes (ISO 2 letters), comma-separated: EEA, CH, GB, TR or BR. Default: all. The library holds no ads for the United States."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads per search (1-5000, default 12). When one call cannot carry them all, send nextCursor for the rest.",
+          "example": "5"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "shoes",
+         "max": "5"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adId": "1853503986660497",
+           "adUrl": "https://library.tiktok.com/ads/detail/?ad_id=1853503986660497",
+           "advertiserName": "enmosport.net",
+           "adType": "IMAGE",
+           "adText": "Men's Outdoor Running Shoes Casual Shoes Hiking Shoes",
+           "adCallToAction": "Shop now",
+           "adStartDate": "2026-01-05",
+           "adEndDate": "2026-01-05",
+           "adImpressions": "0-1K",
+           "advertiserLocation": "Spain",
+           "adLandingUrl": "https://enmosport.net/products/mens-outdoor-running-shoes",
+           "targetAudienceSize": "268.5M-328.2M",
+           "adTotalRegions": 20
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

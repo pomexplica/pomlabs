@@ -1,0 +1,2703 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "AliExpress Search",
+  "version": "1.0.0",
+  "description": "AliExpress search results: title, price, original price, discount, rating, orders, store, link and images, for any ship-to country.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/aliexpress": {
+   "get": {
+    "operationId": "aliexpress",
+    "summary": "AliExpress Search",
+    "description": "AliExpress search results: title, price, original price, discount, rating, orders, store, link and images, for any ship-to country.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "wireless earbuds"
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "store",
+      "in": "query",
+      "required": false,
+      "description": "Store link or number (aliexpress.com/store/1234567): the products of that store.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "store_search",
+      "in": "query",
+      "required": false,
+      "description": "With store: only the store products matching these words.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order (default relevance). newest orders the pages read by listing date.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "orders",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "Only products from this price.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "Only products up to this price.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "Only products with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "choice",
+      "in": "query",
+      "required": false,
+      "description": "Only AliExpress Choice products.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "four_stars",
+      "in": "query",
+      "required": false,
+      "description": "Only products rated 4 stars or more.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ships_from",
+      "in": "query",
+      "required": false,
+      "description": "Country the item ships from, 2 letters (US, ES, FR, DE, BR, CN...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Open each search result and add the full product (variants, stock, store, specifications, shipping). Up to 3 products per call (the product endpoint takes 5 links).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reviews",
+      "in": "query",
+      "required": false,
+      "description": "With product: buyer reviews per product (0-50, default 0), with rating, text, English translation, date, country, variant and photos, plus a star summary.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "review_filter",
+      "in": "query",
+      "required": false,
+      "description": "Which reviews (default all).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "withPhotos",
+        "additional",
+        "local"
+       ]
+      }
+     },
+     {
+      "name": "description",
+      "in": "query",
+      "required": false,
+      "description": "With product: the seller description as text, with its images.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "insights",
+      "in": "query",
+      "required": false,
+      "description": "One extra row per keyword: total results, related searches, price buckets and the filters AliExpress offers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "coupons: for each product link, every coupon that applies (AliExpress codes, store discounts, coins) with its value, minimum spend and validity, the best one and the total with it. cart: the product links as one cart (add \" x2\" for a quantity): each item with the same product sold cheaper, the best coupons for the order and the totals with coupons, plus the first-order discount. Ship-to country defaults to BR in these modes.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "coupons",
+        "cart"
+       ]
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: bigSale (boolean), categoryId (string), choiceOnly (boolean), country (string: US|GB|DE|FR|ES|IT|NL|BE), currency (string), fourStarPlus (boolean), freeShipping (boolean), imageUrls (array), includeDescription (boolean), includeProductDetails (boolean), includeReviews (boolean), includeSearchInsights (boolean), keywords (array), language (string), maxItems (integer), maxItemsPerSearch (integer), maxPages (integer), maxPrice (number), maxReviewsPerProduct (integer), minPrice (number), mode (string: coupons|cart), productUrls (array), reviewFilter (string: all|withPhotos|additional|local), searchUrls (array), shipFrom (string), sort (string: relevance|orders|price_asc|price_desc|newest), storeSearch (string), storeUrls (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_post",
+    "summary": "AliExpress Search (JSON body)",
+    "description": "AliExpress search results: title, price, original price, discount, rating, orders, store, link and images, for any ship-to country. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "wireless earbuds"
+         },
+         "product": {
+          "type": "string",
+          "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images."
+         },
+         "store": {
+          "type": "string",
+          "description": "Store link or number (aliexpress.com/store/1234567): the products of that store."
+         },
+         "store_search": {
+          "type": "string",
+          "description": "With store: only the store products matching these words."
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order (default relevance). newest orders the pages read by listing date.",
+          "enum": [
+           "relevance",
+           "orders",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 20
+         },
+         "min_price": {
+          "type": "integer",
+          "description": "Only products from this price."
+         },
+         "max_price": {
+          "type": "integer",
+          "description": "Only products up to this price."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "Only products with free shipping."
+         },
+         "choice": {
+          "type": "boolean",
+          "description": "Only AliExpress Choice products."
+         },
+         "four_stars": {
+          "type": "boolean",
+          "description": "Only products rated 4 stars or more."
+         },
+         "ships_from": {
+          "type": "string",
+          "description": "Country the item ships from, 2 letters (US, ES, FR, DE, BR, CN...)."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Open each search result and add the full product (variants, stock, store, specifications, shipping). Up to 3 products per call (the product endpoint takes 5 links)."
+         },
+         "reviews": {
+          "type": "integer",
+          "description": "With product: buyer reviews per product (0-50, default 0), with rating, text, English translation, date, country, variant and photos, plus a star summary."
+         },
+         "review_filter": {
+          "type": "string",
+          "description": "Which reviews (default all).",
+          "enum": [
+           "all",
+           "withPhotos",
+           "additional",
+           "local"
+          ]
+         },
+         "description": {
+          "type": "boolean",
+          "description": "With product: the seller description as text, with its images."
+         },
+         "insights": {
+          "type": "boolean",
+          "description": "One extra row per keyword: total results, related searches, price buckets and the filters AliExpress offers."
+         },
+         "mode": {
+          "type": "string",
+          "description": "coupons: for each product link, every coupon that applies (AliExpress codes, store discounts, coins) with its value, minimum spend and validity, the best one and the total with it. cart: the product links as one cart (add \" x2\" for a quantity): each item with the same product sold cheaper, the best coupons for the order and the totals with coupons, plus the first-order discount. Ship-to country defaults to BR in these modes.",
+          "enum": [
+           "coupons",
+           "cart"
+          ]
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "bigSale": {
+            "type": "boolean"
+           },
+           "categoryId": {
+            "type": "string"
+           },
+           "choiceOnly": {
+            "type": "boolean"
+           },
+           "country": {
+            "type": "string",
+            "enum": [
+             "US",
+             "GB",
+             "DE",
+             "FR",
+             "ES",
+             "IT",
+             "NL",
+             "BE",
+             "PT",
+             "PL",
+             "BR",
+             "MX",
+             "CA",
+             "AU",
+             "JP",
+             "KR",
+             "IL",
+             "SA",
+             "AE",
+             "TR",
+             "CL",
+             "CO",
+             "PE",
+             "NZ",
+             "SE",
+             "CH",
+             "UA"
+            ]
+           },
+           "currency": {
+            "type": "string"
+           },
+           "fourStarPlus": {
+            "type": "boolean"
+           },
+           "freeShipping": {
+            "type": "boolean"
+           },
+           "imageUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeDescription": {
+            "type": "boolean"
+           },
+           "includeProductDetails": {
+            "type": "boolean"
+           },
+           "includeReviews": {
+            "type": "boolean"
+           },
+           "includeSearchInsights": {
+            "type": "boolean"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItemsPerSearch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+           },
+           "maxPages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+           },
+           "maxPrice": {
+            "type": "number"
+           },
+           "maxReviewsPerProduct": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "minPrice": {
+            "type": "number"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "coupons",
+             "cart"
+            ]
+           },
+           "productUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewFilter": {
+            "type": "string",
+            "enum": [
+             "all",
+             "withPhotos",
+             "additional",
+             "local"
+            ]
+           },
+           "searchUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "shipFrom": {
+            "type": "string"
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "orders",
+             "price_asc",
+             "price_desc",
+             "newest"
+            ]
+           },
+           "storeSearch": {
+            "type": "string"
+           },
+           "storeUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "keyword": "wireless earbuds",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/search": {
+   "get": {
+    "operationId": "aliexpress_search",
+    "summary": "Product Search",
+    "description": "AliExpress products for keywords, as a shopper in the chosen country sees them: price, discount, units sold, rating, store and shipping.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "wireless earbuds"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_search_post",
+    "summary": "Product Search (JSON body)",
+    "description": "AliExpress products for keywords, as a shopper in the chosen country sees them: price, discount, units sold, rating, store and shipping. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "wireless earbuds"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 20
+         }
+        },
+        "example": {
+         "keyword": "wireless earbuds",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/best-sellers": {
+   "get": {
+    "operationId": "aliexpress_best_sellers",
+    "summary": "Best Sellers",
+    "description": "AliExpress products for keywords ordered by units sold, with price, rating and store.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "wireless earbuds"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_best_sellers_post",
+    "summary": "Best Sellers (JSON body)",
+    "description": "AliExpress products for keywords ordered by units sold, with price, rating and store. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "wireless earbuds"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 20
+         }
+        },
+        "example": {
+         "keyword": "wireless earbuds",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/cheapest": {
+   "get": {
+    "operationId": "aliexpress_cheapest",
+    "summary": "Cheapest First",
+    "description": "AliExpress products for keywords from the lowest price, with discount, units sold, rating and store.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "wireless earbuds"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_cheapest_post",
+    "summary": "Cheapest First (JSON body)",
+    "description": "AliExpress products for keywords from the lowest price, with discount, units sold, rating and store. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "wireless earbuds"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 20
+         }
+        },
+        "example": {
+         "keyword": "wireless earbuds",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/filtered-search": {
+   "get": {
+    "operationId": "aliexpress_filtered_search",
+    "summary": "Filtered Search",
+    "description": "AliExpress products for keywords within a price range, with free shipping, Choice, 4 stars and up or a ships-from country, as the site filters them.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "usb c cable"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order (default relevance). newest orders the pages read by listing date.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "orders",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "Only products from this price.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "Only products up to this price.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "Only products with free shipping.",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "choice",
+      "in": "query",
+      "required": false,
+      "description": "Only AliExpress Choice products.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "four_stars",
+      "in": "query",
+      "required": false,
+      "description": "Only products rated 4 stars or more.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ships_from",
+      "in": "query",
+      "required": false,
+      "description": "Country the item ships from, 2 letters (US, ES, FR, DE, BR, CN...).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "price"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_filtered_search_post",
+    "summary": "Filtered Search (JSON body)",
+    "description": "AliExpress products for keywords within a price range, with free shipping, Choice, 4 stars and up or a ships-from country, as the site filters them. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "usb c cable"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 10
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order (default relevance). newest orders the pages read by listing date.",
+          "enum": [
+           "relevance",
+           "orders",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         },
+         "min_price": {
+          "type": "integer",
+          "description": "Only products from this price.",
+          "example": 2
+         },
+         "max_price": {
+          "type": "integer",
+          "description": "Only products up to this price.",
+          "example": 10
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "Only products with free shipping.",
+          "example": true
+         },
+         "choice": {
+          "type": "boolean",
+          "description": "Only AliExpress Choice products."
+         },
+         "four_stars": {
+          "type": "boolean",
+          "description": "Only products rated 4 stars or more."
+         },
+         "ships_from": {
+          "type": "string",
+          "description": "Country the item ships from, 2 letters (US, ES, FR, DE, BR, CN...)."
+         }
+        },
+        "example": {
+         "keyword": "usb c cable",
+         "max": 10,
+         "min_price": 2,
+         "max_price": 10,
+         "free_shipping": true
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/keyword-insights": {
+   "get": {
+    "operationId": "aliexpress_keyword_insights",
+    "summary": "Keyword Insights",
+    "description": "For each keyword: total results, related searches, price buckets and the filters AliExpress offers (brands, attributes, ships-from countries), plus the top products.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "phone holder"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "relatedKeywords"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_keyword_insights_post",
+    "summary": "Keyword Insights (JSON body)",
+    "description": "For each keyword: total results, related searches, price buckets and the filters AliExpress offers (brands, attributes, ships-from countries), plus the top products. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "phone holder"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 5
+         }
+        },
+        "example": {
+         "keyword": "phone holder",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/newest": {
+   "get": {
+    "operationId": "aliexpress_newest",
+    "summary": "Newest Listings",
+    "description": "AliExpress products for keywords, newest listings first (among the pages read).",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "phone holder"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "price"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_newest_post",
+    "summary": "Newest Listings (JSON body)",
+    "description": "AliExpress products for keywords, newest listings first (among the pages read). Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Search keywords. Comma-separate several (max 5). Required unless product or store is given.",
+          "example": "phone holder"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 10
+         }
+        },
+        "example": {
+         "keyword": "phone holder",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/product": {
+   "get": {
+    "operationId": "aliexpress_product",
+    "summary": "Product Details",
+    "description": "Full AliExpress product by link or ID: every variant (SKU) with price and stock, store (country, open since, rating), specifications, shipping and delivery days, coupons, images and video.",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1005013463155837"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "description",
+      "in": "query",
+      "required": false,
+      "description": "With product: the seller description as text, with its images.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "skus"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_product_post",
+    "summary": "Product Details (JSON body)",
+    "description": "Full AliExpress product by link or ID: every variant (SKU) with price and stock, store (country, open since, rating), specifications, shipping and delivery days, coupons, images and video. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+          "example": "1005013463155837"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "description": {
+          "type": "boolean",
+          "description": "With product: the seller description as text, with its images."
+         }
+        },
+        "example": {
+         "product": "1005013463155837"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/reviews": {
+   "get": {
+    "operationId": "aliexpress_reviews",
+    "summary": "Product Reviews",
+    "description": "Buyer reviews of AliExpress products by link or ID: rating, text, English translation, date, country, variant bought, photos and follow-up review, with the star summary on the product row.",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1005013463155837"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "reviews",
+      "in": "query",
+      "required": false,
+      "description": "With product: buyer reviews per product (0-50, default 0), with rating, text, English translation, date, country, variant and photos, plus a star summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "review_filter",
+      "in": "query",
+      "required": false,
+      "description": "Which reviews (default all).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "withPhotos",
+        "additional",
+        "local"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "rating"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_reviews_post",
+    "summary": "Product Reviews (JSON body)",
+    "description": "Buyer reviews of AliExpress products by link or ID: rating, text, English translation, date, country, variant bought, photos and follow-up review, with the star summary on the product row. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+          "example": "1005013463155837"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "reviews": {
+          "type": "integer",
+          "description": "With product: buyer reviews per product (0-50, default 0), with rating, text, English translation, date, country, variant and photos, plus a star summary.",
+          "example": 10
+         },
+         "review_filter": {
+          "type": "string",
+          "description": "Which reviews (default all).",
+          "enum": [
+           "all",
+           "withPhotos",
+           "additional",
+           "local"
+          ]
+         }
+        },
+        "example": {
+         "product": "1005013463155837",
+         "reviews": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/coupons": {
+   "get": {
+    "operationId": "aliexpress_coupons",
+    "summary": "Coupons for a Product",
+    "description": "Every coupon an AliExpress product takes for the chosen ship-to country (default BR): AliExpress codes with value, minimum spend and validity, store discounts and coins, ranked by how much each saves, the best one and the total with it.",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.aliexpress.com/item/1005007955100020.html"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "couponsRanked"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_coupons_post",
+    "summary": "Coupons for a Product (JSON body)",
+    "description": "Every coupon an AliExpress product takes for the chosen ship-to country (default BR): AliExpress codes with value, minimum spend and validity, store discounts and coins, ranked by how much each saves, the best one and the total with it. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+          "example": "https://www.aliexpress.com/item/1005007955100020.html"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         }
+        },
+        "example": {
+         "product": "https://www.aliexpress.com/item/1005007955100020.html"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/cart": {
+   "get": {
+    "operationId": "aliexpress_cart",
+    "summary": "Cart Saver: Cheapest Same Product and Best Coupons",
+    "description": "Give the product links of an AliExpress cart (up to 5 in 20-second stores, add \" x2\" for a quantity): each item with its price, the same product sold cheaper, best sellers and best rated alternatives, the best coupons for the order, and the totals of your cart and of the cart swapped to the cheapest, with coupons, plus the first-order discount.",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.aliexpress.com/item/1005007955100020.html,https://www.aliexpress.com/item/1005012392404307.html x2"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "cartTotal"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_cart_post",
+    "summary": "Cart Saver: Cheapest Same Product and Best Coupons (JSON body)",
+    "description": "Give the product links of an AliExpress cart (up to 5 in 20-second stores, add \" x2\" for a quantity): each item with its price, the same product sold cheaper, best sellers and best rated alternatives, the best coupons for the order, and the totals of your cart and of the cart swapped to the cheapest, with coupons, plus the first-order discount. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "Product links or IDs (comma-separated, max 5): the full product with every variant (SKU), price and stock, store, specifications, shipping, coupons and images.",
+          "example": "https://www.aliexpress.com/item/1005007955100020.html,https://www.aliexpress.com/item/1005012392404307.html x2"
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         }
+        },
+        "example": {
+         "product": "https://www.aliexpress.com/item/1005007955100020.html,https://www.aliexpress.com/item/1005012392404307.html x2"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/aliexpress/store": {
+   "get": {
+    "operationId": "aliexpress_store",
+    "summary": "Store Products",
+    "description": "Products of an AliExpress store, optionally only those matching words: price, original price, discount, rating, reviews count, units sold and image.",
+    "parameters": [
+     {
+      "name": "store",
+      "in": "query",
+      "required": true,
+      "description": "Store link or number (aliexpress.com/store/1234567): the products of that store.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1105246100"
+     },
+     {
+      "name": "store_search",
+      "in": "query",
+      "required": false,
+      "description": "With store: only the store products matching these words.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Ship-to country, 2 letters (default US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum products (1-600, default 60).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order (default relevance). newest orders the pages read by listing date.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "orders",
+        "price_asc",
+        "price_desc",
+        "newest"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "price"
+    ]
+   },
+   "post": {
+    "operationId": "aliexpress_store_post",
+    "summary": "Store Products (JSON body)",
+    "description": "Products of an AliExpress store, optionally only those matching words: price, original price, discount, rating, reviews count, units sold and image. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "store"
+        ],
+        "properties": {
+         "store": {
+          "type": "string",
+          "description": "Store link or number (aliexpress.com/store/1234567): the products of that store.",
+          "example": "1105246100"
+         },
+         "store_search": {
+          "type": "string",
+          "description": "With store: only the store products matching these words."
+         },
+         "country": {
+          "type": "string",
+          "description": "Ship-to country, 2 letters (default US)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum products (1-600, default 60).",
+          "example": 10
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order (default relevance). newest orders the pages read by listing date.",
+          "enum": [
+           "relevance",
+           "orders",
+           "price_asc",
+           "price_desc",
+           "newest"
+          ]
+         }
+        },
+        "example": {
+         "store": "1105246100",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "title": "Wireless Earbuds Bluetooth 5.3",
+           "price": 9.99,
+           "originalPrice": 25,
+           "currency": "USD",
+           "orders": 5000,
+           "rating": 4.7
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

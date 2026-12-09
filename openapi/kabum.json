@@ -1,0 +1,346 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "KaBuM Prices, Coupons, Cheapest Seller & Cart Saver",
+  "version": "1.0.0",
+  "description": "KaBuM (kabum.com.br) without login: keyword or photo search, product pages with the PIX and card price, list price, seller and every coupon that works on it with the price after the coupon, the same product for less, the live coupon list with rules, quantity and eligible products, and a cart saver that ranks every coupon for your whole cart with the final total.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/kabum": {
+   "get": {
+    "operationId": "kabum",
+    "summary": "KaBuM Prices, Coupons, Cheapest Seller & Cart Saver",
+    "description": "KaBuM (kabum.com.br) without login: keyword or photo search, product pages with the PIX and card price, list price, seller and every coupon that works on it with the price after the coupon, the same product for less, the live coupon list with rules, quantity and eligible products, and a cart saver that ranks every coupon for your whole cart with the final total. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for links and product codes), cheaper (the same product for less), cart (several product links: the best option of each and every coupon ranked for the whole cart), coupons (live coupons with rules and products).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cheaper",
+        "cart",
+        "coupons"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product and cheaper: product link (kabum.com.br/produto/...) or product code. cart: product links or codes (add \" x2\" for quantity). Comma-separate several (max 5; cart max 30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "ssd 1tb"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://images.kabum.com.br/produtos/fotos/621162/ssd-pcie-kingston-nv3-1-tb-m-2-2280-nvme-leitura-6000-mb-s-e-gravacao-4000-mb-s-snv3s-1000g_1726082185_original.jpg"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search: products per keyword (1-100, default 30); cheaper: listings (1-20, default 10); coupons: eligible products per coupon (1-100, default 30).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "coupons mode: only coupons with this word in the rule or in an eligible product title.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "ssd"
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "cheaper and cart: AI confirms each cheaper listing is the same product (default true; false matches by brand and numbers only, faster).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: ai (boolean), imageUrl (string), keyword (string), maxResults (integer), mode (string: auto|search|image|product|cheaper|cart|coupons), queries (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "621162",
+           "title": "SSD Kingston NV3, 1TB, M.2 2280, PCIe 4.0 x4, NVMe",
+           "url": "https://www.kabum.com.br/produto/621162",
+           "price": 1149.99,
+           "listPrice": 1352.93,
+           "priceWithCoupon": 1034.99,
+           "seller": "KaBuM!",
+           "coupons": [
+            {
+             "code": "SSDPROMO",
+             "percent": 10,
+             "saving": 115,
+             "savingInstallments": 135.29,
+             "priceWithCoupon": 1034.99
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "kabum_post",
+    "summary": "KaBuM Prices, Coupons, Cheapest Seller & Cart Saver (JSON body)",
+    "description": "KaBuM (kabum.com.br) without login: keyword or photo search, product pages with the PIX and card price, list price, seller and every coupon that works on it with the price after the coupon, the same product for less, the live coupon list with rules, quantity and eligible products, and a cart saver that ranks every coupon for your whole cart with the final total. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for links and product codes), cheaper (the same product for less), cart (several product links: the best option of each and every coupon ranked for the whole cart), coupons (live coupons with rules and products).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cheaper",
+           "cart",
+           "coupons"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product and cheaper: product link (kabum.com.br/produto/...) or product code. cart: product links or codes (add \" x2\" for quantity). Comma-separate several (max 5; cart max 30).",
+          "example": "ssd 1tb"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://images.kabum.com.br/produtos/fotos/621162/ssd-pcie-kingston-nv3-1-tb-m-2-2280-nvme-leitura-6000-mb-s-e-gravacao-4000-mb-s-snv3s-1000g_1726082185_original.jpg"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search: products per keyword (1-100, default 30); cheaper: listings (1-20, default 10); coupons: eligible products per coupon (1-100, default 30).",
+          "example": 30
+         },
+         "keyword": {
+          "type": "string",
+          "description": "coupons mode: only coupons with this word in the rule or in an eligible product title.",
+          "example": "ssd"
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "cheaper and cart: AI confirms each cheaper listing is the same product (default true; false matches by brand and numbers only, faster).",
+          "example": true
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "ai": {
+            "type": "boolean"
+           },
+           "imageUrl": {
+            "type": "string"
+           },
+           "keyword": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "image",
+             "product",
+             "cheaper",
+             "cart",
+             "coupons"
+            ]
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "ssd 1tb",
+         "image": "https://images.kabum.com.br/produtos/fotos/621162/ssd-pcie-kingston-nv3-1-tb-m-2-2280-nvme-leitura-6000-mb-s-e-gravacao-4000-mb-s-snv3s-1000g_1726082185_original.jpg",
+         "max": 30,
+         "keyword": "ssd",
+         "ai": true
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "id": "621162",
+           "title": "SSD Kingston NV3, 1TB, M.2 2280, PCIe 4.0 x4, NVMe",
+           "url": "https://www.kabum.com.br/produto/621162",
+           "price": 1149.99,
+           "listPrice": 1352.93,
+           "priceWithCoupon": 1034.99,
+           "seller": "KaBuM!",
+           "coupons": [
+            {
+             "code": "SSDPROMO",
+             "percent": 10,
+             "saving": 115,
+             "savingInstallments": 135.29,
+             "priceWithCoupon": 1034.99
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

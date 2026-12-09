@@ -1,0 +1,1999 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Video Downloader",
+  "version": "1.0.0",
+  "description": "Direct download link for public videos from YouTube, TikTok (no watermark), Instagram Reels, X/Twitter, Facebook, Threads, Reddit and 1,000+ sites: MP4 link, resolution, file size, duration, title, author, views and likes. Or audio only.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/video-download": {
+   "get": {
+    "operationId": "video_download",
+    "summary": "Video Downloader",
+    "description": "Direct download link for public videos from YouTube, TikTok (no watermark), Instagram Reels, X/Twitter, Facebook, Threads, Reddit and 1,000+ sites: MP4 link, resolution, file size, duration, title, author, views and likes. Or audio only.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://x.com/historyinmemes/status/1790637656616943991"
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "required": false,
+      "description": "Best resolution up to this one (default 1080; short side, so 1080 is also 1080x1920 vertical). smallest = the lightest file.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "144",
+        "240",
+        "360",
+        "480",
+        "720",
+        "1080",
+        "1440",
+        "2160",
+        "best",
+        "smallest"
+       ]
+      }
+     },
+     {
+      "name": "audio",
+      "in": "query",
+      "required": false,
+      "description": "video = with sound (default); none = muted; only = audio only.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "video",
+        "none",
+        "only"
+       ]
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "link = direct download link (default); info = every resolution and format with size and codec, no download; file = we download, convert or cut it and return a stable fileUrl (needed for format, audio_format, audio_bitrate, start/end, subtitles and transcript; chosen by itself when you use them).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "link",
+        "info",
+        "file"
+       ]
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Video container of the saved file (default mp4).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "mp4",
+        "mkv",
+        "mov",
+        "webm",
+        "avi",
+        "flv"
+       ]
+      }
+     },
+     {
+      "name": "audio_format",
+      "in": "query",
+      "required": false,
+      "description": "Audio file format with audio=only (default m4a, the original AAC when the site has it).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "m4a",
+        "mp3",
+        "wav",
+        "aac",
+        "aiff",
+        "alac",
+        "flac",
+        "mka",
+        "ogg",
+        "opus",
+        "vorbis"
+       ]
+      }
+     },
+     {
+      "name": "audio_bitrate",
+      "in": "query",
+      "required": false,
+      "description": "Audio bitrate in kbps (mp3 default 192; also re-encodes m4a).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "64",
+        "96",
+        "128",
+        "192",
+        "256",
+        "320"
+       ]
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "description": "Only a part of the video: start time in seconds or mm:ss (e.g. 1:30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "0:05"
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "description": "End time of the part, in seconds or mm:ss.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "0:15"
+     },
+     {
+      "name": "subtitles",
+      "in": "query",
+      "required": false,
+      "description": "Also save the subtitles as an SRT file (uploaded captions first, then automatic ones). Free.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sub_langs",
+      "in": "query",
+      "required": false,
+      "description": "Subtitle language codes, comma-separated (up to 5, e.g. en,pt). Empty = the video language.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transcript",
+      "in": "query",
+      "required": false,
+      "description": "Transcribe the speech of the saved file (Whisper), with timestamps.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "transcript_lang",
+      "in": "query",
+      "required": false,
+      "description": "Language code of the speech (en, pt, es...). Empty = detected.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "transcript_mode",
+      "in": "query",
+      "required": false,
+      "description": "fallback = use the video's own subtitles when it has them, Whisper only when it does not.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "always",
+        "fallback"
+       ]
+      }
+     },
+     {
+      "name": "compatible",
+      "in": "query",
+      "required": false,
+      "description": "Prefer H.264 + AAC in .mp4, which plays everywhere (default true; false keeps VP9/AV1 when the site serves them).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_mb",
+      "in": "query",
+      "required": false,
+      "description": "Skip files bigger than this many MB (1-2000, default 1000), not charged.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "filename",
+      "in": "query",
+      "required": false,
+      "description": "Parts of the saved file name after the platform and video id, comma-separated: title, uploader, timestamp.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "list_max",
+      "in": "query",
+      "required": false,
+      "description": "A YouTube playlist or channel, a TikTok profile, a Vimeo showcase, the live Instagram Stories of a profile or a Highlight becomes its latest videos, up to this number (1-500, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "list_start",
+      "in": "query",
+      "required": false,
+      "description": "For a playlist, channel or profile: start at video N (page 2 of 20 = 21). Default 1.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sub_format",
+      "in": "query",
+      "required": false,
+      "description": "Format of the saved subtitle files (default srt; json = start, end, text per line).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "srt",
+        "vtt",
+        "ass",
+        "txt",
+        "json"
+       ]
+      }
+     },
+     {
+      "name": "audio_lang",
+      "in": "query",
+      "required": false,
+      "description": "Audio track language for videos with dubbed tracks (YouTube), e.g. es, pt. Without that track the original comes, with audioLanguageNote.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_minutes",
+      "in": "query",
+      "required": false,
+      "description": "Skip videos longer than this many minutes (with start/end, the part counts), not charged.",
+      "schema": {
+       "type": "number",
+       "minimum": 0.1,
+       "maximum": 100000
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code to fetch a video only available in that country, through a route in that country (billed per MB like the premium route).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "proxy",
+      "in": "query",
+      "required": false,
+      "description": "Your own http(s) or socks5 proxy URL, tried first.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "residential",
+      "in": "query",
+      "required": false,
+      "description": "fallback = premium routes when no free route delivers (billed per MB, default disabled).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "disabled",
+        "fallback"
+       ]
+      }
+     },
+     {
+      "name": "cookies",
+      "in": "query",
+      "required": false,
+      "description": "Netscape cookies.txt of your own YouTube session, for age-restricted or members-only videos (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "instagram_cookies",
+      "in": "query",
+      "required": false,
+      "description": "Optional, Instagram Stories only: your own Instagram session (the sessionid value, a \"sessionid=...; csrftoken=...\" string or a Netscape cookies.txt), to read Stories as your account sees them. Public Stories and Highlights work without it. Used for this call only (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "youtube_source",
+      "in": "query",
+      "required": false,
+      "description": "YouTube: auto = fast partner source first (default); direct = only our own extraction.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "auto",
+        "direct"
+       ]
+      }
+     },
+     {
+      "name": "include_historical",
+      "in": "query",
+      "required": false,
+      "description": "Instagram Stories: also return expired or removed Stories from our archive (every Story we read is kept, with a permanent file link; each archived item says source: archive, archiveOrigin, firstSeenAt, lastSeenAt; every Story carries archiveCoverage: archiveSince and storiesArchived for that account). Same price per item. Coverage starts at the first ask for an account; older Stories come only from the ~48 h cache of public story viewers (archiveOrigin: viewer-cache), so they can be missing.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "target_mb",
+      "in": "query",
+      "required": false,
+      "description": "Re-encode to fit this file size in MB (e.g. 8 for Discord, 16 for WhatsApp). Each item says processing.targetSizeMet.",
+      "schema": {
+       "type": "number",
+       "minimum": 0.5,
+       "maximum": 2000
+      },
+      "example": 8
+     },
+     {
+      "name": "compress",
+      "in": "query",
+      "required": false,
+      "description": "Smaller file at some quality cost (ignored with target_mb or bitrate).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "low",
+        "medium",
+        "high"
+       ]
+      }
+     },
+     {
+      "name": "bitrate",
+      "in": "query",
+      "required": false,
+      "description": "Exact video bitrate in kbps (50-50000). Use this or target_mb.",
+      "schema": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 50000
+      }
+     },
+     {
+      "name": "width",
+      "in": "query",
+      "required": false,
+      "description": "Output width in px (16-7680). With height, the video is fitted to that box (fit); alone, the height follows.",
+      "schema": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 7680
+      }
+     },
+     {
+      "name": "height",
+      "in": "query",
+      "required": false,
+      "description": "Output height in px (16-7680). With width, the video is fitted to that box (fit); alone, the width follows.",
+      "schema": {
+       "type": "integer",
+       "minimum": 16,
+       "maximum": 7680
+      }
+     },
+     {
+      "name": "aspect",
+      "in": "query",
+      "required": false,
+      "description": "Reframe to 9:16 (Reels, TikTok, Shorts), 1:1, 4:5, 16:9 or any W:H between 1:5 and 5:1.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "9:16"
+     },
+     {
+      "name": "fit",
+      "in": "query",
+      "required": false,
+      "description": "With aspect or width+height: pad = bars (default); crop = fill, cutting the edges; blur = over a blurred copy of itself; stretch = distort.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "pad",
+        "crop",
+        "blur",
+        "stretch"
+       ]
+      }
+     },
+     {
+      "name": "pad_color",
+      "in": "query",
+      "required": false,
+      "description": "Bar color with fit=pad: a name (black, white) or hex (#ff0000).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "fps",
+      "in": "query",
+      "required": false,
+      "description": "New frame rate, 1-120 (e.g. 24, 30, 60).",
+      "schema": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 120
+      }
+     },
+     {
+      "name": "codec",
+      "in": "query",
+      "required": false,
+      "description": "Video codec of the processed file: h264 (default, plays everywhere), h265 (about half the size) or vp9 (webm).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "h264",
+        "h265",
+        "vp9"
+       ]
+      }
+     },
+     {
+      "name": "rotate",
+      "in": "query",
+      "required": false,
+      "description": "Rotate clockwise.",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        90,
+        180,
+        270
+       ]
+      }
+     },
+     {
+      "name": "flip",
+      "in": "query",
+      "required": false,
+      "description": "Mirror the picture.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "horizontal",
+        "vertical",
+        "both"
+       ]
+      }
+     },
+     {
+      "name": "speed",
+      "in": "query",
+      "required": false,
+      "description": "Playback speed 0.25-4 (1.5 = 50% faster); the sound keeps its pitch.",
+      "schema": {
+       "type": "number",
+       "minimum": 0.25,
+       "maximum": 4
+      }
+     },
+     {
+      "name": "normalize",
+      "in": "query",
+      "required": false,
+      "description": "Even out the loudness to -16 LUFS.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "streamable",
+      "in": "query",
+      "required": false,
+      "description": "Fragmented MP4 a player can start while the bytes still arrive (alone: no re-encode).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aspectRatio (string: original|9:16|1:1|4:5|16:9|4:3|3:4|21:9), audio (string: video|none|only), audioBitrate (string: |64|96|128|192|256|320), audioFormat (string: m4a|mp3|wav|aac|aiff|alac|flac|mka), audioLanguage (string), clipEnd (string), clipStart (string), compatibleMp4 (boolean), compress (string: none|low|medium|high), filenameTemplateParts (array), fit (string: pad|crop|blur|stretch), flip (string: none|horizontal|vertical|both), fps (number), height (integer), includeHistorical (boolean), listStart (integer), maxFileSizeMb (integer), maxMinutes (number), maxVideosPerList (integer), mode (string: file|link|info), normalizeAudio (boolean), padColor (string), quality (string: best|2160|1440|1080|720|480|360|240), region (string), rotate (string: 0|90|180|270), speed (number), streamable (boolean), subtitleFormat (string: srt|vtt|ass|txt|json), subtitleLanguages (array), subtitles (boolean), targetSizeMb (number), transcript (boolean), transcriptLanguage (string), transcriptMode (string: always|fallback), urls (array), videoBitrateKbps (integer), videoCodec (string: h264|h265|vp9), videoFormat (string: mp4|mkv|mov|webm|avi|flv), width (integer), youtubeSource (string: auto|direct)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_download_post",
+    "summary": "Video Downloader (JSON body)",
+    "description": "Direct download link for public videos from YouTube, TikTok (no watermark), Instagram Reels, X/Twitter, Facebook, Threads, Reddit and 1,000+ sites: MP4 link, resolution, file size, duration, title, author, views and likes. Or audio only. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+          "example": "https://x.com/historyinmemes/status/1790637656616943991"
+         },
+         "quality": {
+          "type": "string",
+          "description": "Best resolution up to this one (default 1080; short side, so 1080 is also 1080x1920 vertical). smallest = the lightest file.",
+          "enum": [
+           "144",
+           "240",
+           "360",
+           "480",
+           "720",
+           "1080",
+           "1440",
+           "2160",
+           "best",
+           "smallest"
+          ]
+         },
+         "audio": {
+          "type": "string",
+          "description": "video = with sound (default); none = muted; only = audio only.",
+          "enum": [
+           "video",
+           "none",
+           "only"
+          ]
+         },
+         "mode": {
+          "type": "string",
+          "description": "link = direct download link (default); info = every resolution and format with size and codec, no download; file = we download, convert or cut it and return a stable fileUrl (needed for format, audio_format, audio_bitrate, start/end, subtitles and transcript; chosen by itself when you use them).",
+          "enum": [
+           "link",
+           "info",
+           "file"
+          ]
+         },
+         "format": {
+          "type": "string",
+          "description": "Video container of the saved file (default mp4).",
+          "enum": [
+           "mp4",
+           "mkv",
+           "mov",
+           "webm",
+           "avi",
+           "flv"
+          ]
+         },
+         "audio_format": {
+          "type": "string",
+          "description": "Audio file format with audio=only (default m4a, the original AAC when the site has it).",
+          "enum": [
+           "m4a",
+           "mp3",
+           "wav",
+           "aac",
+           "aiff",
+           "alac",
+           "flac",
+           "mka",
+           "ogg",
+           "opus",
+           "vorbis"
+          ]
+         },
+         "audio_bitrate": {
+          "type": "string",
+          "description": "Audio bitrate in kbps (mp3 default 192; also re-encodes m4a).",
+          "enum": [
+           "64",
+           "96",
+           "128",
+           "192",
+           "256",
+           "320"
+          ]
+         },
+         "start": {
+          "type": "string",
+          "description": "Only a part of the video: start time in seconds or mm:ss (e.g. 1:30).",
+          "example": "0:05"
+         },
+         "end": {
+          "type": "string",
+          "description": "End time of the part, in seconds or mm:ss.",
+          "example": "0:15"
+         },
+         "subtitles": {
+          "type": "boolean",
+          "description": "Also save the subtitles as an SRT file (uploaded captions first, then automatic ones). Free."
+         },
+         "sub_langs": {
+          "type": "string",
+          "description": "Subtitle language codes, comma-separated (up to 5, e.g. en,pt). Empty = the video language."
+         },
+         "transcript": {
+          "type": "boolean",
+          "description": "Transcribe the speech of the saved file (Whisper), with timestamps."
+         },
+         "transcript_lang": {
+          "type": "string",
+          "description": "Language code of the speech (en, pt, es...). Empty = detected."
+         },
+         "transcript_mode": {
+          "type": "string",
+          "description": "fallback = use the video's own subtitles when it has them, Whisper only when it does not.",
+          "enum": [
+           "always",
+           "fallback"
+          ]
+         },
+         "compatible": {
+          "type": "boolean",
+          "description": "Prefer H.264 + AAC in .mp4, which plays everywhere (default true; false keeps VP9/AV1 when the site serves them)."
+         },
+         "max_mb": {
+          "type": "integer",
+          "description": "Skip files bigger than this many MB (1-2000, default 1000), not charged."
+         },
+         "filename": {
+          "type": "string",
+          "description": "Parts of the saved file name after the platform and video id, comma-separated: title, uploader, timestamp."
+         },
+         "list_max": {
+          "type": "integer",
+          "description": "A YouTube playlist or channel, a TikTok profile, a Vimeo showcase, the live Instagram Stories of a profile or a Highlight becomes its latest videos, up to this number (1-500, default 20).",
+          "example": 20
+         },
+         "list_start": {
+          "type": "integer",
+          "description": "For a playlist, channel or profile: start at video N (page 2 of 20 = 21). Default 1."
+         },
+         "sub_format": {
+          "type": "string",
+          "description": "Format of the saved subtitle files (default srt; json = start, end, text per line).",
+          "enum": [
+           "srt",
+           "vtt",
+           "ass",
+           "txt",
+           "json"
+          ]
+         },
+         "audio_lang": {
+          "type": "string",
+          "description": "Audio track language for videos with dubbed tracks (YouTube), e.g. es, pt. Without that track the original comes, with audioLanguageNote."
+         },
+         "max_minutes": {
+          "type": "number",
+          "description": "Skip videos longer than this many minutes (with start/end, the part counts), not charged.",
+          "minimum": 0.1,
+          "maximum": 100000
+         },
+         "region": {
+          "type": "string",
+          "description": "Two-letter country code to fetch a video only available in that country, through a route in that country (billed per MB like the premium route)."
+         },
+         "proxy": {
+          "type": "string",
+          "description": "Your own http(s) or socks5 proxy URL, tried first."
+         },
+         "residential": {
+          "type": "string",
+          "description": "fallback = premium routes when no free route delivers (billed per MB, default disabled).",
+          "enum": [
+           "disabled",
+           "fallback"
+          ]
+         },
+         "cookies": {
+          "type": "string",
+          "description": "Netscape cookies.txt of your own YouTube session, for age-restricted or members-only videos (send it in a POST body)."
+         },
+         "instagram_cookies": {
+          "type": "string",
+          "description": "Optional, Instagram Stories only: your own Instagram session (the sessionid value, a \"sessionid=...; csrftoken=...\" string or a Netscape cookies.txt), to read Stories as your account sees them. Public Stories and Highlights work without it. Used for this call only (send it in a POST body)."
+         },
+         "youtube_source": {
+          "type": "string",
+          "description": "YouTube: auto = fast partner source first (default); direct = only our own extraction.",
+          "enum": [
+           "auto",
+           "direct"
+          ]
+         },
+         "include_historical": {
+          "type": "boolean",
+          "description": "Instagram Stories: also return expired or removed Stories from our archive (every Story we read is kept, with a permanent file link; each archived item says source: archive, archiveOrigin, firstSeenAt, lastSeenAt; every Story carries archiveCoverage: archiveSince and storiesArchived for that account). Same price per item. Coverage starts at the first ask for an account; older Stories come only from the ~48 h cache of public story viewers (archiveOrigin: viewer-cache), so they can be missing."
+         },
+         "target_mb": {
+          "type": "number",
+          "description": "Re-encode to fit this file size in MB (e.g. 8 for Discord, 16 for WhatsApp). Each item says processing.targetSizeMet.",
+          "minimum": 0.5,
+          "maximum": 2000,
+          "example": 8
+         },
+         "compress": {
+          "type": "string",
+          "description": "Smaller file at some quality cost (ignored with target_mb or bitrate).",
+          "enum": [
+           "none",
+           "low",
+           "medium",
+           "high"
+          ]
+         },
+         "bitrate": {
+          "type": "integer",
+          "description": "Exact video bitrate in kbps (50-50000). Use this or target_mb.",
+          "minimum": 50,
+          "maximum": 50000
+         },
+         "width": {
+          "type": "integer",
+          "description": "Output width in px (16-7680). With height, the video is fitted to that box (fit); alone, the height follows.",
+          "minimum": 16,
+          "maximum": 7680
+         },
+         "height": {
+          "type": "integer",
+          "description": "Output height in px (16-7680). With width, the video is fitted to that box (fit); alone, the width follows.",
+          "minimum": 16,
+          "maximum": 7680
+         },
+         "aspect": {
+          "type": "string",
+          "description": "Reframe to 9:16 (Reels, TikTok, Shorts), 1:1, 4:5, 16:9 or any W:H between 1:5 and 5:1.",
+          "example": "9:16"
+         },
+         "fit": {
+          "type": "string",
+          "description": "With aspect or width+height: pad = bars (default); crop = fill, cutting the edges; blur = over a blurred copy of itself; stretch = distort.",
+          "enum": [
+           "pad",
+           "crop",
+           "blur",
+           "stretch"
+          ]
+         },
+         "pad_color": {
+          "type": "string",
+          "description": "Bar color with fit=pad: a name (black, white) or hex (#ff0000)."
+         },
+         "fps": {
+          "type": "number",
+          "description": "New frame rate, 1-120 (e.g. 24, 30, 60).",
+          "minimum": 1,
+          "maximum": 120
+         },
+         "codec": {
+          "type": "string",
+          "description": "Video codec of the processed file: h264 (default, plays everywhere), h265 (about half the size) or vp9 (webm).",
+          "enum": [
+           "h264",
+           "h265",
+           "vp9"
+          ]
+         },
+         "rotate": {
+          "type": "integer",
+          "description": "Rotate clockwise.",
+          "enum": [
+           0,
+           90,
+           180,
+           270
+          ]
+         },
+         "flip": {
+          "type": "string",
+          "description": "Mirror the picture.",
+          "enum": [
+           "none",
+           "horizontal",
+           "vertical",
+           "both"
+          ]
+         },
+         "speed": {
+          "type": "number",
+          "description": "Playback speed 0.25-4 (1.5 = 50% faster); the sound keeps its pitch.",
+          "minimum": 0.25,
+          "maximum": 4
+         },
+         "normalize": {
+          "type": "boolean",
+          "description": "Even out the loudness to -16 LUFS."
+         },
+         "streamable": {
+          "type": "boolean",
+          "description": "Fragmented MP4 a player can start while the bytes still arrive (alone: no re-encode)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aspectRatio": {
+            "type": "string",
+            "enum": [
+             "original",
+             "9:16",
+             "1:1",
+             "4:5",
+             "16:9",
+             "4:3",
+             "3:4",
+             "21:9",
+             "2:3",
+             "3:2"
+            ]
+           },
+           "audio": {
+            "type": "string",
+            "enum": [
+             "video",
+             "none",
+             "only"
+            ]
+           },
+           "audioBitrate": {
+            "type": "string",
+            "enum": [
+             "",
+             "64",
+             "96",
+             "128",
+             "192",
+             "256",
+             "320"
+            ]
+           },
+           "audioFormat": {
+            "type": "string",
+            "enum": [
+             "m4a",
+             "mp3",
+             "wav",
+             "aac",
+             "aiff",
+             "alac",
+             "flac",
+             "mka",
+             "ogg",
+             "opus",
+             "vorbis"
+            ]
+           },
+           "audioLanguage": {
+            "type": "string"
+           },
+           "clipEnd": {
+            "type": "string"
+           },
+           "clipStart": {
+            "type": "string"
+           },
+           "compatibleMp4": {
+            "type": "boolean"
+           },
+           "compress": {
+            "type": "string",
+            "enum": [
+             "none",
+             "low",
+             "medium",
+             "high"
+            ]
+           },
+           "filenameTemplateParts": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "fit": {
+            "type": "string",
+            "enum": [
+             "pad",
+             "crop",
+             "blur",
+             "stretch"
+            ]
+           },
+           "flip": {
+            "type": "string",
+            "enum": [
+             "none",
+             "horizontal",
+             "vertical",
+             "both"
+            ]
+           },
+           "fps": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "height": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 7680
+           },
+           "includeHistorical": {
+            "type": "boolean"
+           },
+           "listStart": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+           },
+           "maxFileSizeMb": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "maxMinutes": {
+            "type": "number",
+            "minimum": 0
+           },
+           "maxVideosPerList": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "file",
+             "link",
+             "info"
+            ]
+           },
+           "normalizeAudio": {
+            "type": "boolean"
+           },
+           "padColor": {
+            "type": "string"
+           },
+           "quality": {
+            "type": "string",
+            "enum": [
+             "best",
+             "2160",
+             "1440",
+             "1080",
+             "720",
+             "480",
+             "360",
+             "240",
+             "144",
+             "smallest"
+            ]
+           },
+           "region": {
+            "type": "string"
+           },
+           "rotate": {
+            "type": "string",
+            "enum": [
+             "0",
+             "90",
+             "180",
+             "270"
+            ]
+           },
+           "speed": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 4
+           },
+           "streamable": {
+            "type": "boolean"
+           },
+           "subtitleFormat": {
+            "type": "string",
+            "enum": [
+             "srt",
+             "vtt",
+             "ass",
+             "txt",
+             "json"
+            ]
+           },
+           "subtitleLanguages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "subtitles": {
+            "type": "boolean"
+           },
+           "targetSizeMb": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2000
+           },
+           "transcript": {
+            "type": "boolean"
+           },
+           "transcriptLanguage": {
+            "type": "string"
+           },
+           "transcriptMode": {
+            "type": "string",
+            "enum": [
+             "always",
+             "fallback"
+            ]
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "videoBitrateKbps": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 50000
+           },
+           "videoCodec": {
+            "type": "string",
+            "enum": [
+             "h264",
+             "h265",
+             "vp9"
+            ]
+           },
+           "videoFormat": {
+            "type": "string",
+            "enum": [
+             "mp4",
+             "mkv",
+             "mov",
+             "webm",
+             "avi",
+             "flv"
+            ]
+           },
+           "width": {
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 7680
+           },
+           "youtubeSource": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "direct"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "https://x.com/historyinmemes/status/1790637656616943991",
+         "start": "0:05",
+         "end": "0:15",
+         "list_max": 20,
+         "target_mb": 8,
+         "aspect": "9:16"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-download/all-formats": {
+   "get": {
+    "operationId": "video_download_all_formats",
+    "summary": "All Formats & Resolutions",
+    "description": "Every resolution and format a public video offers (TikTok, Instagram, X, Facebook, Reddit and 1,000+ sites), with size, codec, bitrate and whether the link opens from anywhere, plus title, author and views. Nothing is downloaded.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://x.com/historyinmemes/status/1790637656616943991"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_download_all_formats_post",
+    "summary": "All Formats & Resolutions (JSON body)",
+    "description": "Every resolution and format a public video offers (TikTok, Instagram, X, Facebook, Reddit and 1,000+ sites), with size, codec, bitrate and whether the link opens from anywhere, plus title, author and views. Nothing is downloaded. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+          "example": "https://x.com/historyinmemes/status/1790637656616943991"
+         }
+        },
+        "example": {
+         "url": "https://x.com/historyinmemes/status/1790637656616943991"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-download/audio-only": {
+   "get": {
+    "operationId": "video_download_audio_only",
+    "summary": "Audio Only Link",
+    "description": "Direct link to the sound of a public video (M4A/MP3 when the site has it), with title, author and duration.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://x.com/historyinmemes/status/1790637656616943991"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_download_audio_only_post",
+    "summary": "Audio Only Link (JSON body)",
+    "description": "Direct link to the sound of a public video (M4A/MP3 when the site has it), with title, author and duration. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+          "example": "https://x.com/historyinmemes/status/1790637656616943991"
+         }
+        },
+        "example": {
+         "url": "https://x.com/historyinmemes/status/1790637656616943991"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-download/youtube": {
+   "get": {
+    "operationId": "video_download_youtube",
+    "summary": "YouTube Video & Shorts Download",
+    "description": "Ready MP4 (H.264 + AAC, up to 1080p) or MP3 link of a public YouTube video or Short in about 3 s, with title, channel and thumbnail. The link opens from any IP and expires in about 5 minutes.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/shorts/k5Z7sFwFF7Q"
+     },
+     {
+      "name": "quality",
+      "in": "query",
+      "required": false,
+      "description": "Best resolution up to this one (default 1080; short side, so 1080 is also 1080x1920 vertical). smallest = the lightest file.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "144",
+        "240",
+        "360",
+        "480",
+        "720",
+        "1080",
+        "1440",
+        "2160",
+        "best",
+        "smallest"
+       ]
+      }
+     },
+     {
+      "name": "audio",
+      "in": "query",
+      "required": false,
+      "description": "video = with sound (default); none = muted; only = audio only.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "video",
+        "none",
+        "only"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_download_youtube_post",
+    "summary": "YouTube Video & Shorts Download (JSON body)",
+    "description": "Ready MP4 (H.264 + AAC, up to 1080p) or MP3 link of a public YouTube video or Short in about 3 s, with title, channel and thumbnail. The link opens from any IP and expires in about 5 minutes. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+          "example": "https://www.youtube.com/shorts/k5Z7sFwFF7Q"
+         },
+         "quality": {
+          "type": "string",
+          "description": "Best resolution up to this one (default 1080; short side, so 1080 is also 1080x1920 vertical). smallest = the lightest file.",
+          "enum": [
+           "144",
+           "240",
+           "360",
+           "480",
+           "720",
+           "1080",
+           "1440",
+           "2160",
+           "best",
+           "smallest"
+          ]
+         },
+         "audio": {
+          "type": "string",
+          "description": "video = with sound (default); none = muted; only = audio only.",
+          "enum": [
+           "video",
+           "none",
+           "only"
+          ]
+         }
+        },
+        "example": {
+         "url": "https://www.youtube.com/shorts/k5Z7sFwFF7Q"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-download/instagram-shortcode": {
+   "get": {
+    "operationId": "video_download_instagram_shortcode",
+    "summary": "Instagram by Shortcode",
+    "description": "Direct MP4 link of an Instagram Reel or video from its shortcode (DWocNOhgmgg) or URL, with shortcode, post URL, caption, author, views and likes.",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "DWocNOhgmgg"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_download_instagram_shortcode_post",
+    "summary": "Instagram by Shortcode (JSON body)",
+    "description": "Direct MP4 link of an Instagram Reel or video from its shortcode (DWocNOhgmgg) or URL, with shortcode, post URL, caption, author, views and likes. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public video link, or a bare Instagram shortcode (DWocNOhgmgg). Also Instagram Stories (instagram.com/stories/<user>/) and Highlights (instagram.com/stories/highlights/<id>/). Comma-separate several (max 3 per call).",
+          "example": "DWocNOhgmgg"
+         }
+        },
+        "example": {
+         "url": "DWocNOhgmgg"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "https://x.com/historyinmemes/status/1790637656616943991",
+           "status": "ok",
+           "platform": "x",
+           "title": "Historic Vids - One of the most intense moments in history",
+           "author": "Historic Vids",
+           "durationSeconds": 15.488,
+           "viewCount": 34497093,
+           "availableQualities": [
+            720,
+            360,
+            270
+           ],
+           "mode": "link",
+           "downloadUrl": "https://video.twimg.com/...mp4",
+           "streamUrl": "https://pom-data-api.pomlabs.workers.dev/s/eyJ1Ijoi...",
+           "streamNote": "Plays while it downloads: put streamUrl in a video player or read it as a stream. Supports byte ranges (seeking). Free, valid until 2026-11-28T21:00:00Z."
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

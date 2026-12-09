@@ -1,0 +1,379 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "TikTok Shop Products, Prices & Cart Saver",
+  "version": "1.0.0",
+  "description": "TikTok Shop (shop.tiktok.com/br) without login: keyword or photo search for the products sold in TikTok videos, each with the live price, list price and discount, every variant with its own price and stock, units sold, rating, reviews, shipping fee and delivery days, seller and the video it was found in; product pages by link; and a cart saver that finds the same product for less for several links.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/tiktok-shop": {
+   "get": {
+    "operationId": "tiktok_shop",
+    "summary": "TikTok Shop Products, Prices & Cart Saver",
+    "description": "TikTok Shop (shop.tiktok.com/br) without login: keyword or photo search for the products sold in TikTok videos, each with the live price, list price and discount, every variant with its own price and stock, units sold, rating, reviews, shipping fee and delivery days, seller and the video it was found in; product pages by link; and a cart saver that finds the same product for less for several links.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for product links: price, variants, sold, rating, rating breakdown, up to 20 review texts, brand, categories, description, specifications, shop stats, shipping), category (default for category links shop.tiktok.com/br/c/<name>/<id>: its best sellers), cart (several product links: the same product for less, current and new total).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "category",
+        "cart"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product and cart: product link (shop.tiktok.com/br/pdp/... or a vt.tiktok.com share link) or product id. category: category link; add \" x2\" for quantity in cart. Comma-separate several (max 5; cart max 15).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "fone bluetooth"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/0c89287a964945209ea241a36a7704f5~tplv-aphluv4xwc-resize-webp:800:800.webp"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search, image and category: products per keyword or category (1-30, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search and category order (default relevance; price = cheapest first).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price"
+       ]
+      },
+      "example": "relevance"
+     },
+     {
+      "name": "onlyAvailable",
+      "in": "query",
+      "required": false,
+      "description": "search: only products in stock (default true).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: imageUrl (string), maxResults (integer), mode (string: auto|search|image|product|category|cart), onlyAvailable (boolean), queries (array), sort (string: relevance|price)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "store": "tiktokshop",
+           "id": "1737468736553911591",
+           "title": "Energia i8 Fone De Ouvido Bluetooth 5.3 Sem Fio Esportivo Premium",
+           "url": "https://shop.tiktok.com/br/pdp/1737468736553911591",
+           "price": 73.2,
+           "listPrice": 130,
+           "discountPercent": 44,
+           "currency": "BRL",
+           "seller": "IGLStore",
+           "sold": 4512,
+           "rating": 4.3,
+           "reviewsCount": 521,
+           "shippingPrice": 9.6,
+           "deliveryDays": [
+            2,
+            8
+           ],
+           "available": true,
+           "variants": [
+            {
+             "skuId": "1737468760944641319",
+             "options": "apo-5",
+             "price": 73.2,
+             "stock": 663,
+             "available": true
+            }
+           ],
+           "foundInVideo": "7693694584471178502"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tiktok_shop_post",
+    "summary": "TikTok Shop Products, Prices & Cart Saver (JSON body)",
+    "description": "TikTok Shop (shop.tiktok.com/br) without login: keyword or photo search for the products sold in TikTok videos, each with the live price, list price and discount, every variant with its own price and stock, units sold, rating, reviews, shipping fee and delivery days, seller and the video it was found in; product pages by link; and a cart saver that finds the same product for less for several links. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for product links: price, variants, sold, rating, rating breakdown, up to 20 review texts, brand, categories, description, specifications, shop stats, shipping), category (default for category links shop.tiktok.com/br/c/<name>/<id>: its best sellers), cart (several product links: the same product for less, current and new total).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "category",
+           "cart"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product and cart: product link (shop.tiktok.com/br/pdp/... or a vt.tiktok.com share link) or product id. category: category link; add \" x2\" for quantity in cart. Comma-separate several (max 5; cart max 15).",
+          "example": "fone bluetooth"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/0c89287a964945209ea241a36a7704f5~tplv-aphluv4xwc-resize-webp:800:800.webp"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search, image and category: products per keyword or category (1-30, default 10).",
+          "example": 10
+         },
+         "sort": {
+          "type": "string",
+          "description": "search and category order (default relevance; price = cheapest first).",
+          "enum": [
+           "relevance",
+           "price"
+          ],
+          "example": "relevance"
+         },
+         "onlyAvailable": {
+          "type": "boolean",
+          "description": "search: only products in stock (default true).",
+          "example": true
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "imageUrl": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "image",
+             "product",
+             "category",
+             "cart"
+            ]
+           },
+           "onlyAvailable": {
+            "type": "boolean"
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "price"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "fone bluetooth",
+         "image": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/0c89287a964945209ea241a36a7704f5~tplv-aphluv4xwc-resize-webp:800:800.webp",
+         "max": 10,
+         "sort": "relevance",
+         "onlyAvailable": true
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "store": "tiktokshop",
+           "id": "1737468736553911591",
+           "title": "Energia i8 Fone De Ouvido Bluetooth 5.3 Sem Fio Esportivo Premium",
+           "url": "https://shop.tiktok.com/br/pdp/1737468736553911591",
+           "price": 73.2,
+           "listPrice": 130,
+           "discountPercent": 44,
+           "currency": "BRL",
+           "seller": "IGLStore",
+           "sold": 4512,
+           "rating": 4.3,
+           "reviewsCount": 521,
+           "shippingPrice": 9.6,
+           "deliveryDays": [
+            2,
+            8
+           ],
+           "available": true,
+           "variants": [
+            {
+             "skuId": "1737468760944641319",
+             "options": "apo-5",
+             "price": 73.2,
+             "stock": 663,
+             "available": true
+            }
+           ],
+           "foundInVideo": "7693694584471178502"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

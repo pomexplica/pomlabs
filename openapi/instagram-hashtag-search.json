@@ -1,0 +1,273 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Instagram Hashtag & Keyword Search",
+  "version": "1.0.0",
+  "description": "Top public Instagram posts for hashtags or keywords, no login: post link, type, caption, hashtags, mentions, date, Reel views, likes, comments, duration, music, tagged users, coauthors, location, owner, image and video links; plus the related keywords and a short description of each term.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/instagram-hashtag-search": {
+   "get": {
+    "operationId": "instagram_hashtag_search",
+    "summary": "Instagram Hashtag & Keyword Search",
+    "description": "Top public Instagram posts for hashtags or keywords, no login: post link, type, caption, hashtags, mentions, date, Reel views, likes, comments, duration, music, tagged users, coauthors, location, owner, image and video links; plus the related keywords and a short description of each term.",
+    "parameters": [
+     {
+      "name": "hashtags",
+      "in": "query",
+      "required": true,
+      "description": "Hashtags (with or without #), keywords with spaces, or Instagram hashtag/keyword URLs. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "coffee"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Max posts per hashtag or keyword (1-60, default 12). Keyword pages give up to 12; broad category pages up to 60.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 12
+     },
+     {
+      "name": "reels",
+      "in": "query",
+      "required": false,
+      "description": "Reels only (default false = all top posts).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "counts",
+      "in": "query",
+      "required": false,
+      "description": "Fill likes, comments, duration, music, tagged users and location of each post (default true). false = faster, views only.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: hashtags (array), includeCounts (boolean), resultsLimit (integer), resultsType (string: posts|reels)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "coffee",
+           "keyword": "coffee",
+           "rank": 1,
+           "shortCode": "DQr0leHAWYa",
+           "url": "https://www.instagram.com/reel/DQr0leHAWYa/",
+           "type": "Video",
+           "caption": "daily affirmations ... #icedcoffee #coffee",
+           "hashtags": [
+            "icedcoffee",
+            "coffee"
+           ],
+           "timestamp": "2025-11-05T18:23:51Z",
+           "videoPlayCount": 1232633,
+           "likesCount": 45168,
+           "commentsCount": 203,
+           "productType": "clips",
+           "videoDuration": 9.57,
+           "ownerUsername": "sipsbylilly",
+           "ownerFullName": "lilly drucis",
+           "ownerVerified": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "instagram_hashtag_search_post",
+    "summary": "Instagram Hashtag & Keyword Search (JSON body)",
+    "description": "Top public Instagram posts for hashtags or keywords, no login: post link, type, caption, hashtags, mentions, date, Reel views, likes, comments, duration, music, tagged users, coauthors, location, owner, image and video links; plus the related keywords and a short description of each term. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "hashtags"
+        ],
+        "properties": {
+         "hashtags": {
+          "type": "string",
+          "description": "Hashtags (with or without #), keywords with spaces, or Instagram hashtag/keyword URLs. Comma-separate several (max 5).",
+          "example": "coffee"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Max posts per hashtag or keyword (1-60, default 12). Keyword pages give up to 12; broad category pages up to 60.",
+          "example": 12
+         },
+         "reels": {
+          "type": "boolean",
+          "description": "Reels only (default false = all top posts)."
+         },
+         "counts": {
+          "type": "boolean",
+          "description": "Fill likes, comments, duration, music, tagged users and location of each post (default true). false = faster, views only."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "hashtags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeCounts": {
+            "type": "boolean"
+           },
+           "resultsLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+           },
+           "resultsType": {
+            "type": "string",
+            "enum": [
+             "posts",
+             "reels"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "hashtags": "coffee",
+         "max": 12
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "input": "coffee",
+           "keyword": "coffee",
+           "rank": 1,
+           "shortCode": "DQr0leHAWYa",
+           "url": "https://www.instagram.com/reel/DQr0leHAWYa/",
+           "type": "Video",
+           "caption": "daily affirmations ... #icedcoffee #coffee",
+           "hashtags": [
+            "icedcoffee",
+            "coffee"
+           ],
+           "timestamp": "2025-11-05T18:23:51Z",
+           "videoPlayCount": 1232633,
+           "likesCount": 45168,
+           "commentsCount": 203,
+           "productType": "clips",
+           "videoDuration": 9.57,
+           "ownerUsername": "sipsbylilly",
+           "ownerFullName": "lilly drucis",
+           "ownerVerified": true
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

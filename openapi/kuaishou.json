@@ -1,0 +1,298 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Kuaishou Videos, Comments, Related & Hot Topics",
+  "version": "1.0.0",
+  "description": "Kuaishou (快手) without login: a video link or id to views, likes, comments, shares, author followers and the MP4 link; every comment of a video; related videos; and the live hot lists. Clean fields.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/kuaishou": {
+   "get": {
+    "operationId": "kuaishou",
+    "summary": "Kuaishou Videos, Comments, Related & Hot Topics",
+    "description": "Kuaishou (快手) without login: a video link or id to views, likes, comments, shares, author followers and the MP4 link; every comment of a video; related videos; and the live hot lists. Clean fields. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Video link (kuaishou.com/short-video/<id>), v.kuaishou.com share link or video id. Comma-separate several (max 5). Not needed for mode hot.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.kuaishou.com/short-video/3xh45pumzvz7ktu"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "video (default), comments, related, hot.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "video"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "comments: comments per video (1-100, default 20); related: related videos per video (1-50, default 20); hot: topics (1-100, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "board",
+      "in": "query",
+      "required": false,
+      "description": "hot mode: 1 hot, 2 entertainment, 3 society, 4 useful, 5 challenge, 6 search.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: boardType (integer), includeQualities (boolean), maxComments (integer), maxRelated (integer), maxResults (integer), mode (string: video|comments|related|hot), queries (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "videoId": "3xh45pumzvz7ktu",
+           "url": "https://www.kuaishou.com/short-video/3xh45pumzvz7ktu",
+           "caption": "...",
+           "views": 2258625,
+           "likes": 52437,
+           "comments": 672,
+           "shares": 0,
+           "engagementRate": 0.02351,
+           "durationSec": 187.7,
+           "publishedAt": "2026-11-06T12:04:07Z",
+           "videoFile": "https://.../video.mp4",
+           "authorName": "Example",
+           "authorFollowers": 47552912
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "kuaishou_post",
+    "summary": "Kuaishou Videos, Comments, Related & Hot Topics (JSON body)",
+    "description": "Kuaishou (快手) without login: a video link or id to views, likes, comments, shares, author followers and the MP4 link; every comment of a video; related videos; and the live hot lists. Clean fields. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Video link (kuaishou.com/short-video/<id>), v.kuaishou.com share link or video id. Comma-separate several (max 5). Not needed for mode hot.",
+          "example": "https://www.kuaishou.com/short-video/3xh45pumzvz7ktu"
+         },
+         "mode": {
+          "type": "string",
+          "description": "video (default), comments, related, hot.",
+          "example": "video"
+         },
+         "max": {
+          "type": "integer",
+          "description": "comments: comments per video (1-100, default 20); related: related videos per video (1-50, default 20); hot: topics (1-100, default 50).",
+          "example": 50
+         },
+         "board": {
+          "type": "integer",
+          "description": "hot mode: 1 hot, 2 entertainment, 3 society, 4 useful, 5 challenge, 6 search.",
+          "example": 1
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "boardType": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+           },
+           "includeQualities": {
+            "type": "boolean"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "maxRelated": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "video",
+             "comments",
+             "related",
+             "hot"
+            ]
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "https://www.kuaishou.com/short-video/3xh45pumzvz7ktu",
+         "mode": "video",
+         "max": 50,
+         "board": 1
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "videoId": "3xh45pumzvz7ktu",
+           "url": "https://www.kuaishou.com/short-video/3xh45pumzvz7ktu",
+           "caption": "...",
+           "views": 2258625,
+           "likes": 52437,
+           "comments": 672,
+           "shares": 0,
+           "engagementRate": 0.02351,
+           "durationSec": 187.7,
+           "publishedAt": "2026-11-06T12:04:07Z",
+           "videoFile": "https://.../video.mp4",
+           "authorName": "Example",
+           "authorFollowers": 47552912
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

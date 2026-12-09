@@ -1,0 +1,2650 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Shopee Brazil (No Login)",
+  "version": "1.0.0",
+  "description": "Shopee Brazil without login: flash sales with units sold and stock, shop reputation with the featured product and coupons, shop reviews by stars, product details with stock per variation, keyword suggestions and official shops.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/shopee": {
+   "get": {
+    "operationId": "shopee",
+    "summary": "Shopee Brazil (No Login)",
+    "description": "Shopee Brazil without login: flash sales with units sold and stock, shop reputation with the featured product and coupons, shop reviews by stars, product details with stock per variation, keyword suggestions and official shops.",
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "footonesport"
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": true,
+      "description": "flash_sales, discover, shop, shop_reviews, product, keywords, official_shops, search (keyword search through q, 20 products per page, slower), image (photo to products: pass image), category (products with price of a category: q is a category link, id or name such as Vestidos; subcategories are walked until max), coupons (active shop and Shopee coupons with code, discount, minimum spend and validity, for a product link, a shop or a keyword) or cart (product links as one cart: the same product for less, the best coupons per shop and for the order, and the totals with coupons and Pix).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "shop"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "session",
+      "in": "query",
+      "required": false,
+      "description": "flash_sales: all (default), current or next.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: only reviews with these stars (1-5); 0 = all.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: the photo as a public https link or a data:image/...;base64 string (up to 3 MB); AI reads the product and the keyword search brings it.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_price",
+      "in": "query",
+      "required": false,
+      "description": "flash_sales and discover: keep rows priced at least this (BRL).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_price",
+      "in": "query",
+      "required": false,
+      "description": "flash_sales and discover: keep rows priced at most this (BRL).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows rated at least this many stars (0-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "preferred_only",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows from Preferred sellers.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "free_shipping",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows with free shipping.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "discounted_only",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows with a discount.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "video_only",
+      "in": "query",
+      "required": false,
+      "description": "Keep products that have a video.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cod_only",
+      "in": "query",
+      "required": false,
+      "description": "Keyword search filter; search is not available without login (ignored).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "condition",
+      "in": "query",
+      "required": false,
+      "description": "Keep new or used items, where the row says it.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "new",
+        "used"
+       ]
+      }
+     },
+     {
+      "name": "shipped_from",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows whose shop location contains this text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "brand",
+      "in": "query",
+      "required": false,
+      "description": "Keep rows whose brand or name contains this text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Keyword search order; search is not available without login (ignored).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevancy",
+        "sales",
+        "latest",
+        "price_asc",
+        "price_desc"
+       ]
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "description": "Keyword search terms, comma-separated (max 5), 20 products per page.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "enrich",
+      "in": "query",
+      "required": false,
+      "description": "Accepted: product links always return the full product page.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "shop_info",
+      "in": "query",
+      "required": false,
+      "description": "Accepted: rows carry the shop id and link; use mode shop for the profile.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_reviews",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: how many reviews to keep (1-2000).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "star_ratings",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: keep these stars, comma-separated (1-5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "reviews_since",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: stop at reviews older than this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_text",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: only reviews with text.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_media",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: only reviews with photo or video.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: brand (string), codAvailableOnly (boolean), condition (string: any|new|used), discountedOnly (boolean), enrichProducts (boolean), freeShippingOnly (boolean), imageUrl (string), includeCouponsAndCategories (boolean), includeShopAndReviews (boolean), includeSubcategories (boolean), maxPrice (integer), maxResults (integer), maxReviews (integer), minPrice (integer), minRating (number), onlyWithMedia (boolean), onlyWithText (boolean), preferredSellerOnly (boolean), queries (array), reviewStars (integer), reviewsSince (string), searchTerms (array), shippedFrom (string), sortBy (string: relevancy|sales|latest|price_asc|price_desc), starRatings (array), withVideoOnly (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_post",
+    "summary": "Shopee Brazil (No Login) (JSON body)",
+    "description": "Shopee Brazil without login: flash sales with units sold and stock, shop reputation with the featured product and coupons, shop reviews by stars, product details with stock per variation, keyword suggestions and official shops. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "mode"
+        ],
+        "properties": {
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "footonesport"
+         },
+         "mode": {
+          "type": "string",
+          "description": "flash_sales, discover, shop, shop_reviews, product, keywords, official_shops, search (keyword search through q, 20 products per page, slower), image (photo to products: pass image), category (products with price of a category: q is a category link, id or name such as Vestidos; subcategories are walked until max), coupons (active shop and Shopee coupons with code, discount, minimum spend and validity, for a product link, a shop or a keyword) or cart (product links as one cart: the same product for less, the best coupons per shop and for the order, and the totals with coupons and Pix).",
+          "example": "shop"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "session": {
+          "type": "string",
+          "description": "flash_sales: all (default), current or next."
+         },
+         "stars": {
+          "type": "integer",
+          "description": "shop_reviews: only reviews with these stars (1-5); 0 = all."
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: the photo as a public https link or a data:image/...;base64 string (up to 3 MB); AI reads the product and the keyword search brings it."
+         },
+         "min_price": {
+          "type": "integer",
+          "description": "flash_sales and discover: keep rows priced at least this (BRL)."
+         },
+         "max_price": {
+          "type": "integer",
+          "description": "flash_sales and discover: keep rows priced at most this (BRL)."
+         },
+         "min_rating": {
+          "type": "integer",
+          "description": "Keep rows rated at least this many stars (0-5)."
+         },
+         "preferred_only": {
+          "type": "boolean",
+          "description": "Keep rows from Preferred sellers."
+         },
+         "free_shipping": {
+          "type": "boolean",
+          "description": "Keep rows with free shipping."
+         },
+         "discounted_only": {
+          "type": "boolean",
+          "description": "Keep rows with a discount."
+         },
+         "video_only": {
+          "type": "boolean",
+          "description": "Keep products that have a video."
+         },
+         "cod_only": {
+          "type": "boolean",
+          "description": "Keyword search filter; search is not available without login (ignored)."
+         },
+         "condition": {
+          "type": "string",
+          "description": "Keep new or used items, where the row says it.",
+          "enum": [
+           "any",
+           "new",
+           "used"
+          ]
+         },
+         "shipped_from": {
+          "type": "string",
+          "description": "Keep rows whose shop location contains this text."
+         },
+         "brand": {
+          "type": "string",
+          "description": "Keep rows whose brand or name contains this text."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Keyword search order; search is not available without login (ignored).",
+          "enum": [
+           "relevancy",
+           "sales",
+           "latest",
+           "price_asc",
+           "price_desc"
+          ]
+         },
+         "search": {
+          "type": "string",
+          "description": "Keyword search terms, comma-separated (max 5), 20 products per page."
+         },
+         "enrich": {
+          "type": "boolean",
+          "description": "Accepted: product links always return the full product page."
+         },
+         "shop_info": {
+          "type": "boolean",
+          "description": "Accepted: rows carry the shop id and link; use mode shop for the profile."
+         },
+         "max_reviews": {
+          "type": "integer",
+          "description": "shop_reviews: how many reviews to keep (1-2000)."
+         },
+         "star_ratings": {
+          "type": "string",
+          "description": "shop_reviews: keep these stars, comma-separated (1-5)."
+         },
+         "reviews_since": {
+          "type": "string",
+          "description": "shop_reviews: stop at reviews older than this date (YYYY-MM-DD)."
+         },
+         "only_text": {
+          "type": "boolean",
+          "description": "shop_reviews: only reviews with text."
+         },
+         "only_media": {
+          "type": "boolean",
+          "description": "shop_reviews: only reviews with photo or video."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "brand": {
+            "type": "string"
+           },
+           "codAvailableOnly": {
+            "type": "boolean"
+           },
+           "condition": {
+            "type": "string",
+            "enum": [
+             "any",
+             "new",
+             "used"
+            ]
+           },
+           "discountedOnly": {
+            "type": "boolean"
+           },
+           "enrichProducts": {
+            "type": "boolean"
+           },
+           "freeShippingOnly": {
+            "type": "boolean"
+           },
+           "imageUrl": {
+            "type": "string"
+           },
+           "includeCouponsAndCategories": {
+            "type": "boolean"
+           },
+           "includeShopAndReviews": {
+            "type": "boolean"
+           },
+           "includeSubcategories": {
+            "type": "boolean"
+           },
+           "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "maxReviews": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "minPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minRating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "onlyWithMedia": {
+            "type": "boolean"
+           },
+           "onlyWithText": {
+            "type": "boolean"
+           },
+           "preferredSellerOnly": {
+            "type": "boolean"
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewStars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "reviewsSince": {
+            "type": "string"
+           },
+           "searchTerms": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "shippedFrom": {
+            "type": "string"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevancy",
+             "sales",
+             "latest",
+             "price_asc",
+             "price_desc"
+            ]
+           },
+           "starRatings": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withVideoOnly": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "footonesport",
+         "mode": "shop",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/flash-sales": {
+   "get": {
+    "operationId": "shopee_flash_sales",
+    "summary": "Flash Sales with Units Sold and Stock",
+    "description": "Today's and tomorrow's Shopee Brazil flash sales: price, list price, discount, units sold, stock left and rating. Optional words to filter by name.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "session",
+      "in": "query",
+      "required": false,
+      "description": "flash_sales: all (default), current or next.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_flash_sales_post",
+    "summary": "Flash Sales with Units Sold and Stock (JSON body)",
+    "description": "Today's and tomorrow's Shopee Brazil flash sales: price, list price, discount, units sold, stock left and rating. Optional words to filter by name. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "session": {
+          "type": "string",
+          "description": "flash_sales: all (default), current or next."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/discover": {
+   "get": {
+    "operationId": "shopee_discover",
+    "summary": "Daily Discover Products",
+    "description": "The 60 products of the Shopee Brazil \"Daily discover\" shelf, with price, discount, likes, rating and shop city.",
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_discover_post",
+    "summary": "Daily Discover Products (JSON body)",
+    "description": "The 60 products of the Shopee Brazil \"Daily discover\" shelf, with price, discount, likes, rating and shop city. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/shop": {
+   "get": {
+    "operationId": "shopee_shop",
+    "summary": "Shop Reputation, Coupons and Best Seller",
+    "description": "Profile of a Shopee Brazil shop: good, neutral and bad ratings, followers, response and cancellation rate, item count, active coupons, categories, and its featured product with units sold.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "footonesport"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_shop_post",
+    "summary": "Shop Reputation, Coupons and Best Seller (JSON body)",
+    "description": "Profile of a Shopee Brazil shop: good, neutral and bad ratings, followers, response and cancellation rate, item count, active coupons, categories, and its featured product with units sold. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "footonesport"
+         }
+        },
+        "example": {
+         "q": "footonesport"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/shop-reviews": {
+   "get": {
+    "operationId": "shopee_shop_reviews",
+    "summary": "Shop Reviews by Stars",
+    "description": "Reviews of a Shopee Brazil shop, 1 to 5 stars or all: text, product, variation, photos, seller reply, date.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "footonesport"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "shop_reviews: only reviews with these stars (1-5); 0 = all.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_shop_reviews_post",
+    "summary": "Shop Reviews by Stars (JSON body)",
+    "description": "Reviews of a Shopee Brazil shop, 1 to 5 stars or all: text, product, variation, photos, seller reply, date. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "footonesport"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "stars": {
+          "type": "integer",
+          "description": "shop_reviews: only reviews with these stars (1-5); 0 = all.",
+          "example": 1
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "footonesport",
+         "max": 20,
+         "stars": 1
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/product": {
+   "get": {
+    "operationId": "shopee_product",
+    "summary": "Product Details and Stock per Variation",
+    "description": "Title, description, images, brand, categories, attributes and the stock of every variation of a Shopee Brazil product (link).",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://shopee.com.br/product/717396632/58261885453"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_product_post",
+    "summary": "Product Details and Stock per Variation (JSON body)",
+    "description": "Title, description, images, brand, categories, attributes and the stock of every variation of a Shopee Brazil product (link). Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "https://shopee.com.br/product/717396632/58261885453"
+         }
+        },
+        "example": {
+         "q": "https://shopee.com.br/product/717396632/58261885453"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/coupons": {
+   "get": {
+    "operationId": "shopee_coupons",
+    "summary": "Coupons for a Product, Shop or Search",
+    "description": "Active Shopee Brazil coupons with code, discount, minimum spend, validity and how much is used: for a product link, its shop coupons plus the shop and Shopee coupons Shopee picks for that product; for a shop, its coupons; for a keyword, the coupons picked for the search results.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "fone bluetooth"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_coupons_post",
+    "summary": "Coupons for a Product, Shop or Search (JSON body)",
+    "description": "Active Shopee Brazil coupons with code, discount, minimum spend, validity and how much is used: for a product link, its shop coupons plus the shop and Shopee coupons Shopee picks for that product; for a shop, its coupons; for a keyword, the coupons picked for the search results. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "fone bluetooth"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "fone bluetooth",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/cart": {
+   "get": {
+    "operationId": "shopee_cart",
+    "summary": "Cart Saver: Cheapest Same Product and Best Coupons",
+    "description": "Give the product links of a Shopee Brazil cart (up to 10, add \" x2\" for a quantity): each item with its price, the same product sold cheaper elsewhere (same color first, checked by AI), the best shop coupon per shop and the best Shopee coupon for the order, and the totals of your cart and of the cart swapped to the cheapest, with coupons and Pix.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://shopee.com.br/product/1097151802/58262394728,https://shopee.com.br/product/1541280136/58208889792"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_cart_post",
+    "summary": "Cart Saver: Cheapest Same Product and Best Coupons (JSON body)",
+    "description": "Give the product links of a Shopee Brazil cart (up to 10, add \" x2\" for a quantity): each item with its price, the same product sold cheaper elsewhere (same color first, checked by AI), the best shop coupon per shop and the best Shopee coupon for the order, and the totals of your cart and of the cart swapped to the cheapest, with coupons and Pix. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "https://shopee.com.br/product/1097151802/58262394728,https://shopee.com.br/product/1541280136/58208889792"
+         }
+        },
+        "example": {
+         "q": "https://shopee.com.br/product/1097151802/58262394728,https://shopee.com.br/product/1541280136/58208889792"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/image-search": {
+   "get": {
+    "operationId": "shopee_image_search",
+    "summary": "Search by Photo",
+    "description": "Send a product photo (public https link or a data:image base64 string): the AI reads the product and you get the Shopee Brazil products that match, with price, discount, units sold, rating and shop.",
+    "parameters": [
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: the photo as a public https link or a data:image/...;base64 string (up to 3 MB); AI reads the product and the keyword search brings it.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://down-br.img.susercontent.com/file/br-11134207-820lz-mpdr84pybr4368"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_image_search_post",
+    "summary": "Search by Photo (JSON body)",
+    "description": "Send a product photo (public https link or a data:image base64 string): the AI reads the product and you get the Shopee Brazil products that match, with price, discount, units sold, rating and shop. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "image": {
+          "type": "string",
+          "description": "image mode: the photo as a public https link or a data:image/...;base64 string (up to 3 MB); AI reads the product and the keyword search brings it.",
+          "example": "https://down-br.img.susercontent.com/file/br-11134207-820lz-mpdr84pybr4368"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": "10"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "image": "https://down-br.img.susercontent.com/file/br-11134207-820lz-mpdr84pybr4368",
+         "max": "10"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/keywords": {
+   "get": {
+    "operationId": "shopee_keywords",
+    "summary": "Keyword Suggestions",
+    "description": "What Shopee Brazil suggests for a keyword, in order: the search terms buyers use.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_keywords_post",
+    "summary": "Keyword Suggestions (JSON body)",
+    "description": "What Shopee Brazil suggests for a keyword, in order: the search terms buyers use. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "air fryer"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "air fryer",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/category-products": {
+   "get": {
+    "operationId": "shopee_category_products",
+    "summary": "Category Products with Price",
+    "description": "Products of a Shopee Brazil category with price, discount, rating, image and shop: give a category link, id or name (for example Vestidos or Tênis); subcategories are walked until max rows.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Vestidos"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 24
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_category_products_post",
+    "summary": "Category Products with Price (JSON body)",
+    "description": "Products of a Shopee Brazil category with price, discount, rating, image and shop: give a category link, id or name (for example Vestidos or Tênis); subcategories are walked until max rows. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "Vestidos"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 24
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "Vestidos",
+         "max": 24
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/shopee/official-shops": {
+   "get": {
+    "operationId": "shopee_official_shops",
+    "summary": "Official Shops Directory",
+    "description": "The official shops of Shopee Brazil (about 2,000) with link and shop id; optional name filter.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "colgate"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows per query (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "shopee_official_shops_post",
+    "summary": "Official Shops Directory (JSON body)",
+    "description": "The official shops of Shopee Brazil (about 2,000) with link and shop id; optional name filter. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Required for shop, shop_reviews, product, keywords, coupons and cart. Shop link, username or id; product link; keyword; or a name filter, depending on mode. Comma-separate several (max 5; cart: up to 10 product links, add \" x2\" for a quantity).",
+          "example": "colgate"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows per query (1-500, default 50).",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "colgate",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "source": "flash_sale",
+           "itemId": "23698734800",
+           "shopId": "1397076460",
+           "name": "Creatina Suplemento Monohidratada em Pó 100% Pura Importada",
+           "url": "https://shopee.com.br/product/1397076460/23698734800",
+           "price": 68.9,
+           "sold": 278232,
+           "stock": 34,
+           "rating": 4.95,
+           "ratingCount": 152033,
+           "currency": "BRL",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

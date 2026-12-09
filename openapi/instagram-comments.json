@@ -1,0 +1,1360 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Instagram Comments",
+  "version": "1.0.0",
+  "description": "Comments of public Instagram Reels and posts, or of the latest posts of a profile: text, author (username, full name, picture, verified, private), likes, reply count, date and comment link, with the replies themselves on request and most-liked or newest-first order. Up to 1,000 per post. Rarely, when every reading account is busy, a reply can come from a backup reader: then the comment rows leave out reply count, author full name, private and pinned flags, and carry a `note` saying so.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/instagram-comments": {
+   "get": {
+    "operationId": "instagram_comments",
+    "summary": "Instagram Comments",
+    "description": "Comments of public Instagram Reels and posts, or of the latest posts of a profile: text, author (username, full name, picture, verified, private), likes, reply count, date and comment link, with the replies themselves on request and most-liked or newest-first order. Up to 1,000 per post. Rarely, when every reading account is busy, a reply can come from a backup reader: then the comment rows leave out reply count, author full name, private and pinned flags, and carry a `note` saying so. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 100
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "popular",
+        "recent"
+       ]
+      }
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "For a profile: how many of its latest posts (1-3, default 2).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "raw",
+      "in": "query",
+      "required": false,
+      "description": "Add each comment exactly as Instagram sends it (field raw).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: continueOnDuplicates (boolean), includeReplies (boolean), maxComments (integer), maxItems (integer), maxPostsPerProfile (integer), maxRepliesPerComment (integer), rawData (boolean), sortOrder (string: |popular|recent), urls (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_post",
+    "summary": "Instagram Comments (JSON body)",
+    "description": "Comments of public Instagram Reels and posts, or of the latest posts of a profile: text, author (username, full name, picture, verified, private), likes, reply count, date and comment link, with the replies themselves on request and most-liked or newest-first order. Up to 1,000 per post. Rarely, when every reading account is busy, a reply can come from a backup reader: then the comment rows leave out reply count, author full name, private and pinned flags, and carry a `note` saying so. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 100
+         },
+         "replies": {
+          "type": "integer",
+          "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra."
+         },
+         "sort": {
+          "type": "string",
+          "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+          "enum": [
+           "popular",
+           "recent"
+          ]
+         },
+         "posts": {
+          "type": "integer",
+          "description": "For a profile: how many of its latest posts (1-3, default 2)."
+         },
+         "raw": {
+          "type": "boolean",
+          "description": "Add each comment exactly as Instagram sends it (field raw)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "continueOnDuplicates": {
+            "type": "boolean"
+           },
+           "includeReplies": {
+            "type": "boolean"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxPostsPerProfile": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+           },
+           "maxRepliesPerComment": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "rawData": {
+            "type": "boolean"
+           },
+           "sortOrder": {
+            "type": "string",
+            "enum": [
+             "",
+             "popular",
+             "recent"
+            ]
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+         "max": 100
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-comments/reel": {
+   "get": {
+    "operationId": "instagram_comments_reel",
+    "summary": "Reel Comments",
+    "description": "Comments of a public Instagram Reel with text, author, likes, replies count and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 100
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_reel_post",
+    "summary": "Reel Comments (JSON body)",
+    "description": "Comments of a public Instagram Reel with text, author, likes, replies count and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 100
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+         "max": 100
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-comments/replies": {
+   "get": {
+    "operationId": "instagram_comments_replies",
+    "summary": "Comments with Replies",
+    "description": "Comments of a public Instagram post or Reel with the replies inside each one, each with its link and the parent comment. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "popular",
+        "recent"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "comments"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_replies_post",
+    "summary": "Comments with Replies (JSON body)",
+    "description": "Comments of a public Instagram post or Reel with the replies inside each one, each with its link and the parent comment. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 5
+         },
+         "replies": {
+          "type": "integer",
+          "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+          "example": 3
+         },
+         "sort": {
+          "type": "string",
+          "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+          "enum": [
+           "popular",
+           "recent"
+          ]
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/p/DbTsxYHvkAj/",
+         "max": 5,
+         "replies": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-comments/top-comments": {
+   "get": {
+    "operationId": "instagram_comments_top_comments",
+    "summary": "Most Liked Comments",
+    "description": "The most liked comments of a public Instagram post or Reel, best first. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "comments"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_top_comments_post",
+    "summary": "Most Liked Comments (JSON body)",
+    "description": "The most liked comments of a public Instagram post or Reel, best first. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 5
+         },
+         "replies": {
+          "type": "integer",
+          "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/p/DbTsxYHvkAj/",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-comments/newest": {
+   "get": {
+    "operationId": "instagram_comments_newest",
+    "summary": "Newest Comments",
+    "description": "The newest comments of a public Instagram post or Reel, latest first. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "comments"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_newest_post",
+    "summary": "Newest Comments (JSON body)",
+    "description": "The newest comments of a public Instagram post or Reel, latest first. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "https://www.instagram.com/p/DbTsxYHvkAj/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 5
+         },
+         "replies": {
+          "type": "integer",
+          "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/p/DbTsxYHvkAj/",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/instagram-comments/profile": {
+   "get": {
+    "operationId": "instagram_comments_profile",
+    "summary": "Profile Latest Posts Comments",
+    "description": "Comments of the latest posts of a public Instagram profile (URL or @username), per post. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "natgeo"
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "For a profile: how many of its latest posts (1-3, default 2).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per post (1-500, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "popular",
+        "recent"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "comments"
+    ]
+   },
+   "post": {
+    "operationId": "instagram_comments_profile_post",
+    "summary": "Profile Latest Posts Comments (JSON body)",
+    "description": "Comments of the latest posts of a public Instagram profile (URL or @username), per post. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Instagram Reel or post URLs, post ids, or a profile URL / @username (comments of its latest posts). Comma-separate several (max 3).",
+          "example": "natgeo"
+         },
+         "posts": {
+          "type": "integer",
+          "description": "For a profile: how many of its latest posts (1-3, default 2).",
+          "example": 2
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum comments per post (1-500, default 100).",
+          "example": 3
+         },
+         "replies": {
+          "type": "integer",
+          "description": "Also list up to this many replies inside each comment (0-20, default 0 = none). With replies, max is capped at 10 comments per post so the answer comes in seconds. Replies cost nothing extra."
+         },
+         "sort": {
+          "type": "string",
+          "description": "popular (most liked first) or recent (newest first) among the first 60 comments Instagram gives (a deeper run sorts up to 1,000). Empty keeps Instagram order (fastest).",
+          "enum": [
+           "popular",
+           "recent"
+          ]
+         }
+        },
+        "example": {
+         "url": "natgeo",
+         "posts": 2,
+         "max": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+           "shortcode": "DFFyRp-pINJ",
+           "status": "ok",
+           "commentsFetched": 2,
+           "comments": [
+            {
+             "id": "18000000000000000",
+             "text": "Great video!",
+             "author": "someone",
+             "authorVerified": false,
+             "likeCount": 3,
+             "replyCount": 0,
+             "createdAt": "2026-11-19T10:37:24Z"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

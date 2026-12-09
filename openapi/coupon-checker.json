@@ -1,0 +1,452 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Mercado Livre & Amazon BR Coupon Checker",
+  "version": "1.0.0",
+  "description": "Find and check Mercado Livre or Amazon Brazil coupon codes, live in the store coupon box: valid, expired, invalid or not applicable, with discount (% or BRL), minimum purchase, max discount, expiry date, eligible products (Mercado Livre) and the history of the code. Without a code it takes one from public coupon lists and checks it. With a Mercado Livre or Amazon BR product link it says whether the coupon shows on that product. One code per call, 5 to 20 s.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/coupon-checker": {
+   "get": {
+    "operationId": "coupon_checker",
+    "summary": "Mercado Livre & Amazon BR Coupon Checker",
+    "description": "Find and check Mercado Livre or Amazon Brazil coupon codes, live in the store coupon box: valid, expired, invalid or not applicable, with discount (% or BRL), minimum purchase, max discount, expiry date, eligible products (Mercado Livre) and the history of the code. Without a code it takes one from public coupon lists and checks it. With a Mercado Livre or Amazon BR product link it says whether the coupon shows on that product. One code per call, 5 to 20 s.",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "description": "Coupon code (letters and digits, 3 to 30 characters). One per call. Leave empty to find one: the best candidate from public coupon lists is checked.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "MELIACHA30"
+     },
+     {
+      "name": "store",
+      "in": "query",
+      "required": false,
+      "description": "Store the code belongs to (default mercadolivre).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "mercadolivre",
+        "amazon"
+       ]
+      }
+     },
+     {
+      "name": "product_url",
+      "in": "query",
+      "required": false,
+      "description": "Mercado Livre or Amazon BR product link (the store you send): the answer adds appliesToProduct (true, false or null when the page cannot tell), the reason and the coupons the product page shows. Cart links cannot be read.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_age_hours",
+      "in": "query",
+      "required": false,
+      "description": "Accept a stored result up to this many hours old (0 to 24), answered at once with cached=true. Default 0 (live check), or 6 when no code is sent.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "job",
+      "in": "query",
+      "required": false,
+      "description": "To fetch a result that came back \"pending\": the job id from that answer (kept 1 hour), alone or with the same code. No new check is made.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "check (default): check one code. validNow: list every Mercado Livre coupon whose latest live check in the store said valid within the last hours, with its rules, in one row (same as /v1/coupon-checker/valid-now); code, job and product_url are then ignored.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "check",
+        "validNow"
+       ]
+      }
+     },
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "description": "With mode=validNow: how recent the latest valid check must be, in hours (1 to 168, default 24).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "MELIACHA30",
+           "store": "Mercado Livre",
+           "status": "valid",
+           "valid": true,
+           "message": "Code works",
+           "discountPercent": 30,
+           "maxDiscountBRL": 30,
+           "minimumPurchaseBRL": 79,
+           "expiresAt": "2026-11-30T23:59:00-03:00",
+           "eligibleProductsUrl": "https://www.mercadolivre.com.br/...",
+           "history": {
+            "checks": 4,
+            "validChecks": 4,
+            "firstCheckedAt": "2026-11-25T12:00:00Z",
+            "lastCheckedAt": "2026-12-04T04:00:00Z",
+            "lastStatus": "valid"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "coupon_checker_post",
+    "summary": "Mercado Livre & Amazon BR Coupon Checker (JSON body)",
+    "description": "Find and check Mercado Livre or Amazon Brazil coupon codes, live in the store coupon box: valid, expired, invalid or not applicable, with discount (% or BRL), minimum purchase, max discount, expiry date, eligible products (Mercado Livre) and the history of the code. Without a code it takes one from public coupon lists and checks it. With a Mercado Livre or Amazon BR product link it says whether the coupon shows on that product. One code per call, 5 to 20 s. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "description": "Coupon code (letters and digits, 3 to 30 characters). One per call. Leave empty to find one: the best candidate from public coupon lists is checked.",
+          "example": "MELIACHA30"
+         },
+         "store": {
+          "type": "string",
+          "description": "Store the code belongs to (default mercadolivre).",
+          "enum": [
+           "mercadolivre",
+           "amazon"
+          ]
+         },
+         "product_url": {
+          "type": "string",
+          "description": "Mercado Livre or Amazon BR product link (the store you send): the answer adds appliesToProduct (true, false or null when the page cannot tell), the reason and the coupons the product page shows. Cart links cannot be read."
+         },
+         "max_age_hours": {
+          "type": "integer",
+          "description": "Accept a stored result up to this many hours old (0 to 24), answered at once with cached=true. Default 0 (live check), or 6 when no code is sent."
+         },
+         "job": {
+          "type": "string",
+          "description": "To fetch a result that came back \"pending\": the job id from that answer (kept 1 hour), alone or with the same code. No new check is made."
+         },
+         "mode": {
+          "type": "string",
+          "description": "check (default): check one code. validNow: list every Mercado Livre coupon whose latest live check in the store said valid within the last hours, with its rules, in one row (same as /v1/coupon-checker/valid-now); code, job and product_url are then ignored.",
+          "enum": [
+           "check",
+           "validNow"
+          ]
+         },
+         "hours": {
+          "type": "integer",
+          "description": "With mode=validNow: how recent the latest valid check must be, in hours (1 to 168, default 24)."
+         }
+        },
+        "example": {
+         "code": "MELIACHA30"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "MELIACHA30",
+           "store": "Mercado Livre",
+           "status": "valid",
+           "valid": true,
+           "message": "Code works",
+           "discountPercent": 30,
+           "maxDiscountBRL": 30,
+           "minimumPurchaseBRL": 79,
+           "expiresAt": "2026-11-30T23:59:00-03:00",
+           "eligibleProductsUrl": "https://www.mercadolivre.com.br/...",
+           "history": {
+            "checks": 4,
+            "validChecks": 4,
+            "firstCheckedAt": "2026-11-25T12:00:00Z",
+            "lastCheckedAt": "2026-12-04T04:00:00Z",
+            "lastStatus": "valid"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/coupon-checker/valid-now": {
+   "get": {
+    "operationId": "coupon_checker_valid_now",
+    "summary": "Mercado Livre Coupons Valid Now",
+    "description": "Every Mercado Livre coupon code whose latest live check in the store said valid within the last hours (default 24), with discount (% or BRL), minimum purchase, max discount, expiry, eligible products link, when it was last checked and which coupon sites list it. Rechecked in the store every few hours; one row, answered at once.",
+    "parameters": [
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "description": "With mode=validNow: how recent the latest valid check must be, in hours (1 to 168, default 24).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 24
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum coupons in the list (1 to 200, default 200), most recently checked first.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "MELIACHA30",
+           "store": "Mercado Livre",
+           "status": "valid",
+           "valid": true,
+           "message": "Code works",
+           "discountPercent": 30,
+           "maxDiscountBRL": 30,
+           "minimumPurchaseBRL": 79,
+           "expiresAt": "2026-11-30T23:59:00-03:00",
+           "eligibleProductsUrl": "https://www.mercadolivre.com.br/...",
+           "history": {
+            "checks": 4,
+            "validChecks": 4,
+            "firstCheckedAt": "2026-11-25T12:00:00Z",
+            "lastCheckedAt": "2026-12-04T04:00:00Z",
+            "lastStatus": "valid"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "coupons"
+    ]
+   },
+   "post": {
+    "operationId": "coupon_checker_valid_now_post",
+    "summary": "Mercado Livre Coupons Valid Now (JSON body)",
+    "description": "Every Mercado Livre coupon code whose latest live check in the store said valid within the last hours (default 24), with discount (% or BRL), minimum purchase, max discount, expiry, eligible products link, when it was last checked and which coupon sites list it. Rechecked in the store every few hours; one row, answered at once. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "hours": {
+          "type": "integer",
+          "description": "With mode=validNow: how recent the latest valid check must be, in hours (1 to 168, default 24).",
+          "example": 24
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum coupons in the list (1 to 200, default 200), most recently checked first."
+         }
+        },
+        "example": {
+         "hours": 24
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "code": "MELIACHA30",
+           "store": "Mercado Livre",
+           "status": "valid",
+           "valid": true,
+           "message": "Code works",
+           "discountPercent": 30,
+           "maxDiscountBRL": 30,
+           "minimumPurchaseBRL": 79,
+           "expiresAt": "2026-11-30T23:59:00-03:00",
+           "eligibleProductsUrl": "https://www.mercadolivre.com.br/...",
+           "history": {
+            "checks": 4,
+            "validChecks": 4,
+            "firstCheckedAt": "2026-11-25T12:00:00Z",
+            "lastCheckedAt": "2026-12-04T04:00:00Z",
+            "lastStatus": "valid"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

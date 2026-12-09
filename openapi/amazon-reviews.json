@@ -1,0 +1,3327 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Amazon Reviews (full text, 22 sites, AI summary)",
+  "version": "1.0.0",
+  "description": "Amazon customer reviews with full text by ASIN or URL from 22 Amazon sites: rating, title, text, date, reviewer country and language, author, verified purchase, Vine, helpful votes, variant, photos and videos. Amazon.com.br: the full list, up to 300 per call (1 product) or 100 per product (2-3 products), with Amazon filters (stars, positive/critical, keywords, verified, with media, this variant, date range). Amazon.com: the 8 featured reviews. Other sites: the reviews on the product page. When a site shows fewer than max, the summary row says how many it showed (field notice). When a full list is not available, reviews shown on the product pages of other Amazon sites and reviews with customer photos or videos are added, each marked with its marketplace and country; all_marketplaces=true asks for them on any site, and exclude_ids leaves out reviews you already have. Optional amazon_cookies reads with your own session. Free rows: product details with Amazon AI \"Customers say\" summary and aspects (mentions, positive, negative, quotes), and a summary per product by variant and by month.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/amazon-reviews": {
+   "get": {
+    "operationId": "amazon_reviews",
+    "summary": "Amazon Reviews (full text, 22 sites, AI summary)",
+    "description": "Amazon customer reviews with full text by ASIN or URL from 22 Amazon sites: rating, title, text, date, reviewer country and language, author, verified purchase, Vine, helpful votes, variant, photos and videos. Amazon.com.br: the full list, up to 300 per call (1 product) or 100 per product (2-3 products), with Amazon filters (stars, positive/critical, keywords, verified, with media, this variant, date range). Amazon.com: the 8 featured reviews. Other sites: the reviews on the product page. When a site shows fewer than max, the summary row says how many it showed (field notice). When a full list is not available, reviews shown on the product pages of other Amazon sites and reviews with customer photos or videos are added, each marked with its marketplace and country; all_marketplaces=true asks for them on any site, and exclude_ids leaves out reviews you already have. Optional amazon_cookies reads with your own session. Free rows: product details with Amazon AI \"Customers say\" summary and aspects (mentions, positive, negative, quotes), and a summary per product by variant and by month. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "amazon_cookies",
+      "in": "query",
+      "required": false,
+      "description": "Optional: cookies of your own signed-in session on that Amazon site (\"name=value; ...\" string, JSON export or cookies.txt), to read the review list as your account sees it. Used for this call only, never stored (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "helpful (default) or recent (default when since is set).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "helpful",
+        "recent"
+       ]
+      }
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews mentioning one of these words, comma-separated (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews in these languages, comma-separated: English, Portuguese, Spanish... or en, pt, es.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews older than this (same formats).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "verified",
+      "in": "query",
+      "required": false,
+      "description": "Only verified purchases (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "media",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews with photos or videos (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "variant",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews of this exact variant (color, size), not the whole product family (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Add a free product row: title, brand, price, seller, categories, rating, star distribution, AI \"Customers say\" summary and aspects (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "attach",
+      "in": "query",
+      "required": false,
+      "description": "Copy product rating, star distribution and AI summary into each review (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "reviewer",
+      "in": "query",
+      "required": false,
+      "description": "Include reviewer name, profile link, id and avatar (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "summary",
+      "in": "query",
+      "required": false,
+      "description": "Free summary row per product: average and share of 1-2 star reviews by variant and by month (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "all_marketplaces",
+      "in": "query",
+      "required": false,
+      "description": "Also add the reviews shown on the product page of the other Amazon sites, without repeats; each review says its marketplace and country, and the notice field says how many came from where (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude_ids",
+      "in": "query",
+      "required": false,
+      "description": "Review ids you already have, comma-separated: they are left out and not charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: addProductDataToReviews (boolean), country (string: br|com|uk|de|fr|it|es|ca), currentVariantOnly (boolean), deduplicateReviews (boolean), excludeReviewIds (array), includeProductDetails (boolean), includeReviewerData (boolean), includeSummary (boolean), keywords (array), maxReviewsPerProduct (integer), mediaOnly (boolean), products (array), reviewLanguages (array), reviewsNewerThan (string), reviewsOlderThan (string), sort (string: helpful|recent), stars (array), verifiedOnly (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_post",
+    "summary": "Amazon Reviews (full text, 22 sites, AI summary) (JSON body)",
+    "description": "Amazon customer reviews with full text by ASIN or URL from 22 Amazon sites: rating, title, text, date, reviewer country and language, author, verified purchase, Vine, helpful votes, variant, photos and videos. Amazon.com.br: the full list, up to 300 per call (1 product) or 100 per product (2-3 products), with Amazon filters (stars, positive/critical, keywords, verified, with media, this variant, date range). Amazon.com: the 8 featured reviews. Other sites: the reviews on the product page. When a site shows fewer than max, the summary row says how many it showed (field notice). When a full list is not available, reviews shown on the product pages of other Amazon sites and reviews with customer photos or videos are added, each marked with its marketplace and country; all_marketplaces=true asks for them on any site, and exclude_ids leaves out reviews you already have. Optional amazon_cookies reads with your own session. Free rows: product details with Amazon AI \"Customers say\" summary and aspects (mentions, positive, negative, quotes), and a summary per product by variant and by month. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "amazon_cookies": {
+          "type": "string",
+          "description": "Optional: cookies of your own signed-in session on that Amazon site (\"name=value; ...\" string, JSON export or cookies.txt), to read the review list as your account sees it. Used for this call only, never stored (send it in a POST body)."
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all."
+         },
+         "sort": {
+          "type": "string",
+          "description": "helpful (default) or recent (default when since is set).",
+          "enum": [
+           "helpful",
+           "recent"
+          ]
+         },
+         "keywords": {
+          "type": "string",
+          "description": "Only reviews mentioning one of these words, comma-separated (max 5)."
+         },
+         "languages": {
+          "type": "string",
+          "description": "Only reviews in these languages, comma-separated: English, Portuguese, Spanish... or en, pt, es."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\"."
+         },
+         "until": {
+          "type": "string",
+          "description": "Only reviews older than this (same formats)."
+         },
+         "verified": {
+          "type": "boolean",
+          "description": "Only verified purchases (default false)."
+         },
+         "media": {
+          "type": "boolean",
+          "description": "Only reviews with photos or videos (default false)."
+         },
+         "variant": {
+          "type": "boolean",
+          "description": "Only reviews of this exact variant (color, size), not the whole product family (default false)."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Add a free product row: title, brand, price, seller, categories, rating, star distribution, AI \"Customers say\" summary and aspects (default false)."
+         },
+         "attach": {
+          "type": "boolean",
+          "description": "Copy product rating, star distribution and AI summary into each review (default false)."
+         },
+         "reviewer": {
+          "type": "boolean",
+          "description": "Include reviewer name, profile link, id and avatar (default true)."
+         },
+         "summary": {
+          "type": "boolean",
+          "description": "Free summary row per product: average and share of 1-2 star reviews by variant and by month (default true)."
+         },
+         "all_marketplaces": {
+          "type": "boolean",
+          "description": "Also add the reviews shown on the product page of the other Amazon sites, without repeats; each review says its marketplace and country, and the notice field says how many came from where (default false)."
+         },
+         "exclude_ids": {
+          "type": "string",
+          "description": "Review ids you already have, comma-separated: they are left out and not charged."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "addProductDataToReviews": {
+            "type": "boolean"
+           },
+           "country": {
+            "type": "string",
+            "enum": [
+             "br",
+             "com",
+             "uk",
+             "de",
+             "fr",
+             "it",
+             "es",
+             "ca",
+             "mx",
+             "in",
+             "jp",
+             "au",
+             "nl",
+             "se",
+             "pl",
+             "be",
+             "sg",
+             "ae",
+             "sa",
+             "tr",
+             "eg",
+             "ie"
+            ]
+           },
+           "currentVariantOnly": {
+            "type": "boolean"
+           },
+           "deduplicateReviews": {
+            "type": "boolean"
+           },
+           "excludeReviewIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeProductDetails": {
+            "type": "boolean"
+           },
+           "includeReviewerData": {
+            "type": "boolean"
+           },
+           "includeSummary": {
+            "type": "boolean"
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxReviewsPerProduct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "mediaOnly": {
+            "type": "boolean"
+           },
+           "products": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewLanguages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewsNewerThan": {
+            "type": "string"
+           },
+           "reviewsOlderThan": {
+            "type": "string"
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "helpful",
+             "recent"
+            ]
+           },
+           "stars": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "verifiedOnly": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/recent": {
+   "get": {
+    "operationId": "amazon_reviews_recent",
+    "summary": "Recent Reviews",
+    "description": "Latest customer reviews of Amazon products with full text, rating, date and verified purchase. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_recent_post",
+    "summary": "Recent Reviews (JSON body)",
+    "description": "Latest customer reviews of Amazon products with full text, rating, date and verified purchase. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\"."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/helpful": {
+   "get": {
+    "operationId": "amazon_reviews_helpful",
+    "summary": "Most Helpful Reviews",
+    "description": "The Amazon reviews other buyers voted most helpful, with full text, rating and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_helpful_post",
+    "summary": "Most Helpful Reviews (JSON body)",
+    "description": "The Amazon reviews other buyers voted most helpful, with full text, rating and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/negative": {
+   "get": {
+    "operationId": "amazon_reviews_negative",
+    "summary": "Negative Reviews (1-2 stars)",
+    "description": "Only the 1 and 2-star Amazon reviews, newest first: what buyers complain about. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_negative_post",
+    "summary": "Negative Reviews (1-2 stars) (JSON body)",
+    "description": "Only the 1 and 2-star Amazon reviews, newest first: what buyers complain about. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\"."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/critical": {
+   "get": {
+    "operationId": "amazon_reviews_critical",
+    "summary": "Critical Reviews (1-3 stars)",
+    "description": "Amazon own \"critical\" filter (1 to 3 stars), newest first, with full text. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\".",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "verified",
+      "in": "query",
+      "required": false,
+      "description": "Only verified purchases (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_critical_post",
+    "summary": "Critical Reviews (1-3 stars) (JSON body)",
+    "description": "Amazon own \"critical\" filter (1 to 3 stars), newest first, with full text. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews newer than this: a date (2026-11-01) or \"30 days\", \"6 months\", \"1 year\"."
+         },
+         "verified": {
+          "type": "boolean",
+          "description": "Only verified purchases (default false)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/by-stars": {
+   "get": {
+    "operationId": "amazon_reviews_by_stars",
+    "summary": "Reviews by Star Rating",
+    "description": "Amazon reviews filtered by the star ratings you choose (1-5, positive or critical). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": true,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "5"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "helpful (default) or recent (default when since is set).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "helpful",
+        "recent"
+       ]
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_by_stars_post",
+    "summary": "Reviews by Star Rating (JSON body)",
+    "description": "Amazon reviews filtered by the star ratings you choose (1-5, positive or critical). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product",
+         "stars"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all.",
+          "example": "5"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "helpful (default) or recent (default when since is set).",
+          "enum": [
+           "helpful",
+           "recent"
+          ]
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "stars": "5",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/keywords": {
+   "get": {
+    "operationId": "amazon_reviews_keywords",
+    "summary": "Reviews Mentioning Keywords",
+    "description": "Amazon reviews that mention your words (Amazon search inside reviews), e.g. battery, noise, smell. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B0DD1M9WJT"
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": true,
+      "description": "Only reviews mentioning one of these words, comma-separated (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "fritadeira"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "stars",
+      "in": "query",
+      "required": false,
+      "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_keywords_post",
+    "summary": "Reviews Mentioning Keywords (JSON body)",
+    "description": "Amazon reviews that mention your words (Amazon search inside reviews), e.g. battery, noise, smell. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product",
+         "keywords"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B0DD1M9WJT"
+         },
+         "keywords": {
+          "type": "string",
+          "description": "Only reviews mentioning one of these words, comma-separated (max 5).",
+          "example": "fritadeira"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "stars": {
+          "type": "string",
+          "description": "Only these star ratings, comma-separated (e.g. 1,2), or positive (4-5) or critical (1-3). Default all."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B0DD1M9WJT",
+         "keywords": "fritadeira",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/verified": {
+   "get": {
+    "operationId": "amazon_reviews_verified",
+    "summary": "Verified Purchase Reviews",
+    "description": "Only reviews from verified purchases, with full text, rating and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "helpful (default) or recent (default when since is set).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "helpful",
+        "recent"
+       ]
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_verified_post",
+    "summary": "Verified Purchase Reviews (JSON body)",
+    "description": "Only reviews from verified purchases, with full text, rating and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "helpful (default) or recent (default when since is set).",
+          "enum": [
+           "helpful",
+           "recent"
+          ]
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/with-media": {
+   "get": {
+    "operationId": "amazon_reviews_with_media",
+    "summary": "Reviews with Photos and Videos",
+    "description": "Only Amazon reviews with customer photos or videos (full-size image links and video streams). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8XVSDP"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "br"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "images"
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_with_media_post",
+    "summary": "Reviews with Photos and Videos (JSON body)",
+    "description": "Only Amazon reviews with customer photos or videos (full-size image links and video streams). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8XVSDP"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "br"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B09B8XVSDP",
+         "country": "br",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/product-insights": {
+   "get": {
+    "operationId": "amazon_reviews_product_insights",
+    "summary": "Product AI Summary and Aspects",
+    "description": "Amazon product details with the AI \"Customers say\" summary and every aspect (sentiment, how many customers mention it, positive and negative, quotes), star distribution, price, brand and seller. No reviews, free of review charges. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B09B8V1LZ3"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "com"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "aspects"
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_product_insights_post",
+    "summary": "Product AI Summary and Aspects (JSON body)",
+    "description": "Amazon product details with the AI \"Customers say\" summary and every aspect (sentiment, how many customers mention it, positive and negative, quotes), star distribution, price, brand and seller. No reviews, free of review charges. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B09B8V1LZ3"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "com"
+         }
+        },
+        "example": {
+         "product": "B09B8V1LZ3",
+         "country": "com"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/amazon-reviews/other-countries": {
+   "get": {
+    "operationId": "amazon_reviews_other_countries",
+    "summary": "Reviews from Other Amazon Sites",
+    "description": "Reviews shown on the product page of Amazon UK, Germany, France, Italy, Spain, Canada, Mexico, India, Japan, Australia and 10 more, with reviewer country, language and date. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "product",
+      "in": "query",
+      "required": true,
+      "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "B088NRLMPV"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": true,
+      "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "br",
+        "com",
+        "uk",
+        "de",
+        "fr",
+        "it",
+        "es",
+        "ca",
+        "mx",
+        "in",
+        "jp",
+        "au",
+        "nl",
+        "se",
+        "pl",
+        "be",
+        "sg",
+        "ae",
+        "sa",
+        "tr",
+        "eg",
+        "ie"
+       ]
+      },
+      "example": "it"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "amazon_reviews_other_countries_post",
+    "summary": "Reviews from Other Amazon Sites (JSON body)",
+    "description": "Reviews shown on the product page of Amazon UK, Germany, France, Italy, Spain, Canada, Mexico, India, Japan, Australia and 10 more, with reviewer country, language and date. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "product",
+         "country"
+        ],
+        "properties": {
+         "product": {
+          "type": "string",
+          "description": "ASINs or Amazon product URLs (any Amazon site). Comma-separate several (max 3).",
+          "example": "B088NRLMPV"
+         },
+         "country": {
+          "type": "string",
+          "description": "Amazon site for bare ASINs (default br). br: full list with filters; com: 8 featured reviews; others: the reviews on the product page.",
+          "enum": [
+           "br",
+           "com",
+           "uk",
+           "de",
+           "fr",
+           "it",
+           "es",
+           "ca",
+           "mx",
+           "in",
+           "jp",
+           "au",
+           "nl",
+           "se",
+           "pl",
+           "be",
+           "sg",
+           "ae",
+           "sa",
+           "tr",
+           "eg",
+           "ie"
+          ],
+          "example": "it"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per product (0-300 with 1 product, 0-100 with several; default 20). 0 = only the free product row with the AI summary.",
+          "example": 20
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "product": "B088NRLMPV",
+         "country": "it",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "reviewId": "R0EXAMPLE00001",
+           "position": 1,
+           "rating": 5,
+           "title": "Música e vida .",
+           "text": "Minha alexa maravilhosa também é aqui da amazom ...",
+           "date": "2026-11-23",
+           "country": "BR",
+           "author": "Cliente Exemplo",
+           "verifiedPurchase": true,
+           "isAmazonVine": false,
+           "helpfulVotes": 0,
+           "variant": "Cor: Preto | Configuração: Echo Dot",
+           "images": [],
+           "videos": [],
+           "asin": "B09B8XVSDP",
+           "marketplace": "br"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

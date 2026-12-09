@@ -1,0 +1,2474 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Reddit Posts & Comments",
+  "version": "1.0.0",
+  "description": "Reddit posts and comments from subreddits, posts, users or a search, with score, comments count, date and full text. Comments keep the thread: depth, parentId, replyCount and threadRootId.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/reddit": {
+   "get": {
+    "operationId": "reddit",
+    "summary": "Reddit Posts & Comments",
+    "description": "Reddit posts and comments from subreddits, posts, users or a search, with score, comments count, date and full text. Comments keep the thread: depth, parentId, replyCount and threadRootId. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Subreddit (r/name or URL), post URL or user URL. Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "r/webscraping"
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "Search all of Reddit (up to 25 posts per search).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only posts containing these words.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only items on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only items before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Total posts + comments (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "maxPostsPerSource",
+      "in": "query",
+      "required": false,
+      "description": "Posts per source (subreddit, user or post); no ceiling, the cursor continues past one call.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return comments (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order: newest or oldest (archive), or the live hot, top, rising, controversial, best ranking with the votes of right now; relevance or comments for a search (default newest; relevance with a query).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "oldest",
+        "hot",
+        "top",
+        "rising",
+        "controversial",
+        "best",
+        "relevance",
+        "comments"
+       ]
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range for top, controversial and search.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hour",
+        "day",
+        "week",
+        "month",
+        "year",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "searchIn",
+      "in": "query",
+      "required": false,
+      "description": "With query: what to search, comma-separated: posts, comments, communities, users, media (default posts).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "subreddit",
+      "in": "query",
+      "required": false,
+      "description": "With query: search only inside this subreddit (name without r/).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "removed",
+      "in": "query",
+      "required": false,
+      "description": "Keep only removed or deleted items, or only live ones (default all).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "removed",
+        "deletedByAuthor",
+        "removedByModerator",
+        "removedByReddit",
+        "notRemoved"
+       ]
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "AI analysis of every post and comment: sentiment, intent, emotion, brands named, category with the IAB 3.1 path, relevance to the query. Calls with AI return up to 25 items.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "aiQuality",
+      "in": "query",
+      "required": false,
+      "description": "fast (default, about 2.5 s for 10 posts) or best (a larger model, about 13 s, more specific category). Same price.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fast",
+        "best"
+       ]
+      }
+     },
+     {
+      "name": "flags",
+      "in": "query",
+      "required": false,
+      "description": "Lead flags, comma-separated: wantsHelp, isOwner, isVendor, hasPain, mentionsPrice, featureRequest, willingToPay, painPoint, competitor (AI; up to 25 items per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "wantsHelp,painPoint"
+     },
+     {
+      "name": "labels",
+      "in": "query",
+      "required": false,
+      "description": "Up to 5 labels of your own, as JSON {\"name\": \"instruction\"}; an instruction starting with true/is/does... is answered yes or no with a probability, any other with a short text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "default: one item per post and per comment; jsonl-finetune: one OpenAI chat example per post; rag-markdown: one markdown document per post with its top comments.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "default",
+        "jsonl-finetune",
+        "rag-markdown"
+       ]
+      }
+     },
+     {
+      "name": "onlyNew",
+      "in": "query",
+      "required": false,
+      "description": "Skip every item this API key already received from the same source in an earlier call (state kept 90 days per key and stateKey).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "trackChanges",
+      "in": "query",
+      "required": false,
+      "description": "With onlyNew: an old item comes back when its score or comment count changed, with scoreChange, commentsChange and previousScore.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Optional monitor name, to keep several separate monitors on one key.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiAnalysis (boolean), aiQuality (string: fast|best), commentContextDepth (integer), commentContextMode (boolean), commentedAfter (string), commentedBefore (string), competitor (boolean), customLabels (object), dateFrom (string), dateTo (string), deduplicatePosts (boolean), featureRequest (boolean), filterKeywordMode (string: any|all|titleOnly|exactPhrase), filterKeywords (array), hasPain (boolean), includeComments (boolean), includeCommunityInfo (boolean), includeEditedText (boolean), includeModerators (boolean), includeNSFW (boolean), includeRemovalNotice (boolean), includeSubredditReport (boolean), includeUserInfo (boolean), includeUserReport (boolean), isOwner (boolean), isVendor (boolean), keyword (string), latestComments (boolean), maxCommentDepth (integer), maxCommentsCount (integer), maxCommentsPerPost (integer), maxCommunitiesCount (integer), maxItems (integer), maxPostsPerSource (integer), maxUserCount (integer), maximizeCoverage (boolean), mentionsPrice (boolean), minCommentsChange (integer), minScoreChange (integer), onlyNew (boolean), onlyWithFlair (boolean), outputFormat (string: default|jsonl-finetune|rag-markdown), painPoint (boolean), postedAfter (string), postedBefore (string), removedFilter (string: all|removed|deletedByAuthor|removedByModerator|removedByReddit|notRemoved), reportDays (integer), searchComments (boolean), searchCommunities (boolean), searchMedia (boolean), searchPosts (boolean), searchQueries (array), searchQuery (string), searchSort (string: relevance|hot|top|new|comments), searchSubreddit (string), searchUsers (boolean), skipUserPosts (boolean), sort (string: newest|oldest|hot|top|rising|controversial|best|relevance), startUrls (array), stateKey (string), strictSearch (boolean), strictTokenFilter (boolean), time (string: hour|day|week|month|year|all), trackChanges (boolean), wantsHelp (boolean), willingToPay (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_post",
+    "summary": "Reddit Posts & Comments (JSON body)",
+    "description": "Reddit posts and comments from subreddits, posts, users or a search, with score, comments count, date and full text. Comments keep the thread: depth, parentId, replyCount and threadRootId. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Subreddit (r/name or URL), post URL or user URL. Comma-separate several (max 10).",
+          "example": "r/webscraping"
+         },
+         "query": {
+          "type": "string",
+          "description": "Search all of Reddit (up to 25 posts per search)."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only posts containing these words."
+         },
+         "from": {
+          "type": "string",
+          "description": "Only items on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only items before this date (YYYY-MM-DD)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Total posts + comments (1-500, default 50).",
+          "example": 10
+         },
+         "maxPostsPerSource": {
+          "type": "integer",
+          "description": "Posts per source (subreddit, user or post); no ceiling, the cursor continues past one call."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return comments (default false)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order: newest or oldest (archive), or the live hot, top, rising, controversial, best ranking with the votes of right now; relevance or comments for a search (default newest; relevance with a query).",
+          "enum": [
+           "newest",
+           "oldest",
+           "hot",
+           "top",
+           "rising",
+           "controversial",
+           "best",
+           "relevance",
+           "comments"
+          ]
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range for top, controversial and search.",
+          "enum": [
+           "hour",
+           "day",
+           "week",
+           "month",
+           "year",
+           "all"
+          ]
+         },
+         "searchIn": {
+          "type": "string",
+          "description": "With query: what to search, comma-separated: posts, comments, communities, users, media (default posts)."
+         },
+         "subreddit": {
+          "type": "string",
+          "description": "With query: search only inside this subreddit (name without r/)."
+         },
+         "removed": {
+          "type": "string",
+          "description": "Keep only removed or deleted items, or only live ones (default all).",
+          "enum": [
+           "all",
+           "removed",
+           "deletedByAuthor",
+           "removedByModerator",
+           "removedByReddit",
+           "notRemoved"
+          ]
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "AI analysis of every post and comment: sentiment, intent, emotion, brands named, category with the IAB 3.1 path, relevance to the query. Calls with AI return up to 25 items."
+         },
+         "aiQuality": {
+          "type": "string",
+          "description": "fast (default, about 2.5 s for 10 posts) or best (a larger model, about 13 s, more specific category). Same price.",
+          "enum": [
+           "fast",
+           "best"
+          ]
+         },
+         "flags": {
+          "type": "string",
+          "description": "Lead flags, comma-separated: wantsHelp, isOwner, isVendor, hasPain, mentionsPrice, featureRequest, willingToPay, painPoint, competitor (AI; up to 25 items per call).",
+          "example": "wantsHelp,painPoint"
+         },
+         "labels": {
+          "type": "string",
+          "description": "Up to 5 labels of your own, as JSON {\"name\": \"instruction\"}; an instruction starting with true/is/does... is answered yes or no with a probability, any other with a short text."
+         },
+         "format": {
+          "type": "string",
+          "description": "default: one item per post and per comment; jsonl-finetune: one OpenAI chat example per post; rag-markdown: one markdown document per post with its top comments.",
+          "enum": [
+           "default",
+           "jsonl-finetune",
+           "rag-markdown"
+          ]
+         },
+         "onlyNew": {
+          "type": "boolean",
+          "description": "Skip every item this API key already received from the same source in an earlier call (state kept 90 days per key and stateKey)."
+         },
+         "trackChanges": {
+          "type": "boolean",
+          "description": "With onlyNew: an old item comes back when its score or comment count changed, with scoreChange, commentsChange and previousScore."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Optional monitor name, to keep several separate monitors on one key."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiAnalysis": {
+            "type": "boolean"
+           },
+           "aiQuality": {
+            "type": "string",
+            "enum": [
+             "fast",
+             "best"
+            ]
+           },
+           "commentContextDepth": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "commentContextMode": {
+            "type": "boolean"
+           },
+           "commentedAfter": {
+            "type": "string"
+           },
+           "commentedBefore": {
+            "type": "string"
+           },
+           "competitor": {
+            "type": "boolean"
+           },
+           "customLabels": {
+            "type": "object"
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "deduplicatePosts": {
+            "type": "boolean"
+           },
+           "featureRequest": {
+            "type": "boolean"
+           },
+           "filterKeywordMode": {
+            "type": "string",
+            "enum": [
+             "any",
+             "all",
+             "titleOnly",
+             "exactPhrase"
+            ]
+           },
+           "filterKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "hasPain": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeCommunityInfo": {
+            "type": "boolean"
+           },
+           "includeEditedText": {
+            "type": "boolean"
+           },
+           "includeModerators": {
+            "type": "boolean"
+           },
+           "includeNSFW": {
+            "type": "boolean"
+           },
+           "includeRemovalNotice": {
+            "type": "boolean"
+           },
+           "includeSubredditReport": {
+            "type": "boolean"
+           },
+           "includeUserInfo": {
+            "type": "boolean"
+           },
+           "includeUserReport": {
+            "type": "boolean"
+           },
+           "isOwner": {
+            "type": "boolean"
+           },
+           "isVendor": {
+            "type": "boolean"
+           },
+           "keyword": {
+            "type": "string"
+           },
+           "latestComments": {
+            "type": "boolean"
+           },
+           "maxCommentDepth": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxCommentsCount": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxCommentsPerPost": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxCommunitiesCount": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxPostsPerSource": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxUserCount": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maximizeCoverage": {
+            "type": "boolean"
+           },
+           "mentionsPrice": {
+            "type": "boolean"
+           },
+           "minCommentsChange": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "minScoreChange": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "onlyWithFlair": {
+            "type": "boolean"
+           },
+           "outputFormat": {
+            "type": "string",
+            "enum": [
+             "default",
+             "jsonl-finetune",
+             "rag-markdown"
+            ]
+           },
+           "painPoint": {
+            "type": "boolean"
+           },
+           "postedAfter": {
+            "type": "string"
+           },
+           "postedBefore": {
+            "type": "string"
+           },
+           "removedFilter": {
+            "type": "string",
+            "enum": [
+             "all",
+             "removed",
+             "deletedByAuthor",
+             "removedByModerator",
+             "removedByReddit",
+             "notRemoved"
+            ]
+           },
+           "reportDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+           },
+           "searchComments": {
+            "type": "boolean"
+           },
+           "searchCommunities": {
+            "type": "boolean"
+           },
+           "searchMedia": {
+            "type": "boolean"
+           },
+           "searchPosts": {
+            "type": "boolean"
+           },
+           "searchQueries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchQuery": {
+            "type": "string"
+           },
+           "searchSort": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "hot",
+             "top",
+             "new",
+             "comments"
+            ]
+           },
+           "searchSubreddit": {
+            "type": "string"
+           },
+           "searchUsers": {
+            "type": "boolean"
+           },
+           "skipUserPosts": {
+            "type": "boolean"
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "newest",
+             "oldest",
+             "hot",
+             "top",
+             "rising",
+             "controversial",
+             "best",
+             "relevance",
+             "comments",
+             "new"
+            ]
+           },
+           "startUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "strictSearch": {
+            "type": "boolean"
+           },
+           "strictTokenFilter": {
+            "type": "boolean"
+           },
+           "time": {
+            "type": "string",
+            "enum": [
+             "hour",
+             "day",
+             "week",
+             "month",
+             "year",
+             "all"
+            ]
+           },
+           "trackChanges": {
+            "type": "boolean"
+           },
+           "wantsHelp": {
+            "type": "boolean"
+           },
+           "willingToPay": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "r/webscraping",
+         "max": 10,
+         "flags": "wantsHelp,painPoint"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/subreddit": {
+   "get": {
+    "operationId": "reddit_subreddit",
+    "summary": "Subreddit Posts",
+    "description": "Latest posts of one subreddit, newest first, with score, comments count, date and full text. Optional date range, keyword filter and comments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "description": "Subreddit name without r/ (a full subreddit URL also works).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "webscraping"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Total posts + comments (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only items on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only items before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only posts containing these words.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the comments of each post (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_subreddit_post",
+    "summary": "Subreddit Posts (JSON body)",
+    "description": "Latest posts of one subreddit, newest first, with score, comments count, date and full text. Optional date range, keyword filter and comments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Subreddit name without r/ (a full subreddit URL also works).",
+          "example": "webscraping"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Total posts + comments (1-500, default 50).",
+          "example": 10
+         },
+         "from": {
+          "type": "string",
+          "description": "Only items on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only items before this date (YYYY-MM-DD)."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only posts containing these words."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the comments of each post (default false)."
+         }
+        },
+        "example": {
+         "name": "webscraping",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/thread": {
+   "get": {
+    "operationId": "reddit_thread",
+    "summary": "Post with Comments",
+    "description": "One Reddit post and its comments, keeping the thread: depth, parentId, replyCount and threadRootId. Removed and deleted comments are marked. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "Post URL (reddit.com/r/.../comments/... or redd.it/...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.reddit.com/r/webscraping/comments/1x4sfpt/"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Post + comments returned (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_thread_post",
+    "summary": "Post with Comments (JSON body)",
+    "description": "One Reddit post and its comments, keeping the thread: depth, parentId, replyCount and threadRootId. Removed and deleted comments are marked. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Post URL (reddit.com/r/.../comments/... or redd.it/...).",
+          "example": "https://www.reddit.com/r/webscraping/comments/1x4sfpt/"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Post + comments returned (1-500, default 50).",
+          "example": 20
+         }
+        },
+        "example": {
+         "url": "https://www.reddit.com/r/webscraping/comments/1x4sfpt/",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/user": {
+   "get": {
+    "operationId": "reddit_user",
+    "summary": "User Posts & Comments",
+    "description": "A Reddit user's posts and comments, newest first, with subreddit, score, date and full text. Optional date range. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "query",
+      "required": true,
+      "description": "Username without u/ (a profile URL also works).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "spez"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Total posts + comments (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Only items on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Only items before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the user's comments (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "profile",
+      "in": "query",
+      "required": false,
+      "description": "Add the profile card: karma, account age, verified and premium flags, avatar and bio (one extra item).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "report",
+      "in": "query",
+      "required": false,
+      "description": "Add the user report: activity by hour and weekday, top subreddits, tone and engagement (one extra item).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_posts",
+      "in": "query",
+      "required": false,
+      "description": "With profile or report: return only those items, without the posts and comments.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_user_post",
+    "summary": "User Posts & Comments (JSON body)",
+    "description": "A Reddit user's posts and comments, newest first, with subreddit, score, date and full text. Optional date range. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "username"
+        ],
+        "properties": {
+         "username": {
+          "type": "string",
+          "description": "Username without u/ (a profile URL also works).",
+          "example": "spez"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Total posts + comments (1-500, default 50).",
+          "example": 10
+         },
+         "from": {
+          "type": "string",
+          "description": "Only items on or after this date (YYYY-MM-DD)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Only items before this date (YYYY-MM-DD)."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the user's comments (default true)."
+         },
+         "profile": {
+          "type": "boolean",
+          "description": "Add the profile card: karma, account age, verified and premium flags, avatar and bio (one extra item)."
+         },
+         "report": {
+          "type": "boolean",
+          "description": "Add the user report: activity by hour and weekday, top subreddits, tone and engagement (one extra item)."
+         },
+         "skip_posts": {
+          "type": "boolean",
+          "description": "With profile or report: return only those items, without the posts and comments."
+         }
+        },
+        "example": {
+         "username": "spez",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/search": {
+   "get": {
+    "operationId": "reddit_search",
+    "summary": "Search Reddit",
+    "description": "Search all of Reddit for posts matching a query (up to 25 posts per search), with score, comments count, subreddit and date. Optional comments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "Words to search for across Reddit.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "web scraping api"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Total posts + comments (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the comments of each post (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_search_post",
+    "summary": "Search Reddit (JSON body)",
+    "description": "Search all of Reddit for posts matching a query (up to 25 posts per search), with score, comments count, subreddit and date. Optional comments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "Words to search for across Reddit.",
+          "example": "web scraping api"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Total posts + comments (1-500, default 50).",
+          "example": 10
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the comments of each post (default false)."
+         }
+        },
+        "example": {
+         "query": "web scraping api",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/ranking": {
+   "get": {
+    "operationId": "reddit_ranking",
+    "summary": "Subreddit Live Ranking",
+    "description": "A subreddit's hot, top, rising, controversial or best list with the votes and comment counts of right now; top and controversial by hour, day, week, month, year or all time. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "description": "Subreddit name without r/.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "webscraping"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Ranking (default hot).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hot",
+        "top",
+        "rising",
+        "controversial",
+        "best"
+       ]
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range for top and controversial (default day).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hour",
+        "day",
+        "week",
+        "month",
+        "year",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Total posts + comments (1-500, default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the comments of each post (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_ranking_post",
+    "summary": "Subreddit Live Ranking (JSON body)",
+    "description": "A subreddit's hot, top, rising, controversial or best list with the votes and comment counts of right now; top and controversial by hour, day, week, month, year or all time. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "description": "Subreddit name without r/.",
+          "example": "webscraping"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Ranking (default hot).",
+          "enum": [
+           "hot",
+           "top",
+           "rising",
+           "controversial",
+           "best"
+          ]
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range for top and controversial (default day).",
+          "enum": [
+           "hour",
+           "day",
+           "week",
+           "month",
+           "year",
+           "all"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Total posts + comments (1-500, default 50).",
+          "example": 10
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the comments of each post (default false)."
+         }
+        },
+        "example": {
+         "name": "webscraping",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/leads": {
+   "get": {
+    "operationId": "reddit_leads",
+    "summary": "Find Leads on Reddit (AI)",
+    "description": "Search Reddit and get each post judged by AI: is the author asking for a product or service (wantsHelp, with a probability), the pain point and the competitor named, plus sentiment and intent. Up to 25 posts per call. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "What your customers would write, e.g. \"alternative to Stripe\".",
+      "schema": {
+       "type": "string"
+      },
+      "example": "looking for a CRM"
+     },
+     {
+      "name": "subreddit",
+      "in": "query",
+      "required": false,
+      "description": "Search only inside this subreddit (name without r/).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "How far back to search (default all).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "day",
+        "week",
+        "month",
+        "year",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts (1-25, default 25).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "onlyNew",
+      "in": "query",
+      "required": false,
+      "description": "Skip posts this API key already received for this query.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "aiFlags"
+    ]
+   },
+   "post": {
+    "operationId": "reddit_leads_post",
+    "summary": "Find Leads on Reddit (AI) (JSON body)",
+    "description": "Search Reddit and get each post judged by AI: is the author asking for a product or service (wantsHelp, with a probability), the pain point and the competitor named, plus sentiment and intent. Up to 25 posts per call. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "What your customers would write, e.g. \"alternative to Stripe\".",
+          "example": "looking for a CRM"
+         },
+         "subreddit": {
+          "type": "string",
+          "description": "Search only inside this subreddit (name without r/)."
+         },
+         "time": {
+          "type": "string",
+          "description": "How far back to search (default all).",
+          "enum": [
+           "day",
+           "week",
+           "month",
+           "year",
+           "all"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts (1-25, default 25).",
+          "example": 10
+         },
+         "onlyNew": {
+          "type": "boolean",
+          "description": "Skip posts this API key already received for this query."
+         }
+        },
+        "example": {
+         "query": "looking for a CRM",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit/rag": {
+   "get": {
+    "operationId": "reddit_rag",
+    "summary": "Reddit for RAG & Fine-tuning",
+    "description": "Reddit threads ready for AI: one markdown document per post with its top comments (rag-markdown) or one OpenAI chat example per post (jsonl-finetune), with real scores and removal flags. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Subreddit (r/name), post URL or user URL (or use query).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "r/webscraping"
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "Search all of Reddit instead of a URL.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Output shape (default rag-markdown).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "rag-markdown",
+        "jsonl-finetune"
+       ]
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order (default newest; relevance with a query).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "hot",
+        "top",
+        "relevance"
+       ]
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range for top and search.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "day",
+        "week",
+        "month",
+        "year",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Posts (1-100, default 20); each carries its top 10 comments.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "markdown"
+    ]
+   },
+   "post": {
+    "operationId": "reddit_rag_post",
+    "summary": "Reddit for RAG & Fine-tuning (JSON body)",
+    "description": "Reddit threads ready for AI: one markdown document per post with its top comments (rag-markdown) or one OpenAI chat example per post (jsonl-finetune), with real scores and removal flags. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Subreddit (r/name), post URL or user URL (or use query).",
+          "example": "r/webscraping"
+         },
+         "query": {
+          "type": "string",
+          "description": "Search all of Reddit instead of a URL."
+         },
+         "format": {
+          "type": "string",
+          "description": "Output shape (default rag-markdown).",
+          "enum": [
+           "rag-markdown",
+           "jsonl-finetune"
+          ]
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order (default newest; relevance with a query).",
+          "enum": [
+           "newest",
+           "hot",
+           "top",
+           "relevance"
+          ]
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range for top and search.",
+          "enum": [
+           "day",
+           "week",
+           "month",
+           "year",
+           "all"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Posts (1-100, default 20); each carries its top 10 comments.",
+          "example": 5
+         }
+        },
+        "example": {
+         "url": "r/webscraping",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "post",
+           "title": "Best scraping stack in 2026?",
+           "subreddit": "webscraping",
+           "score": 120,
+           "numComments": 45,
+           "createdAt": "2026-11-20T12:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reddit-moderators": {
+   "get": {
+    "operationId": "reddit_moderators",
+    "summary": "Reddit Moderators",
+    "description": "The full moderator list of any public subreddit, which Reddit only shows to logged-in users: username, moderator since, permissions and flair of each one, bots flagged. Optionally the subreddit settings, post requirements (banned domains, title rules, required flair) and wiki pages. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "subreddit",
+      "in": "query",
+      "required": false,
+      "description": "Subreddit names (with or without r/). Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "webscraping"
+     },
+     {
+      "name": "items",
+      "in": "query",
+      "required": false,
+      "description": "Instead of subreddit: the current text of posts or comments on Reddit (to compare with an archived copy after an edit). References t3_<postId> or t1_<postId>_<commentId>, comma-separated (max 25).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Also return the subreddit settings (type, restricted posting, allowed post types, NSFW, quarantine, flair...), the post requirements (banned domains, title and body rules, required flair) and the wiki page list (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "subreddit": "r/webscraping",
+           "status": "ok",
+           "moderatorCount": 3,
+           "moderators": [
+            {
+             "username": "someone",
+             "moderatorSince": "2015-03-02T18:21:10Z",
+             "permissions": [
+              "all"
+             ],
+             "flair": null,
+             "isBot": false
+            }
+           ],
+           "fetchedAt": "2026-11-24T10:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reddit_moderators_post",
+    "summary": "Reddit Moderators (JSON body)",
+    "description": "The full moderator list of any public subreddit, which Reddit only shows to logged-in users: username, moderator since, permissions and flair of each one, bots flagged. Optionally the subreddit settings, post requirements (banned domains, title rules, required flair) and wiki pages. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subreddit": {
+          "type": "string",
+          "description": "Subreddit names (with or without r/). Comma-separate several (max 5).",
+          "example": "webscraping"
+         },
+         "items": {
+          "type": "string",
+          "description": "Instead of subreddit: the current text of posts or comments on Reddit (to compare with an archived copy after an edit). References t3_<postId> or t1_<postId>_<commentId>, comma-separated (max 25)."
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Also return the subreddit settings (type, restricted posting, allowed post types, NSFW, quarantine, flair...), the post requirements (banned domains, title and body rules, required flair) and the wiki page list (default false)."
+         }
+        },
+        "example": {
+         "subreddit": "webscraping"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "subreddit": "r/webscraping",
+           "status": "ok",
+           "moderatorCount": 3,
+           "moderators": [
+            {
+             "username": "someone",
+             "moderatorSince": "2015-03-02T18:21:10Z",
+             "permissions": [
+              "all"
+             ],
+             "flair": null,
+             "isBot": false
+            }
+           ],
+           "fetchedAt": "2026-11-24T10:00:00Z"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

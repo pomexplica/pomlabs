@@ -1,0 +1,243 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Face Search by Photo",
+  "version": "1.0.0",
+  "description": "Send a public photo link with one clear face and get the social profiles and web pages where the same face appears. Several free sources are searched at once and every hit is checked by a face-match score. Nothing about the photo is kept.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/face-search-by-photo": {
+   "get": {
+    "operationId": "face_search_by_photo",
+    "summary": "Face Search by Photo",
+    "description": "Send a public photo link with one clear face and get the social profiles and web pages where the same face appears. Several free sources are searched at once and every hit is checked by a face-match score. Nothing about the photo is kept.",
+    "parameters": [
+     {
+      "name": "photo_url",
+      "in": "query",
+      "required": true,
+      "description": "Public link (http or https) to a photo with one clear face.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/330px-Albert_Einstein_Head.jpg"
+     },
+     {
+      "name": "min_score",
+      "in": "query",
+      "required": false,
+      "description": "Drop hits below this face-match score from 0 to 1 (default 0.363, the standard same-person threshold).",
+      "schema": {
+       "type": "number"
+      },
+      "example": 0.4
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Confirmed matches returned (default 10, up to 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: imageBase64 (string), imageUrl (string), maxResults (integer), minScore (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "source": "yandex",
+           "pageUrl": "https://example.com/profile/jane",
+           "thumbnail": "https://example.com/thumb.jpg",
+           "faceMatch": 0.61,
+           "siteScore": null
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "face_search_by_photo_post",
+    "summary": "Face Search by Photo (JSON body)",
+    "description": "Send a public photo link with one clear face and get the social profiles and web pages where the same face appears. Several free sources are searched at once and every hit is checked by a face-match score. Nothing about the photo is kept. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "photo_url"
+        ],
+        "properties": {
+         "photo_url": {
+          "type": "string",
+          "description": "Public link (http or https) to a photo with one clear face.",
+          "example": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/330px-Albert_Einstein_Head.jpg"
+         },
+         "min_score": {
+          "type": "number",
+          "description": "Drop hits below this face-match score from 0 to 1 (default 0.363, the standard same-person threshold).",
+          "example": 0.4
+         },
+         "max": {
+          "type": "integer",
+          "description": "Confirmed matches returned (default 10, up to 100).",
+          "example": 10
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "imageBase64": {
+            "type": "string"
+           },
+           "imageUrl": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "minScore": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "photo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Einstein_Head.jpg/330px-Albert_Einstein_Head.jpg",
+         "min_score": 0.4,
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "source": "yandex",
+           "pageUrl": "https://example.com/profile/jane",
+           "thumbnail": "https://example.com/thumb.jpg",
+           "faceMatch": 0.61,
+           "siteScore": null
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

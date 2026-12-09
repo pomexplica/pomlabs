@@ -1,0 +1,1199 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "YouTube Comments",
+  "version": "1.0.0",
+  "description": "Comments and replies of YouTube videos and Shorts: text, author, likes, reply count, date, pinned comment, creator replies, who hearted it, verified authors and Super Thanks, plus optional video info (title, views, publish date, total comments) and a date filter.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/youtube-comments": {
+   "get": {
+    "operationId": "youtube_comments",
+    "summary": "YouTube Comments",
+    "description": "Comments and replies of YouTube videos and Shorts: text, author, likes, reply count, date, pinned comment, creator replies, who hearted it, verified authors and Super Thanks, plus optional video info (title, views, publish date, total comments) and a date filter. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": true,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order, like the YouTube comment section (default top).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "top",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Include replies (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_replies",
+      "in": "query",
+      "required": false,
+      "description": "Replies under each comment (0-50, default 3).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only comments published on or after this date (YYYY-MM-DD), or an age like \"2 days\" or \"3 weeks\". With sort=newest each video stops at the first older comment.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "video_info",
+      "in": "query",
+      "required": false,
+      "description": "Add one free row per video (recordType video): title, channel, subscribers, exact views, publish date, description, total comments (default false).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "YouTube interface language for relative dates and video fields: en, pt, es, de, fr, ja... (default en). Comment text is never translated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: includeReplies (boolean), includeVideoInfo (boolean), language (string), maxCommentsPerVideo (integer), maxItems (integer), maxRepliesPerComment (integer), oldestCommentDate (string), sortBy (string: top|newest), videos (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_comments_post",
+    "summary": "YouTube Comments (JSON body)",
+    "description": "Comments and replies of YouTube videos and Shorts: text, author, likes, reply count, date, pinned comment, creator replies, who hearted it, verified authors and Super Thanks, plus optional video info (title, views, publish date, total comments) and a date filter. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "video"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+          "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order, like the YouTube comment section (default top).",
+          "enum": [
+           "top",
+           "newest"
+          ]
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Include replies (default true)."
+         },
+         "max_replies": {
+          "type": "integer",
+          "description": "Replies under each comment (0-50, default 3)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only comments published on or after this date (YYYY-MM-DD), or an age like \"2 days\" or \"3 weeks\". With sort=newest each video stops at the first older comment."
+         },
+         "video_info": {
+          "type": "boolean",
+          "description": "Add one free row per video (recordType video): title, channel, subscribers, exact views, publish date, description, total comments (default false)."
+         },
+         "language": {
+          "type": "string",
+          "description": "YouTube interface language for relative dates and video fields: en, pt, es, de, fr, ja... (default en). Comment text is never translated."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "includeReplies": {
+            "type": "boolean"
+           },
+           "includeVideoInfo": {
+            "type": "boolean"
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxCommentsPerVideo": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxRepliesPerComment": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "oldestCommentDate": {
+            "type": "string"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "top",
+             "newest"
+            ]
+           },
+           "videos": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-comments/top": {
+   "get": {
+    "operationId": "youtube_comments_top",
+    "summary": "Top Comments",
+    "description": "The most relevant comments of YouTube videos and Shorts, as YouTube orders them, with likes, reply counts, author and replies. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": true,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Include replies (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_comments_top_post",
+    "summary": "Top Comments (JSON body)",
+    "description": "The most relevant comments of YouTube videos and Shorts, as YouTube orders them, with likes, reply counts, author and replies. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "video"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+          "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+          "example": 20
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Include replies (default true)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-comments/newest": {
+   "get": {
+    "operationId": "youtube_comments_newest",
+    "summary": "Newest Comments",
+    "description": "The latest comments of YouTube videos and Shorts, newest first, with likes, reply counts, author and replies. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": true,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Include replies (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "youtube_comments_newest_post",
+    "summary": "Newest Comments (JSON body)",
+    "description": "The latest comments of YouTube videos and Shorts, newest first, with likes, reply counts, author and replies. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "video"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+          "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+          "example": 20
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Include replies (default true)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-comments/recent": {
+   "get": {
+    "operationId": "youtube_comments_recent",
+    "summary": "Recent Comments Since a Date",
+    "description": "Only the comments posted after a date or in the last days (since=2026-11-01 or since=2 days), newest first: daily monitoring without paying for old comments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": true,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Include replies (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": true,
+      "description": "Only comments published on or after this date (YYYY-MM-DD), or an age like \"2 days\" or \"3 weeks\". With sort=newest each video stops at the first older comment.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "7 days"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "commentId"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_comments_recent_post",
+    "summary": "Recent Comments Since a Date (JSON body)",
+    "description": "Only the comments posted after a date or in the last days (since=2026-11-01 or since=2 days), newest first: daily monitoring without paying for old comments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "video",
+         "since"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+          "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+          "example": 20
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Include replies (default true)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only comments published on or after this date (YYYY-MM-DD), or an age like \"2 days\" or \"3 weeks\". With sort=newest each video stops at the first older comment.",
+          "example": "7 days"
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+         "max": 20,
+         "since": "7 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/youtube-comments/with-video-info": {
+   "get": {
+    "operationId": "youtube_comments_with_video_info",
+    "summary": "Comments & Video Info",
+    "description": "Comments of YouTube videos plus one free row per video with the title, channel, subscribers, exact views, publish date, description and total comment count. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "video",
+      "in": "query",
+      "required": true,
+      "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order, like the YouTube comment section (default top).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "top",
+        "newest"
+       ]
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Include replies (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "viewCount",
+     "commentId"
+    ]
+   },
+   "post": {
+    "operationId": "youtube_comments_with_video_info_post",
+    "summary": "Comments & Video Info (JSON body)",
+    "description": "Comments of YouTube videos plus one free row per video with the title, channel, subscribers, exact views, publish date, description and total comment count. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "video"
+        ],
+        "properties": {
+         "video": {
+          "type": "string",
+          "description": "YouTube video URL, Shorts URL or 11-character id. Comma-separate several (max 5).",
+          "example": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Top-level comments per video (1-500, default 50). With replies on, each also brings up to max_replies replies.",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order, like the YouTube comment section (default top).",
+          "enum": [
+           "top",
+           "newest"
+          ]
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Include replies (default true)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "video": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "text": "This song never gets old",
+           "author": "@someone",
+           "likes": 1200,
+           "replyCount": 14,
+           "publishedAt": "2025-03-01T10:00:00Z",
+           "isReply": false,
+           "isPinned": false,
+           "authorIsChannelOwner": false,
+           "heartedBy": "@RickAstleyYT",
+           "authorIsVerified": false,
+           "commentUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&lc=Ugx...",
+           "videoTitle": "Rick Astley - Never Gonna Give You Up (Official Video)"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

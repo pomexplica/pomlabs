@@ -1,0 +1,1780 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Instagram / TikTok / Facebook Video Transcript",
+  "version": "1.0.0",
+  "description": "Speech-to-text transcript of public Instagram Reels, TikTok videos and Facebook videos, with timestamps and detected language; optional translation into other languages with the same timestamps and SRT/VTT files.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/video-transcript": {
+   "get": {
+    "operationId": "video_transcript",
+    "summary": "Instagram / TikTok / Facebook Video Transcript",
+    "description": "Speech-to-text transcript of public Instagram Reels, TikTok videos and Facebook videos, with timestamps and detected language; optional translation into other languages with the same timestamps and SRT/VTT files. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "profile",
+      "in": "query",
+      "required": false,
+      "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "perProfile",
+      "in": "query",
+      "required": false,
+      "description": "Newest videos per profile (1-10, default 3).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "skipPinned",
+      "in": "query",
+      "required": false,
+      "description": "With profile: leave out pinned videos.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "With profile: newest (default), views (the most viewed of the recent ones) or oldest.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "views",
+        "oldest"
+       ]
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "With profile: only videos newer than a date (2026-11-01) or a period (7 days, 12 hours). Older ones are skipped, not charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "timestamps",
+      "in": "query",
+      "required": false,
+      "description": "Include timed segments (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the top-level comments of each video (text, author, likes, replies, date). Instagram and TikTok.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "maxComments",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per video when comments=true (1-100, default 50).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "es,fr"
+     },
+     {
+      "name": "allLanguages",
+      "in": "query",
+      "required": false,
+      "description": "TikTok: also return every caption track the video ships (original + TikTok English translation).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "Add a ready subtitle file (srt or vtt) for the transcript and each extra language (default none).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "srt",
+        "vtt"
+       ]
+      }
+     },
+     {
+      "name": "onScreenText",
+      "in": "query",
+      "required": false,
+      "description": "Also the text written on the video (captions, titles, stickers) at 3 moments, with the time of each.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "describe",
+      "in": "query",
+      "required": false,
+      "description": "Also a short description of what the video shows (people, place, actions, format).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "newOnly",
+      "in": "query",
+      "required": false,
+      "description": "Monitor: skip videos already returned to you with the same stateKey (not charged); new ones come with isNew and firstSeenAt.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Name of your watchlist for newOnly (default: default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "chunkWords",
+      "in": "query",
+      "required": false,
+      "description": "Also the transcript in pieces of about N words with start and end times, for search and RAG (20-2000).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: allLanguages (boolean), chunkWords (integer), describeVideo (boolean), forceRefresh (boolean), includeComments (boolean), includeOnScreenText (boolean), includeReplies (boolean), includeTimestamps (boolean), language (string), maxComments (integer), maxDurationSeconds (integer), maxItems (integer), maxRepliesPerComment (integer), maxVideosPerProfile (integer), newVideosOnly (boolean), onlyNewerThan (string), onlyOlderThan (string), profiles (array), skipPinned (boolean), sortBy (string: newest|views|oldest), stateKey (string), subtitleFormat (string: none|srt|vtt), translateTo (array), urls (array), useCache (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_post",
+    "summary": "Instagram / TikTok / Facebook Video Transcript (JSON body)",
+    "description": "Speech-to-text transcript of public Instagram Reels, TikTok videos and Facebook videos, with timestamps and detected language; optional translation into other languages with the same timestamps and SRT/VTT files. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "profile": {
+          "type": "string",
+          "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged."
+         },
+         "perProfile": {
+          "type": "integer",
+          "description": "Newest videos per profile (1-10, default 3)."
+         },
+         "skipPinned": {
+          "type": "boolean",
+          "description": "With profile: leave out pinned videos."
+         },
+         "sort": {
+          "type": "string",
+          "description": "With profile: newest (default), views (the most viewed of the recent ones) or oldest.",
+          "enum": [
+           "newest",
+           "views",
+           "oldest"
+          ]
+         },
+         "since": {
+          "type": "string",
+          "description": "With profile: only videos newer than a date (2026-11-01) or a period (7 days, 12 hours). Older ones are skipped, not charged."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         },
+         "timestamps": {
+          "type": "boolean",
+          "description": "Include timed segments (default true)."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the top-level comments of each video (text, author, likes, replies, date). Instagram and TikTok."
+         },
+         "maxComments": {
+          "type": "integer",
+          "description": "Maximum comments per video when comments=true (1-100, default 50)."
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+          "example": "es,fr"
+         },
+         "allLanguages": {
+          "type": "boolean",
+          "description": "TikTok: also return every caption track the video ships (original + TikTok English translation)."
+         },
+         "format": {
+          "type": "string",
+          "description": "Add a ready subtitle file (srt or vtt) for the transcript and each extra language (default none).",
+          "enum": [
+           "none",
+           "srt",
+           "vtt"
+          ]
+         },
+         "onScreenText": {
+          "type": "boolean",
+          "description": "Also the text written on the video (captions, titles, stickers) at 3 moments, with the time of each."
+         },
+         "describe": {
+          "type": "boolean",
+          "description": "Also a short description of what the video shows (people, place, actions, format)."
+         },
+         "newOnly": {
+          "type": "boolean",
+          "description": "Monitor: skip videos already returned to you with the same stateKey (not charged); new ones come with isNew and firstSeenAt."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Name of your watchlist for newOnly (default: default)."
+         },
+         "chunkWords": {
+          "type": "integer",
+          "description": "Also the transcript in pieces of about N words with start and end times, for search and RAG (20-2000)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "allLanguages": {
+            "type": "boolean"
+           },
+           "chunkWords": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000
+           },
+           "describeVideo": {
+            "type": "boolean"
+           },
+           "forceRefresh": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeOnScreenText": {
+            "type": "boolean"
+           },
+           "includeReplies": {
+            "type": "boolean"
+           },
+           "includeTimestamps": {
+            "type": "boolean"
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "maxDurationSeconds": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxRepliesPerComment": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "maxVideosPerProfile": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "newVideosOnly": {
+            "type": "boolean"
+           },
+           "onlyNewerThan": {
+            "type": "string"
+           },
+           "onlyOlderThan": {
+            "type": "string"
+           },
+           "profiles": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "skipPinned": {
+            "type": "boolean"
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "newest",
+             "views",
+             "oldest"
+            ]
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "subtitleFormat": {
+            "type": "string",
+            "enum": [
+             "none",
+             "srt",
+             "vtt"
+            ]
+           },
+           "translateTo": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "useCache": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+         "translateTo": "es,fr"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/transcript": {
+   "get": {
+    "operationId": "video_transcript_transcript",
+    "summary": "Transcript",
+    "description": "Transcript of a public Instagram Reel, TikTok or Facebook video, with timed segments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "timestamps",
+      "in": "query",
+      "required": false,
+      "description": "Include timed segments (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_transcript_post",
+    "summary": "Transcript (JSON body)",
+    "description": "Transcript of a public Instagram Reel, TikTok or Facebook video, with timed segments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         },
+         "timestamps": {
+          "type": "boolean",
+          "description": "Include timed segments (default true)."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/translate": {
+   "get": {
+    "operationId": "video_transcript_translate",
+    "summary": "Translated Transcript",
+    "description": "Transcript of a Reel, TikTok or Facebook video plus the same text in other languages, with the same timestamps. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": true,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "es,fr"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_translate_post",
+    "summary": "Translated Transcript (JSON body)",
+    "description": "Transcript of a Reel, TikTok or Facebook video plus the same text in other languages, with the same timestamps. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "translateTo"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+          "example": "es,fr"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+         "translateTo": "es,fr"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/subtitles": {
+   "get": {
+    "operationId": "video_transcript_subtitles",
+    "summary": "Subtitle File (SRT/VTT)",
+    "description": "Ready SRT or VTT subtitle file of a Reel, TikTok or Facebook video, also for each translated language. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": true,
+      "description": "Add a ready subtitle file (srt or vtt) for the transcript and each extra language (default none).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "srt",
+        "vtt"
+       ]
+      },
+      "example": "srt"
+     },
+     {
+      "name": "translateTo",
+      "in": "query",
+      "required": false,
+      "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "es,fr"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_subtitles_post",
+    "summary": "Subtitle File (SRT/VTT) (JSON body)",
+    "description": "Ready SRT or VTT subtitle file of a Reel, TikTok or Facebook video, also for each translated language. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "format"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "format": {
+          "type": "string",
+          "description": "Add a ready subtitle file (srt or vtt) for the transcript and each extra language (default none).",
+          "enum": [
+           "none",
+           "srt",
+           "vtt"
+          ],
+          "example": "srt"
+         },
+         "translateTo": {
+          "type": "string",
+          "description": "Also return the transcript in these languages, same timestamps (comma-separated codes, max 5; e.g. en,es,fr). TikTok uses its own translation when it has one; otherwise line-by-line machine translation.",
+          "example": "es,fr"
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/",
+         "format": "srt",
+         "translateTo": "es,fr"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/with-comments": {
+   "get": {
+    "operationId": "video_transcript_with_comments",
+    "summary": "Transcript & Comments",
+    "description": "Transcript of an Instagram Reel or TikTok plus its top-level comments (text, author, likes, replies, date). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "maxComments",
+      "in": "query",
+      "required": false,
+      "description": "Maximum comments per video when comments=true (1-100, default 50).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_with_comments_post",
+    "summary": "Transcript & Comments (JSON body)",
+    "description": "Transcript of an Instagram Reel or TikTok plus its top-level comments (text, author, likes, replies, date). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "maxComments": {
+          "type": "integer",
+          "description": "Maximum comments per video when comments=true (1-100, default 50)."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/visual": {
+   "get": {
+    "operationId": "video_transcript_visual",
+    "summary": "Transcript + On-screen Text & Description",
+    "description": "Transcript of a Reel, TikTok or Facebook video plus the text written on the video (with times) and a short description of what it shows. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "videoDescription"
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_visual_post",
+    "summary": "Transcript + On-screen Text & Description (JSON body)",
+    "description": "Transcript of a Reel, TikTok or Facebook video plus the text written on the video (with times) and a short description of what it shows. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "Public Reel, TikTok or Facebook video URL. Comma-separate several (max 5). Give url or profile.",
+          "example": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         }
+        },
+        "example": {
+         "url": "https://www.instagram.com/reel/DFFyRp-pINJ/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/new-videos": {
+   "get": {
+    "operationId": "video_transcript_new_videos",
+    "summary": "New Profile Videos (monitor)",
+    "description": "Each new video of an Instagram or TikTok profile once, transcribed: videos already returned to you with the same stateKey are skipped and not charged. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.tiktok.com/@scout2015"
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Name of your watchlist for newOnly (default: default).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "demo"
+     },
+     {
+      "name": "perProfile",
+      "in": "query",
+      "required": false,
+      "description": "Newest videos per profile (1-10, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "1"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "status"
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_new_videos_post",
+    "summary": "New Profile Videos (monitor) (JSON body)",
+    "description": "Each new video of an Instagram or TikTok profile once, transcribed: videos already returned to you with the same stateKey are skipped and not charged. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged.",
+          "example": "https://www.tiktok.com/@scout2015"
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Name of your watchlist for newOnly (default: default).",
+          "example": "demo"
+         },
+         "perProfile": {
+          "type": "integer",
+          "description": "Newest videos per profile (1-10, default 3).",
+          "example": "1"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         }
+        },
+        "example": {
+         "profile": "https://www.tiktok.com/@scout2015",
+         "stateKey": "demo",
+         "perProfile": "1"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/video-transcript/profile": {
+   "get": {
+    "operationId": "video_transcript_profile",
+    "summary": "Profile Videos Transcripts",
+    "description": "Transcripts of the newest videos of an Instagram or TikTok profile, with music, hashtags, date and pinned flag; skip pinned or older videos. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.tiktok.com/@scout2015"
+     },
+     {
+      "name": "perProfile",
+      "in": "query",
+      "required": false,
+      "description": "Newest videos per profile (1-10, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "2"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "With profile: newest (default), views (the most viewed of the recent ones) or oldest.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "views",
+        "oldest"
+       ]
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "With profile: only videos newer than a date (2026-11-01) or a period (7 days, 12 hours). Older ones are skipped, not charged.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "skipPinned",
+      "in": "query",
+      "required": false,
+      "description": "With profile: leave out pinned videos.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...) or 'auto' (default).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "profileUsername"
+    ]
+   },
+   "post": {
+    "operationId": "video_transcript_profile_post",
+    "summary": "Profile Videos Transcripts (JSON body)",
+    "description": "Transcripts of the newest videos of an Instagram or TikTok profile, with music, hashtags, date and pinned flag; skip pinned or older videos. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Instagram or TikTok profile (@name or name for Instagram, instagram.com/name, tiktok.com/@name): transcribes its newest videos. Comma-separate several (max 2). Listing is free; each transcript is charged.",
+          "example": "https://www.tiktok.com/@scout2015"
+         },
+         "perProfile": {
+          "type": "integer",
+          "description": "Newest videos per profile (1-10, default 3).",
+          "example": "2"
+         },
+         "sort": {
+          "type": "string",
+          "description": "With profile: newest (default), views (the most viewed of the recent ones) or oldest.",
+          "enum": [
+           "newest",
+           "views",
+           "oldest"
+          ]
+         },
+         "since": {
+          "type": "string",
+          "description": "With profile: only videos newer than a date (2026-11-01) or a period (7 days, 12 hours). Older ones are skipped, not charged."
+         },
+         "skipPinned": {
+          "type": "boolean",
+          "description": "With profile: leave out pinned videos."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...) or 'auto' (default)."
+         }
+        },
+        "example": {
+         "profile": "https://www.tiktok.com/@scout2015",
+         "perProfile": "2"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "url": "https://www.instagram.com/reel/...",
+           "language": "en",
+           "text": "So today we are going to...",
+           "durationSeconds": 42
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

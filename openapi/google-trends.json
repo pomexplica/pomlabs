@@ -1,0 +1,1953 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Google Trends",
+  "version": "1.0.0",
+  "description": "Google Trends for any keyword: interest over time, average, peak and trend change, interest by country or region, and the top and rising related searches (with Breakout and +%). Any country, time range, category and search type (web, YouTube, News, Images, Shopping).",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/google-trends": {
+   "get": {
+    "operationId": "google_trends",
+    "summary": "Google Trends",
+    "description": "Google Trends for any keyword: interest over time, average, peak and trend change, interest by country or region, and the top and rising related searches (with Breakout and +%). Any country, time range, category and search type (web, YouTube, News, Images, Shopping).",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bitcoin"
+     },
+     {
+      "name": "geo",
+      "in": "query",
+      "required": false,
+      "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range (default today 12-m).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "now 1-H",
+        "now 4-H",
+        "now 1-d",
+        "now 7-d",
+        "today 1-m",
+        "today 3-m",
+        "today 12-m",
+        "today 5-y",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Custom start date YYYY-MM-DD (use with to; overrides time).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Custom end date YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Which Google search to measure (default web).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "web",
+        "youtube",
+        "news",
+        "images",
+        "shopping"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "Top and rising related searches (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "regions",
+      "in": "query",
+      "required": false,
+      "description": "Interest by country or region (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language of region names, Google hl code (default en-US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "compare",
+      "in": "query",
+      "required": false,
+      "description": "Compare the keywords (up to 5) on one chart and the same scale: one result with each term average, peak, trend change and the leader.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "metros",
+      "in": "query",
+      "required": false,
+      "description": "US searches: interest by Nielsen metro area (210 DMAs).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "topics",
+      "in": "query",
+      "required": false,
+      "description": "Related topics (top and rising entities). They come from a separate browser queue: about 10 to 20 s per keyword; set wait to how long you accept. If not back in time, relatedTopicsStatus says so and they are free.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cities",
+      "in": "query",
+      "required": false,
+      "description": "Interest by city (name, 0-100 value and coordinates), like the city view of the Google Trends page. Same browser queue and same charge as topics (one per keyword for both); if not back in time, interestByCityStatus says so and they are free.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "wait",
+      "in": "query",
+      "required": false,
+      "description": "Seconds to wait for topics and cities from the browser queue (5-90, default 60). Measured 25 to 28 s per keyword on 29/11.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "rows",
+      "in": "query",
+      "required": false,
+      "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "description": "summary (default): one item per keyword. flat: one row per data point (interest_over_time, interest_by_region, related_query...).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "summary",
+        "flat"
+       ]
+      }
+     },
+     {
+      "name": "trending",
+      "in": "query",
+      "required": false,
+      "description": "Trending now instead of keywords: what the country in geo is searching right now (no keyword needed).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "description": "Trending now window in hours (default 24).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "4",
+        "24",
+        "48",
+        "168"
+       ]
+      }
+     },
+     {
+      "name": "categories",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: comma-separated categories by name or id (Sports or 17, Technology or 18, Entertainment or 4...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: topics per country (1-200, default 20).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: only topics still trending.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: activeOnly (boolean), category (integer), customTimeRange (string), geo (string), includeInterestByCity (boolean), includeInterestByMetro (boolean), includeInterestByRegion (boolean), includeInterestOverTime (boolean), includeNews (boolean), includeRelatedQueries (boolean), includeRelatedTopics (boolean), language (string), maxItems (integer), maxResults (integer), mode (string: keyword|trending), outputFormat (string: summary|flat), searchTerms (array), searchType (string: web|youtube|news|images|shopping), splitByComma (boolean), timeRange (string: now 1-H|now 4-H|now 1-d|now 7-d|today 1-m|today 3-m|today 12-m|today 5-y), timezoneOffset (integer), trendingCategories (array), trendingGeo (array), trendingHours (string: 4|24|48|168), trendingMaxItems (integer), trendsUrls (array), viewedFrom (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "google_trends_post",
+    "summary": "Google Trends (JSON body)",
+    "description": "Google Trends for any keyword: interest over time, average, peak and trend change, interest by country or region, and the top and rising related searches (with Breakout and +%). Any country, time range, category and search type (web, YouTube, News, Images, Shopping). Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+          "example": "bitcoin"
+         },
+         "geo": {
+          "type": "string",
+          "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide."
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range (default today 12-m).",
+          "enum": [
+           "now 1-H",
+           "now 4-H",
+           "now 1-d",
+           "now 7-d",
+           "today 1-m",
+           "today 3-m",
+           "today 12-m",
+           "today 5-y",
+           "all"
+          ]
+         },
+         "from": {
+          "type": "string",
+          "description": "Custom start date YYYY-MM-DD (use with to; overrides time)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Custom end date YYYY-MM-DD."
+         },
+         "type": {
+          "type": "string",
+          "description": "Which Google search to measure (default web).",
+          "enum": [
+           "web",
+           "youtube",
+           "news",
+           "images",
+           "shopping"
+          ]
+         },
+         "category": {
+          "type": "integer",
+          "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...)."
+         },
+         "related": {
+          "type": "boolean",
+          "description": "Top and rising related searches (default true)."
+         },
+         "regions": {
+          "type": "boolean",
+          "description": "Interest by country or region (default true)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language of region names, Google hl code (default en-US)."
+         },
+         "compare": {
+          "type": "boolean",
+          "description": "Compare the keywords (up to 5) on one chart and the same scale: one result with each term average, peak, trend change and the leader."
+         },
+         "metros": {
+          "type": "boolean",
+          "description": "US searches: interest by Nielsen metro area (210 DMAs)."
+         },
+         "topics": {
+          "type": "boolean",
+          "description": "Related topics (top and rising entities). They come from a separate browser queue: about 10 to 20 s per keyword; set wait to how long you accept. If not back in time, relatedTopicsStatus says so and they are free."
+         },
+         "cities": {
+          "type": "boolean",
+          "description": "Interest by city (name, 0-100 value and coordinates), like the city view of the Google Trends page. Same browser queue and same charge as topics (one per keyword for both); if not back in time, interestByCityStatus says so and they are free."
+         },
+         "wait": {
+          "type": "integer",
+          "description": "Seconds to wait for topics and cities from the browser queue (5-90, default 60). Measured 25 to 28 s per keyword on 29/11."
+         },
+         "rows": {
+          "type": "integer",
+          "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all)."
+         },
+         "format": {
+          "type": "string",
+          "description": "summary (default): one item per keyword. flat: one row per data point (interest_over_time, interest_by_region, related_query...).",
+          "enum": [
+           "summary",
+           "flat"
+          ]
+         },
+         "trending": {
+          "type": "boolean",
+          "description": "Trending now instead of keywords: what the country in geo is searching right now (no keyword needed)."
+         },
+         "hours": {
+          "type": "string",
+          "description": "Trending now window in hours (default 24).",
+          "enum": [
+           "4",
+           "24",
+           "48",
+           "168"
+          ]
+         },
+         "categories": {
+          "type": "string",
+          "description": "Trending now: comma-separated categories by name or id (Sports or 17, Technology or 18, Entertainment or 4...)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Trending now: topics per country (1-200, default 20)."
+         },
+         "active": {
+          "type": "boolean",
+          "description": "Trending now: only topics still trending."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "activeOnly": {
+            "type": "boolean"
+           },
+           "category": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "customTimeRange": {
+            "type": "string"
+           },
+           "geo": {
+            "type": "string"
+           },
+           "includeInterestByCity": {
+            "type": "boolean"
+           },
+           "includeInterestByMetro": {
+            "type": "boolean"
+           },
+           "includeInterestByRegion": {
+            "type": "boolean"
+           },
+           "includeInterestOverTime": {
+            "type": "boolean"
+           },
+           "includeNews": {
+            "type": "boolean"
+           },
+           "includeRelatedQueries": {
+            "type": "boolean"
+           },
+           "includeRelatedTopics": {
+            "type": "boolean"
+           },
+           "language": {
+            "type": "string"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "keyword",
+             "trending"
+            ]
+           },
+           "outputFormat": {
+            "type": "string",
+            "enum": [
+             "summary",
+             "flat"
+            ]
+           },
+           "searchTerms": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchType": {
+            "type": "string",
+            "enum": [
+             "web",
+             "youtube",
+             "news",
+             "images",
+             "shopping"
+            ]
+           },
+           "splitByComma": {
+            "type": "boolean"
+           },
+           "timeRange": {
+            "type": "string",
+            "enum": [
+             "now 1-H",
+             "now 4-H",
+             "now 1-d",
+             "now 7-d",
+             "today 1-m",
+             "today 3-m",
+             "today 12-m",
+             "today 5-y",
+             "all"
+            ]
+           },
+           "timezoneOffset": {
+            "type": "integer"
+           },
+           "trendingCategories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "trendingGeo": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "trendingHours": {
+            "type": "string",
+            "enum": [
+             "4",
+             "24",
+             "48",
+             "168"
+            ]
+           },
+           "trendingMaxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "trendsUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "viewedFrom": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "keyword": "bitcoin"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/google-trends/explore": {
+   "get": {
+    "operationId": "google_trends_explore",
+    "summary": "Keyword Trends",
+    "description": "Interest over time with average, peak date and trend change, interest by country or region, and the top and rising related searches of up to 3 keywords.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bitcoin"
+     },
+     {
+      "name": "geo",
+      "in": "query",
+      "required": false,
+      "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range (default today 12-m).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "now 1-H",
+        "now 4-H",
+        "now 1-d",
+        "now 7-d",
+        "today 1-m",
+        "today 3-m",
+        "today 12-m",
+        "today 5-y",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Custom start date YYYY-MM-DD (use with to; overrides time).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Custom end date YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Which Google search to measure (default web).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "web",
+        "youtube",
+        "news",
+        "images",
+        "shopping"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "Top and rising related searches (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "regions",
+      "in": "query",
+      "required": false,
+      "description": "Interest by country or region (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language of region names, Google hl code (default en-US).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "rows",
+      "in": "query",
+      "required": false,
+      "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "interestOverTime"
+    ]
+   },
+   "post": {
+    "operationId": "google_trends_explore_post",
+    "summary": "Keyword Trends (JSON body)",
+    "description": "Interest over time with average, peak date and trend change, interest by country or region, and the top and rising related searches of up to 3 keywords. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+          "example": "bitcoin"
+         },
+         "geo": {
+          "type": "string",
+          "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide."
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range (default today 12-m).",
+          "enum": [
+           "now 1-H",
+           "now 4-H",
+           "now 1-d",
+           "now 7-d",
+           "today 1-m",
+           "today 3-m",
+           "today 12-m",
+           "today 5-y",
+           "all"
+          ]
+         },
+         "from": {
+          "type": "string",
+          "description": "Custom start date YYYY-MM-DD (use with to; overrides time)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Custom end date YYYY-MM-DD."
+         },
+         "type": {
+          "type": "string",
+          "description": "Which Google search to measure (default web).",
+          "enum": [
+           "web",
+           "youtube",
+           "news",
+           "images",
+           "shopping"
+          ]
+         },
+         "category": {
+          "type": "integer",
+          "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...)."
+         },
+         "related": {
+          "type": "boolean",
+          "description": "Top and rising related searches (default true)."
+         },
+         "regions": {
+          "type": "boolean",
+          "description": "Interest by country or region (default true)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language of region names, Google hl code (default en-US)."
+         },
+         "rows": {
+          "type": "integer",
+          "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all)."
+         }
+        },
+        "example": {
+         "keyword": "bitcoin"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/google-trends/compare": {
+   "get": {
+    "operationId": "google_trends_compare",
+    "summary": "Compare Keywords",
+    "description": "Up to 5 keywords on one Google Trends chart and the same scale: the series of each, averages, peak and trend change per term, the leader, regions and related searches of each term.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bitcoin,ethereum"
+     },
+     {
+      "name": "geo",
+      "in": "query",
+      "required": false,
+      "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range (default today 12-m).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "now 1-H",
+        "now 4-H",
+        "now 1-d",
+        "now 7-d",
+        "today 1-m",
+        "today 3-m",
+        "today 12-m",
+        "today 5-y",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Custom start date YYYY-MM-DD (use with to; overrides time).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Custom end date YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Which Google search to measure (default web).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "web",
+        "youtube",
+        "news",
+        "images",
+        "shopping"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "regions",
+      "in": "query",
+      "required": false,
+      "description": "Interest by country or region (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "metros",
+      "in": "query",
+      "required": false,
+      "description": "US searches: interest by Nielsen metro area (210 DMAs).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "rows",
+      "in": "query",
+      "required": false,
+      "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "leader"
+    ]
+   },
+   "post": {
+    "operationId": "google_trends_compare_post",
+    "summary": "Compare Keywords (JSON body)",
+    "description": "Up to 5 keywords on one Google Trends chart and the same scale: the series of each, averages, peak and trend change per term, the leader, regions and related searches of each term. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+          "example": "bitcoin,ethereum"
+         },
+         "geo": {
+          "type": "string",
+          "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide."
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range (default today 12-m).",
+          "enum": [
+           "now 1-H",
+           "now 4-H",
+           "now 1-d",
+           "now 7-d",
+           "today 1-m",
+           "today 3-m",
+           "today 12-m",
+           "today 5-y",
+           "all"
+          ]
+         },
+         "from": {
+          "type": "string",
+          "description": "Custom start date YYYY-MM-DD (use with to; overrides time)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Custom end date YYYY-MM-DD."
+         },
+         "type": {
+          "type": "string",
+          "description": "Which Google search to measure (default web).",
+          "enum": [
+           "web",
+           "youtube",
+           "news",
+           "images",
+           "shopping"
+          ]
+         },
+         "category": {
+          "type": "integer",
+          "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...)."
+         },
+         "regions": {
+          "type": "boolean",
+          "description": "Interest by country or region (default true)."
+         },
+         "metros": {
+          "type": "boolean",
+          "description": "US searches: interest by Nielsen metro area (210 DMAs)."
+         },
+         "rows": {
+          "type": "integer",
+          "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all)."
+         }
+        },
+        "example": {
+         "keyword": "bitcoin,ethereum"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/google-trends/us-metros": {
+   "get": {
+    "operationId": "google_trends_us_metros",
+    "summary": "US Metro Areas (DMA)",
+    "description": "Interest by Nielsen metro area (210 US DMAs) for up to 3 keywords, plus states, the time series and related searches.",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bitcoin"
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Time range (default today 12-m).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "now 1-H",
+        "now 4-H",
+        "now 1-d",
+        "now 7-d",
+        "today 1-m",
+        "today 3-m",
+        "today 12-m",
+        "today 5-y",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "description": "Custom start date YYYY-MM-DD (use with to; overrides time).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "description": "Custom end date YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "Which Google search to measure (default web).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "web",
+        "youtube",
+        "news",
+        "images",
+        "shopping"
+       ]
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "rows",
+      "in": "query",
+      "required": false,
+      "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "interestByMetro"
+    ]
+   },
+   "post": {
+    "operationId": "google_trends_us_metros_post",
+    "summary": "US Metro Areas (DMA) (JSON body)",
+    "description": "Interest by Nielsen metro area (210 US DMAs) for up to 3 keywords, plus states, the time series and related searches. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Keyword or phrase. Comma-separate several (max 3 per call, to answer within 20 s); each one is a separate result.",
+          "example": "bitcoin"
+         },
+         "time": {
+          "type": "string",
+          "description": "Time range (default today 12-m).",
+          "enum": [
+           "now 1-H",
+           "now 4-H",
+           "now 1-d",
+           "now 7-d",
+           "today 1-m",
+           "today 3-m",
+           "today 12-m",
+           "today 5-y",
+           "all"
+          ]
+         },
+         "from": {
+          "type": "string",
+          "description": "Custom start date YYYY-MM-DD (use with to; overrides time)."
+         },
+         "to": {
+          "type": "string",
+          "description": "Custom end date YYYY-MM-DD."
+         },
+         "type": {
+          "type": "string",
+          "description": "Which Google search to measure (default web).",
+          "enum": [
+           "web",
+           "youtube",
+           "news",
+           "images",
+           "shopping"
+          ]
+         },
+         "category": {
+          "type": "integer",
+          "description": "Google Trends category number (0 = all, 7 = Finance, 71 = Food & Drink...)."
+         },
+         "rows": {
+          "type": "integer",
+          "description": "Cap each list (regions, metros, related queries) to this many rows (0 = all)."
+         }
+        },
+        "example": {
+         "keyword": "bitcoin"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/google-trends/trending-now": {
+   "get": {
+    "operationId": "google_trends_trending_now",
+    "summary": "Trending Now",
+    "description": "What a country is searching right now (past 4, 24, 48 hours or 7 days): each trending search with volume, % increase, start time, categories, related searches and news, for up to 3 countries.",
+    "parameters": [
+     {
+      "name": "geo",
+      "in": "query",
+      "required": false,
+      "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "description": "Trending now window in hours (default 24).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "4",
+        "24",
+        "48",
+        "168"
+       ]
+      }
+     },
+     {
+      "name": "categories",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: comma-separated categories by name or id (Sports or 17, Technology or 18, Entertainment or 4...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: topics per country (1-200, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "description": "Trending now: only topics still trending.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language of region names, Google hl code (default en-US).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "searchVolume"
+    ]
+   },
+   "post": {
+    "operationId": "google_trends_trending_now_post",
+    "summary": "Trending Now (JSON body)",
+    "description": "What a country is searching right now (past 4, 24, 48 hours or 7 days): each trending search with volume, % increase, start time, categories, related searches and news, for up to 3 countries. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "geo": {
+          "type": "string",
+          "description": "Country (US, BR, GB...) or region code (US-CA, BR-SP). Empty = Worldwide.",
+          "example": "US"
+         },
+         "hours": {
+          "type": "string",
+          "description": "Trending now window in hours (default 24).",
+          "enum": [
+           "4",
+           "24",
+           "48",
+           "168"
+          ]
+         },
+         "categories": {
+          "type": "string",
+          "description": "Trending now: comma-separated categories by name or id (Sports or 17, Technology or 18, Entertainment or 4...)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Trending now: topics per country (1-200, default 20).",
+          "example": 10
+         },
+         "active": {
+          "type": "boolean",
+          "description": "Trending now: only topics still trending."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language of region names, Google hl code (default en-US)."
+         }
+        },
+        "example": {
+         "geo": "US",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "searchTerm": "bitcoin",
+           "geo": "Worldwide",
+           "timeRange": "today 12-m",
+           "average": 37.9,
+           "peakDate": "2026-02-01T00:00:00Z",
+           "trendChangePercent": -47.5,
+           "interestOverTime": [
+            {
+             "date": "2025-11-30",
+             "value": 41
+            }
+           ],
+           "interestByRegion": [
+            {
+             "geo": "SV",
+             "name": "El Salvador",
+             "value": 100
+            }
+           ],
+           "relatedQueriesRising": [
+            {
+             "query": "bitcoin price prediction",
+             "value": "Breakout"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

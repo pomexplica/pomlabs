@@ -1,0 +1,814 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "LinkedIn Full Profile",
+  "version": "1.0.0",
+  "description": "LinkedIn profile in the field names of the biggest profile scrapers (id, publicIdentifier, photo, followerCount, connectionsCount, experience, education, skills, certifications, receivedRecommendations, patents, honorsAndAwards, moreProfiles), plus the current company flattened (current_company_website, _domain, _industry, _size, _headquarters, _description). No login by default; with your own li_at it also returns what only members see (every position, openToWork, hiring, verified).",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/linkedin-full-profile": {
+   "get": {
+    "operationId": "linkedin_full_profile",
+    "summary": "LinkedIn Full Profile",
+    "description": "LinkedIn profile in the field names of the biggest profile scrapers (id, publicIdentifier, photo, followerCount, connectionsCount, experience, education, skills, certifications, receivedRecommendations, patents, honorsAndAwards, moreProfiles), plus the current company flattened (current_company_website, _domain, _industry, _size, _headquarters, _description). No login by default; with your own li_at it also returns what only members see (every position, openToWork, hiring, verified). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "williamhgates"
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Read the current company page and add the current_company_* fields (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Include recent posts and articles (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "auto (default) or public. Without liAt the public page is read.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "description": "Find the work e-mail: name patterns at the current company domain, each checked on the company mail server (no message sent). Extra charge only when one is confirmed; otherwise emailGuess comes free, marked unverified.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "onlyChanged",
+      "in": "query",
+      "required": false,
+      "description": "Job-change monitor: with stateKey, return only profiles whose company, title, headline or location changed since your last call; unchanged ones come back free as unchanged.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "Name of your monitor (any text). The same stateKey on the next call compares with this one; each changed row lists changes with before and after.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "liAt",
+      "in": "query",
+      "required": false,
+      "description": "Optional: your LinkedIn li_at cookie, to read as you (every position, openToWork, hiring, verified). Used for this call only, never stored.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "userAgent",
+      "in": "query",
+      "required": false,
+      "description": "With liAt: the user agent of the browser the cookie came from.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "proxyUrl",
+      "in": "query",
+      "required": false,
+      "description": "With liAt, optional: an http:// or socks5:// proxy in the country you use LinkedIn from. Without it your session goes through one stable exit, never a shared data-center IP.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: findEmail (boolean), includeCompanyDetails (boolean), includePosts (boolean), isEmailRequired (boolean), liAt (string), mode (string: auto|public), onlyChanged (boolean), profileIds (array), profileUrls (array), stateKey (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_full_profile_post",
+    "summary": "LinkedIn Full Profile (JSON body)",
+    "description": "LinkedIn profile in the field names of the biggest profile scrapers (id, publicIdentifier, photo, followerCount, connectionsCount, experience, education, skills, certifications, receivedRecommendations, patents, honorsAndAwards, moreProfiles), plus the current company flattened (current_company_website, _domain, _industry, _size, _headquarters, _description). No login by default; with your own li_at it also returns what only members see (every position, openToWork, hiring, verified). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+          "example": "williamhgates"
+         },
+         "company": {
+          "type": "boolean",
+          "description": "Read the current company page and add the current_company_* fields (default true)."
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Include recent posts and articles (default true)."
+         },
+         "mode": {
+          "type": "string",
+          "description": "auto (default) or public. Without liAt the public page is read."
+         },
+         "email": {
+          "type": "boolean",
+          "description": "Find the work e-mail: name patterns at the current company domain, each checked on the company mail server (no message sent). Extra charge only when one is confirmed; otherwise emailGuess comes free, marked unverified."
+         },
+         "onlyChanged": {
+          "type": "boolean",
+          "description": "Job-change monitor: with stateKey, return only profiles whose company, title, headline or location changed since your last call; unchanged ones come back free as unchanged."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Name of your monitor (any text). The same stateKey on the next call compares with this one; each changed row lists changes with before and after."
+         },
+         "liAt": {
+          "type": "string",
+          "description": "Optional: your LinkedIn li_at cookie, to read as you (every position, openToWork, hiring, verified). Used for this call only, never stored."
+         },
+         "userAgent": {
+          "type": "string",
+          "description": "With liAt: the user agent of the browser the cookie came from."
+         },
+         "proxyUrl": {
+          "type": "string",
+          "description": "With liAt, optional: an http:// or socks5:// proxy in the country you use LinkedIn from. Without it your session goes through one stable exit, never a shared data-center IP."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "findEmail": {
+            "type": "boolean"
+           },
+           "includeCompanyDetails": {
+            "type": "boolean"
+           },
+           "includePosts": {
+            "type": "boolean"
+           },
+           "isEmailRequired": {
+            "type": "boolean"
+           },
+           "liAt": {
+            "type": "string"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "public"
+            ]
+           },
+           "onlyChanged": {
+            "type": "boolean"
+           },
+           "profileIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "profileUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "stateKey": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "profile": "williamhgates"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-full-profile/profile": {
+   "get": {
+    "operationId": "linkedin_full_profile_profile",
+    "summary": "Full Profile (no login)",
+    "description": "LinkedIn profile in the field names of the biggest scrapers (id, publicIdentifier, photo, followerCount, connectionsCount, experience, education, skills, receivedRecommendations, patents, honorsAndAwards), plus the current company: website, domain, industry, size, headquarters, description. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "williamhgates"
+     },
+     {
+      "name": "posts",
+      "in": "query",
+      "required": false,
+      "description": "Include recent posts and articles (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "publicIdentifier",
+     "followerCount"
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_full_profile_profile_post",
+    "summary": "Full Profile (no login) (JSON body)",
+    "description": "LinkedIn profile in the field names of the biggest scrapers (id, publicIdentifier, photo, followerCount, connectionsCount, experience, education, skills, receivedRecommendations, patents, honorsAndAwards), plus the current company: website, domain, industry, size, headquarters, description. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+          "example": "williamhgates"
+         },
+         "posts": {
+          "type": "boolean",
+          "description": "Include recent posts and articles (default true)."
+         }
+        },
+        "example": {
+         "profile": "williamhgates"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-full-profile/job-changes": {
+   "get": {
+    "operationId": "linkedin_full_profile_job_changes",
+    "summary": "Job Change Monitor",
+    "description": "Only the LinkedIn profiles whose company, title, headline or location changed since your last call with the same stateKey, each with changes (before and after) and changeType job_change; unchanged profiles are free. The first call saves the list. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "williamhgates"
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": true,
+      "description": "Name of your monitor (any text). The same stateKey on the next call compares with this one; each changed row lists changes with before and after.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "my-watchlist"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_full_profile_job_changes_post",
+    "summary": "Job Change Monitor (JSON body)",
+    "description": "Only the LinkedIn profiles whose company, title, headline or location changed since your last call with the same stateKey, each with changes (before and after) and changeType job_change; unchanged profiles are free. The first call saves the list. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile",
+         "stateKey"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+          "example": "williamhgates"
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "Name of your monitor (any text). The same stateKey on the next call compares with this one; each changed row lists changes with before and after.",
+          "example": "my-watchlist"
+         }
+        },
+        "example": {
+         "profile": "williamhgates",
+         "stateKey": "my-watchlist"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/linkedin-full-profile/with-company": {
+   "get": {
+    "operationId": "linkedin_full_profile_with_company",
+    "summary": "Profile & Company Lead Data",
+    "description": "LinkedIn profile plus its current company flattened for CRMs and lead lists: current_company_website, _domain, _industry, _size, _employee_count, _headquarters, _founded, _description. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "profile",
+      "in": "query",
+      "required": true,
+      "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "williamhgates"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "current_company_domain"
+    ]
+   },
+   "post": {
+    "operationId": "linkedin_full_profile_with_company_post",
+    "summary": "Profile & Company Lead Data (JSON body)",
+    "description": "LinkedIn profile plus its current company flattened for CRMs and lead lists: current_company_website, _domain, _industry, _size, _employee_count, _headquarters, _founded, _description. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "profile"
+        ],
+        "properties": {
+         "profile": {
+          "type": "string",
+          "description": "Profile URL (linkedin.com/in/...), public identifier or, with liAt, profile id (ACoAA...). Comma-separate several (max 10).",
+          "example": "williamhgates"
+         }
+        },
+        "example": {
+         "profile": "williamhgates"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "publicIdentifier": "maria-exemplo",
+           "firstName": "Maria",
+           "followerCount": 1520,
+           "connectionsCount": 500,
+           "current_company_name": "Escola Exemplo",
+           "current_company_domain": "escolaexemplo.com.br",
+           "current_company_industry": "Education Administration Programs",
+           "current_company_size": "11-50 employees",
+           "source": "public"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

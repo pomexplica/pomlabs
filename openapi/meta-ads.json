@@ -1,0 +1,832 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Meta Ad Library (Facebook and Instagram ads)",
+  "version": "1.0.0",
+  "description": "Ads from the Meta Ad Library by keyword, advertiser, Page ID, ad ID or library URL: creative (text, images, video links), landing link and call to action, platforms, start date, days running, variations and a winning score; spend and impressions where Meta publishes them. Filters by country, status, ad type, media, platform, language and dates; advertiser details and EU reach, every version of an ad, parallel big pulls, video transcript, text on the image, AI marketing analysis, landing page analysis, total count only and a new-ads monitor. No login or cookies needed from you.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/meta-ads": {
+   "get": {
+    "operationId": "meta_ads",
+    "summary": "Meta Ad Library (Facebook and Instagram ads)",
+    "description": "Ads from the Meta Ad Library by keyword, advertiser, Page ID, ad ID or library URL: creative (text, images, video links), landing link and call to action, platforms, start date, days running, variations and a winning score; spend and impressions where Meta publishes them. Filters by country, status, ad type, media, platform, language and dates; advertiser details and EU reach, every version of an ad, parallel big pulls, video transcript, text on the image, AI marketing analysis, landing page analysis, total count only and a new-ads monitor. No login or cookies needed from you.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Keywords to search. Comma-separate several (max 5). Give q, advertiser, page_id, ad_id or url.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "running shoes"
+     },
+     {
+      "name": "advertiser",
+      "in": "query",
+      "required": false,
+      "description": "Advertiser names, @handles or Facebook Page links. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page_id",
+      "in": "query",
+      "required": false,
+      "description": "Facebook Page IDs. Comma-separate several (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ad_id",
+      "in": "query",
+      "required": false,
+      "description": "Ad Library IDs. Comma-separate several (max 20).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "An Ad Library URL with your filters already set (one per call).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country code (ISO 2 letters) or ALL; comma-separate up to 10. Default US.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum ads (1-5000, default 20). One call returns up to about 100 ads (fewer with details, landing_page or save_media); send nextCursor for the rest.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Default active.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "active",
+        "inactive",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "ad_type",
+      "in": "query",
+      "required": false,
+      "description": "Default all.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "political_and_issue_ads",
+        "housing_ads",
+        "employment_ads",
+        "credit_ads"
+       ]
+      }
+     },
+     {
+      "name": "media_type",
+      "in": "query",
+      "required": false,
+      "description": "Default all.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "image",
+        "video",
+        "meme",
+        "image_and_meme",
+        "none"
+       ]
+      }
+     },
+     {
+      "name": "platforms",
+      "in": "query",
+      "required": false,
+      "description": "facebook, instagram, audience_network, messenger, whatsapp, threads (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "description": "Language codes of the ad (comma-separated), e.g. en,es.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exact_phrase",
+      "in": "query",
+      "required": false,
+      "description": "Match the keywords as an exact phrase.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that started in this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "last24h",
+        "last7days",
+        "last14days",
+        "last30days",
+        "last90days"
+       ]
+      }
+     },
+     {
+      "name": "started_from",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that started on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "started_to",
+      "in": "query",
+      "required": false,
+      "description": "Only ads that started on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "running_days",
+      "in": "query",
+      "required": false,
+      "description": "Only ads running for at least this many days.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Default relevance.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "newest",
+        "impressions_high_to_low",
+        "impressions_low_to_high"
+       ]
+      }
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "Advertiser Page details, EU reach, targeting and demographics for each ad.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "landing_page",
+      "in": "query",
+      "required": false,
+      "description": "Read each landing page: title, price, technologies and tracking IDs.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "save_media",
+      "in": "query",
+      "required": false,
+      "description": "Save the creative files and return permanent links. Default none.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "none",
+        "images",
+        "videos",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "variants",
+      "in": "query",
+      "required": false,
+      "description": "Return every version Meta groups under one creative and text, one ad each.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "transcribe",
+      "in": "query",
+      "required": false,
+      "description": "Speech of each ad video as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "image_text",
+      "in": "query",
+      "required": false,
+      "description": "The words written on the ad image or video cover (imageText).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_analysis",
+      "in": "query",
+      "required": false,
+      "description": "Marketing reading of each ad (aiAnalysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "parallel",
+      "in": "query",
+      "required": false,
+      "description": "Faster big pulls: reads each search as several streams at once (all, video, image, meme) and delivers every ad once. Row order is mixed.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "total_only",
+      "in": "query",
+      "required": false,
+      "description": "Only the number of ads of each search per country.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "only_new",
+      "in": "query",
+      "required": false,
+      "description": "Only ads this API key has not received before under the same stateKey.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "With only_new: name of your monitor (letters, numbers, - and _).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: activeStatus (string: active|inactive|all), adIds (array), adType (string: all|political_and_issue_ads|housing_ads|employment_ads|credit_ads), advertisers (array), analyzeAds (boolean), analyzeLandingPage (boolean), countries (array), country (string), downloadMedia (string: none|images|videos|all), exactPhrase (boolean), expandVariants (boolean), includeAdDetails (boolean), includeRawData (boolean), languages (array), longRunningDays (integer), maxAds (integer), maxCostUsd (string), mediaType (string: all|image|video|meme|image_and_meme|none), monitorName (string), ocrImageAds (boolean), onlyNewAds (boolean), onlyTotal (boolean), pageIds (array), parallelSlices (boolean), period (string: any|last24h|last7days|last14days|last30days|last90days), platforms (array), searchQueries (array), sortBy (string: relevance|newest|impressions_high_to_low|impressions_low_to_high), startDateFrom (string), startDateTo (string), transcribeVideos (boolean), urls (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adArchiveId": "1550534860016399",
+           "pageName": "Perfect themes",
+           "isActive": true,
+           "startDate": "2026-05-19",
+           "activeDays": 198,
+           "variationCount": 1,
+           "winningScore": 198,
+           "platforms": [
+            "FACEBOOK",
+            "INSTAGRAM"
+           ],
+           "text": "Themepack is a free app...",
+           "ctaText": "Install now",
+           "linkUrl": "https://example.com",
+           "adLibraryUrl": "https://www.facebook.com/ads/library/?id=1550534860016399"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "meta_ads_post",
+    "summary": "Meta Ad Library (Facebook and Instagram ads) (JSON body)",
+    "description": "Ads from the Meta Ad Library by keyword, advertiser, Page ID, ad ID or library URL: creative (text, images, video links), landing link and call to action, platforms, start date, days running, variations and a winning score; spend and impressions where Meta publishes them. Filters by country, status, ad type, media, platform, language and dates; advertiser details and EU reach, every version of an ad, parallel big pulls, video transcript, text on the image, AI marketing analysis, landing page analysis, total count only and a new-ads monitor. No login or cookies needed from you. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords to search. Comma-separate several (max 5). Give q, advertiser, page_id, ad_id or url.",
+          "example": "running shoes"
+         },
+         "advertiser": {
+          "type": "string",
+          "description": "Advertiser names, @handles or Facebook Page links. Comma-separate several (max 5)."
+         },
+         "page_id": {
+          "type": "string",
+          "description": "Facebook Page IDs. Comma-separate several (max 5)."
+         },
+         "ad_id": {
+          "type": "string",
+          "description": "Ad Library IDs. Comma-separate several (max 20)."
+         },
+         "url": {
+          "type": "string",
+          "description": "An Ad Library URL with your filters already set (one per call)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country code (ISO 2 letters) or ALL; comma-separate up to 10. Default US.",
+          "example": "US"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum ads (1-5000, default 20). One call returns up to about 100 ads (fewer with details, landing_page or save_media); send nextCursor for the rest.",
+          "example": 20
+         },
+         "status": {
+          "type": "string",
+          "description": "Default active.",
+          "enum": [
+           "active",
+           "inactive",
+           "all"
+          ]
+         },
+         "ad_type": {
+          "type": "string",
+          "description": "Default all.",
+          "enum": [
+           "all",
+           "political_and_issue_ads",
+           "housing_ads",
+           "employment_ads",
+           "credit_ads"
+          ]
+         },
+         "media_type": {
+          "type": "string",
+          "description": "Default all.",
+          "enum": [
+           "all",
+           "image",
+           "video",
+           "meme",
+           "image_and_meme",
+           "none"
+          ]
+         },
+         "platforms": {
+          "type": "string",
+          "description": "facebook, instagram, audience_network, messenger, whatsapp, threads (comma-separated)."
+         },
+         "languages": {
+          "type": "string",
+          "description": "Language codes of the ad (comma-separated), e.g. en,es."
+         },
+         "exact_phrase": {
+          "type": "boolean",
+          "description": "Match the keywords as an exact phrase."
+         },
+         "period": {
+          "type": "string",
+          "description": "Only ads that started in this period.",
+          "enum": [
+           "any",
+           "last24h",
+           "last7days",
+           "last14days",
+           "last30days",
+           "last90days"
+          ]
+         },
+         "started_from": {
+          "type": "string",
+          "description": "Only ads that started on or after this date (YYYY-MM-DD)."
+         },
+         "started_to": {
+          "type": "string",
+          "description": "Only ads that started on or before this date (YYYY-MM-DD)."
+         },
+         "running_days": {
+          "type": "integer",
+          "description": "Only ads running for at least this many days."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Default relevance.",
+          "enum": [
+           "relevance",
+           "newest",
+           "impressions_high_to_low",
+           "impressions_low_to_high"
+          ]
+         },
+         "details": {
+          "type": "boolean",
+          "description": "Advertiser Page details, EU reach, targeting and demographics for each ad."
+         },
+         "landing_page": {
+          "type": "boolean",
+          "description": "Read each landing page: title, price, technologies and tracking IDs."
+         },
+         "save_media": {
+          "type": "string",
+          "description": "Save the creative files and return permanent links. Default none.",
+          "enum": [
+           "none",
+           "images",
+           "videos",
+           "all"
+          ]
+         },
+         "variants": {
+          "type": "boolean",
+          "description": "Return every version Meta groups under one creative and text, one ad each."
+         },
+         "transcribe": {
+          "type": "boolean",
+          "description": "Speech of each ad video as text: transcript, language, first 3 seconds (hook3s), timed segments. Fewer ads per call; send nextCursor for the rest."
+         },
+         "image_text": {
+          "type": "boolean",
+          "description": "The words written on the ad image or video cover (imageText)."
+         },
+         "ai_analysis": {
+          "type": "boolean",
+          "description": "Marketing reading of each ad (aiAnalysis): hook, offer, offer type, angle, emotional trigger, target persona, call to action, summary."
+         },
+         "parallel": {
+          "type": "boolean",
+          "description": "Faster big pulls: reads each search as several streams at once (all, video, image, meme) and delivers every ad once. Row order is mixed."
+         },
+         "total_only": {
+          "type": "boolean",
+          "description": "Only the number of ads of each search per country."
+         },
+         "only_new": {
+          "type": "boolean",
+          "description": "Only ads this API key has not received before under the same stateKey."
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "With only_new: name of your monitor (letters, numbers, - and _)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "activeStatus": {
+            "type": "string",
+            "enum": [
+             "active",
+             "inactive",
+             "all"
+            ]
+           },
+           "adIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "adType": {
+            "type": "string",
+            "enum": [
+             "all",
+             "political_and_issue_ads",
+             "housing_ads",
+             "employment_ads",
+             "credit_ads"
+            ]
+           },
+           "advertisers": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "analyzeAds": {
+            "type": "boolean"
+           },
+           "analyzeLandingPage": {
+            "type": "boolean"
+           },
+           "countries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "country": {
+            "type": "string"
+           },
+           "downloadMedia": {
+            "type": "string",
+            "enum": [
+             "none",
+             "images",
+             "videos",
+             "all"
+            ]
+           },
+           "exactPhrase": {
+            "type": "boolean"
+           },
+           "expandVariants": {
+            "type": "boolean"
+           },
+           "includeAdDetails": {
+            "type": "boolean"
+           },
+           "includeRawData": {
+            "type": "boolean"
+           },
+           "languages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "longRunningDays": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxAds": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxCostUsd": {
+            "type": "string"
+           },
+           "mediaType": {
+            "type": "string",
+            "enum": [
+             "all",
+             "image",
+             "video",
+             "meme",
+             "image_and_meme",
+             "none"
+            ]
+           },
+           "monitorName": {
+            "type": "string"
+           },
+           "ocrImageAds": {
+            "type": "boolean"
+           },
+           "onlyNewAds": {
+            "type": "boolean"
+           },
+           "onlyTotal": {
+            "type": "boolean"
+           },
+           "pageIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "parallelSlices": {
+            "type": "boolean"
+           },
+           "period": {
+            "type": "string",
+            "enum": [
+             "any",
+             "last24h",
+             "last7days",
+             "last14days",
+             "last30days",
+             "last90days"
+            ]
+           },
+           "platforms": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchQueries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "newest",
+             "impressions_high_to_low",
+             "impressions_low_to_high"
+            ]
+           },
+           "startDateFrom": {
+            "type": "string"
+           },
+           "startDateTo": {
+            "type": "string"
+           },
+           "transcribeVideos": {
+            "type": "boolean"
+           },
+           "urls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "running shoes",
+         "country": "US",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "status": "ok",
+           "adArchiveId": "1550534860016399",
+           "pageName": "Perfect themes",
+           "isActive": true,
+           "startDate": "2026-05-19",
+           "activeDays": 198,
+           "variationCount": 1,
+           "winningScore": 198,
+           "platforms": [
+            "FACEBOOK",
+            "INSTAGRAM"
+           ],
+           "text": "Themepack is a free app...",
+           "ctaText": "Install now",
+           "linkUrl": "https://example.com",
+           "adLibraryUrl": "https://www.facebook.com/ads/library/?id=1550534860016399"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

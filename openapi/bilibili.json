@@ -1,0 +1,3332 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Bilibili Search, Comments, Danmaku & Trending",
+  "version": "1.0.0",
+  "description": "Bilibili (China), no login needed: search videos or users by keyword (date range, length, sort, Chinese brand names added automatically), all videos of a channel with its profile, full stats of a video with its top comments and their replies, every danmaku (bullet comment) with the second it appears at, a danmaku profile of how viewers reacted along the video, trending now and the ranking of 20 categories, and Chinese sentiment on comments. Clean English fields.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/bilibili": {
+   "get": {
+    "operationId": "bilibili",
+    "summary": "Bilibili Search, Comments, Danmaku & Trending",
+    "description": "Bilibili (China), no login needed: search videos or users by keyword (date range, length, sort, Chinese brand names added automatically), all videos of a channel with its profile, full stats of a video with its top comments and their replies, every danmaku (bullet comment) with the second it appears at, a danmaku profile of how viewers reacted along the video, trending now and the ranking of 20 categories, and Chinese sentiment on comments. Clean English fields. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "minecraft"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "description": "What keywords search: videos (default) or users.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "videos",
+        "users"
+       ]
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Video search order (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "views",
+        "newest",
+        "danmaku",
+        "favorites",
+        "comments"
+       ]
+      }
+     },
+     {
+      "name": "duration",
+      "in": "query",
+      "required": false,
+      "description": "Video length filter (minutes).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "under10",
+        "10to30",
+        "30to60",
+        "over60"
+       ]
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "30 days"
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published before this date (2026-11-20).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aliases",
+      "in": "query",
+      "required": false,
+      "description": "Other names searched together with the keyword (comma-separated), e.g. the Chinese name of a brand.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "localize",
+      "in": "query",
+      "required": false,
+      "description": "Also search the Chinese name of a known Latin brand (nike -> 耐克). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "For q=popular: the ranking of this category instead of the popular list.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "animation",
+        "anime",
+        "music",
+        "dance",
+        "game",
+        "knowledge",
+        "tech",
+        "sports",
+        "car",
+        "life",
+        "food",
+        "animal",
+        "fashion",
+        "entertainment",
+        "movies",
+        "kichiku",
+        "guochuang"
+       ]
+      }
+     },
+     {
+      "name": "channel_keyword",
+      "in": "query",
+      "required": false,
+      "description": "For channel queries: only videos matching this keyword.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Also return the top comments of each video.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "comment_sort",
+      "in": "query",
+      "required": false,
+      "description": "Comments: popular (default), newest first, by likes, or both lists merged.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hot",
+        "time",
+        "likes",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Comments: also return the replies of each top comment (first 20).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per video (1-200, default 20), paged through the popular or newest list.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "danmaku",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku profile per video: count, unique senders, per-minute timeline, peak minute, repeated phrases and a sample.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "danmaku_rows",
+      "in": "query",
+      "required": false,
+      "description": "Every danmaku (bullet comment) as a row: text, second in the video, color, mode, send time, sender hash.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "start_sec",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: from this second of the video.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "end_sec",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: up to this second of the video.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "danmaku_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: only those containing one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_danmaku",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows per video (1-2000, default 500).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sentiment",
+      "in": "query",
+      "required": false,
+      "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "subtitles",
+      "in": "query",
+      "required": false,
+      "description": "Transcript of each video from its subtitles (the uploader's and Bilibili's AI ones: Chinese speech and an AI English translation on most videos), with each line's start and end second.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "subtitle_lang",
+      "in": "query",
+      "required": false,
+      "description": "Transcript: only these languages (comma-separated: zh, en, ja...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "profile_only",
+      "in": "query",
+      "required": false,
+      "description": "For channel queries: only the channel profile, no videos.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: autoLocalize (boolean), category (string: |all|animation|anime|music|dance|game|knowledge), channelKeyword (string), danmakuKeywords (array), danmakuMaxParts (integer), danmakuSampleSize (integer), deltaMode (boolean), deltaStateKey (string), duration (string: any|under10|10to30|30to60|over60), endSec (integer), followUpComments (boolean), includeComments (boolean), includeDanmaku (boolean), includeDanmakuRows (boolean), includeReplies (boolean), includeSubtitles (boolean), maxComments (integer), maxDanmakuPerVideo (integer), maxResults (integer), mode (string: search|video_comments|user_profile|danmaku|popular|transcript), onlyPostsAfter (string), onlyPostsBefore (string), order (string: relevance|views|newest|danmaku|favorites|comments), queries (array), searchAliases (array), searchType (string: videos|users), sentimentAnalysis (boolean), sortComments (string: hot|time|likes|all), startSec (integer), subtitleLanguages (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_post",
+    "summary": "Bilibili Search, Comments, Danmaku & Trending (JSON body)",
+    "description": "Bilibili (China), no login needed: search videos or users by keyword (date range, length, sort, Chinese brand names added automatically), all videos of a channel with its profile, full stats of a video with its top comments and their replies, every danmaku (bullet comment) with the second it appears at, a danmaku profile of how viewers reacted along the video, trending now and the ranking of 20 categories, and Chinese sentiment on comments. Clean English fields. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "minecraft"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         },
+         "type": {
+          "type": "string",
+          "description": "What keywords search: videos (default) or users.",
+          "enum": [
+           "videos",
+           "users"
+          ]
+         },
+         "sort": {
+          "type": "string",
+          "description": "Video search order (default relevance).",
+          "enum": [
+           "relevance",
+           "views",
+           "newest",
+           "danmaku",
+           "favorites",
+           "comments"
+          ]
+         },
+         "duration": {
+          "type": "string",
+          "description": "Video length filter (minutes).",
+          "enum": [
+           "any",
+           "under10",
+           "10to30",
+           "30to60",
+           "over60"
+          ]
+         },
+         "after": {
+          "type": "string",
+          "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+          "example": "30 days"
+         },
+         "before": {
+          "type": "string",
+          "description": "Only videos published before this date (2026-11-20)."
+         },
+         "aliases": {
+          "type": "string",
+          "description": "Other names searched together with the keyword (comma-separated), e.g. the Chinese name of a brand."
+         },
+         "localize": {
+          "type": "boolean",
+          "description": "Also search the Chinese name of a known Latin brand (nike -> 耐克). Default true."
+         },
+         "category": {
+          "type": "string",
+          "description": "For q=popular: the ranking of this category instead of the popular list.",
+          "enum": [
+           "all",
+           "animation",
+           "anime",
+           "music",
+           "dance",
+           "game",
+           "knowledge",
+           "tech",
+           "sports",
+           "car",
+           "life",
+           "food",
+           "animal",
+           "fashion",
+           "entertainment",
+           "movies",
+           "kichiku",
+           "guochuang"
+          ]
+         },
+         "channel_keyword": {
+          "type": "string",
+          "description": "For channel queries: only videos matching this keyword."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Also return the top comments of each video."
+         },
+         "comment_sort": {
+          "type": "string",
+          "description": "Comments: popular (default), newest first, by likes, or both lists merged.",
+          "enum": [
+           "hot",
+           "time",
+           "likes",
+           "all"
+          ]
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Comments: also return the replies of each top comment (first 20)."
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per video (1-200, default 20), paged through the popular or newest list."
+         },
+         "danmaku": {
+          "type": "boolean",
+          "description": "Danmaku profile per video: count, unique senders, per-minute timeline, peak minute, repeated phrases and a sample."
+         },
+         "danmaku_rows": {
+          "type": "boolean",
+          "description": "Every danmaku (bullet comment) as a row: text, second in the video, color, mode, send time, sender hash."
+         },
+         "start_sec": {
+          "type": "number",
+          "description": "Danmaku rows: from this second of the video."
+         },
+         "end_sec": {
+          "type": "number",
+          "description": "Danmaku rows: up to this second of the video."
+         },
+         "danmaku_keywords": {
+          "type": "string",
+          "description": "Danmaku rows: only those containing one of these words (comma-separated)."
+         },
+         "max_danmaku": {
+          "type": "integer",
+          "description": "Danmaku rows per video (1-2000, default 500)."
+         },
+         "sentiment": {
+          "type": "boolean",
+          "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile."
+         },
+         "subtitles": {
+          "type": "boolean",
+          "description": "Transcript of each video from its subtitles (the uploader's and Bilibili's AI ones: Chinese speech and an AI English translation on most videos), with each line's start and end second."
+         },
+         "subtitle_lang": {
+          "type": "string",
+          "description": "Transcript: only these languages (comma-separated: zh, en, ja...)."
+         },
+         "profile_only": {
+          "type": "boolean",
+          "description": "For channel queries: only the channel profile, no videos."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "autoLocalize": {
+            "type": "boolean"
+           },
+           "category": {
+            "type": "string",
+            "enum": [
+             "",
+             "all",
+             "animation",
+             "anime",
+             "music",
+             "dance",
+             "game",
+             "knowledge",
+             "tech",
+             "sports",
+             "car",
+             "life",
+             "food",
+             "animal",
+             "fashion",
+             "entertainment",
+             "movies",
+             "kichiku",
+             "guochuang"
+            ]
+           },
+           "channelKeyword": {
+            "type": "string"
+           },
+           "danmakuKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "danmakuMaxParts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "danmakuSampleSize": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "deltaMode": {
+            "type": "boolean"
+           },
+           "deltaStateKey": {
+            "type": "string"
+           },
+           "duration": {
+            "type": "string",
+            "enum": [
+             "any",
+             "under10",
+             "10to30",
+             "30to60",
+             "over60"
+            ]
+           },
+           "endSec": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "followUpComments": {
+            "type": "boolean"
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeDanmaku": {
+            "type": "boolean"
+           },
+           "includeDanmakuRows": {
+            "type": "boolean"
+           },
+           "includeReplies": {
+            "type": "boolean"
+           },
+           "includeSubtitles": {
+            "type": "boolean"
+           },
+           "maxComments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxDanmakuPerVideo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "video_comments",
+             "user_profile",
+             "danmaku",
+             "popular",
+             "transcript"
+            ]
+           },
+           "onlyPostsAfter": {
+            "type": "string"
+           },
+           "onlyPostsBefore": {
+            "type": "string"
+           },
+           "order": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "views",
+             "newest",
+             "danmaku",
+             "favorites",
+             "comments"
+            ]
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchAliases": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchType": {
+            "type": "string",
+            "enum": [
+             "videos",
+             "users"
+            ]
+           },
+           "sentimentAnalysis": {
+            "type": "boolean"
+           },
+           "sortComments": {
+            "type": "string",
+            "enum": [
+             "hot",
+             "time",
+             "likes",
+             "all"
+            ]
+           },
+           "startSec": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "subtitleLanguages": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "minecraft",
+         "max": 20,
+         "after": "30 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/video-search": {
+   "get": {
+    "operationId": "bilibili_video_search",
+    "summary": "Video Search",
+    "description": "Bilibili videos for a keyword with views, likes, coins, comments, danmaku, tags, length, date and why each result matched (title, tag...). Date range, length and sort filters; the Chinese name of a known brand is searched too. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "minecraft"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Video search order (default relevance).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "views",
+        "newest",
+        "danmaku",
+        "favorites",
+        "comments"
+       ]
+      }
+     },
+     {
+      "name": "duration",
+      "in": "query",
+      "required": false,
+      "description": "Video length filter (minutes).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "under10",
+        "10to30",
+        "30to60",
+        "over60"
+       ]
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "30 days"
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published before this date (2026-11-20).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aliases",
+      "in": "query",
+      "required": false,
+      "description": "Other names searched together with the keyword (comma-separated), e.g. the Chinese name of a brand.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "localize",
+      "in": "query",
+      "required": false,
+      "description": "Also search the Chinese name of a known Latin brand (nike -> 耐克). Default true.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_video_search_post",
+    "summary": "Video Search (JSON body)",
+    "description": "Bilibili videos for a keyword with views, likes, coins, comments, danmaku, tags, length, date and why each result matched (title, tag...). Date range, length and sort filters; the Chinese name of a known brand is searched too. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "minecraft"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         },
+         "sort": {
+          "type": "string",
+          "description": "Video search order (default relevance).",
+          "enum": [
+           "relevance",
+           "views",
+           "newest",
+           "danmaku",
+           "favorites",
+           "comments"
+          ]
+         },
+         "duration": {
+          "type": "string",
+          "description": "Video length filter (minutes).",
+          "enum": [
+           "any",
+           "under10",
+           "10to30",
+           "30to60",
+           "over60"
+          ]
+         },
+         "after": {
+          "type": "string",
+          "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+          "example": "30 days"
+         },
+         "before": {
+          "type": "string",
+          "description": "Only videos published before this date (2026-11-20)."
+         },
+         "aliases": {
+          "type": "string",
+          "description": "Other names searched together with the keyword (comma-separated), e.g. the Chinese name of a brand."
+         },
+         "localize": {
+          "type": "boolean",
+          "description": "Also search the Chinese name of a known Latin brand (nike -> 耐克). Default true."
+         }
+        },
+        "example": {
+         "q": "minecraft",
+         "max": 20,
+         "after": "30 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/recent-videos": {
+   "get": {
+    "operationId": "bilibili_recent_videos",
+    "summary": "Recent Videos",
+    "description": "The newest Bilibili videos for a keyword, published within a period you choose (default the last 7 days). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "minecraft"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "30 days"
+     },
+     {
+      "name": "duration",
+      "in": "query",
+      "required": false,
+      "description": "Video length filter (minutes).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "under10",
+        "10to30",
+        "30to60",
+        "over60"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_recent_videos_post",
+    "summary": "Recent Videos (JSON body)",
+    "description": "The newest Bilibili videos for a keyword, published within a period you choose (default the last 7 days). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "minecraft"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         },
+         "after": {
+          "type": "string",
+          "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+          "example": "30 days"
+         },
+         "duration": {
+          "type": "string",
+          "description": "Video length filter (minutes).",
+          "enum": [
+           "any",
+           "under10",
+           "10to30",
+           "30to60",
+           "over60"
+          ]
+         }
+        },
+        "example": {
+         "q": "minecraft",
+         "max": 20,
+         "after": "30 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/user-search": {
+   "get": {
+    "operationId": "bilibili_user_search",
+    "summary": "User Search",
+    "description": "Bilibili creators for a keyword with followers, videos, level, verified and their latest videos. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "minecraft"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_user_search_post",
+    "summary": "User Search (JSON body)",
+    "description": "Bilibili creators for a keyword with followers, videos, level, verified and their latest videos. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "minecraft"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         }
+        },
+        "example": {
+         "q": "minecraft",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/channel": {
+   "get": {
+    "operationId": "bilibili_channel",
+    "summary": "Channel Videos",
+    "description": "All videos of a Bilibili channel, newest first, plus the channel profile (followers, total likes, level, verified role). Optional keyword and date range inside the channel. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://space.bilibili.com/546195"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "channel_keyword",
+      "in": "query",
+      "required": false,
+      "description": "For channel queries: only videos matching this keyword.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "30 days"
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "description": "Only videos published before this date (2026-11-20).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_channel_post",
+    "summary": "Channel Videos (JSON body)",
+    "description": "All videos of a Bilibili channel, newest first, plus the channel profile (followers, total likes, level, verified role). Optional keyword and date range inside the channel. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "https://space.bilibili.com/546195"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         },
+         "channel_keyword": {
+          "type": "string",
+          "description": "For channel queries: only videos matching this keyword."
+         },
+         "after": {
+          "type": "string",
+          "description": "Only videos published after this date (2026-11-01) or within a period (7 days, 3 months). Search and channel.",
+          "example": "30 days"
+         },
+         "before": {
+          "type": "string",
+          "description": "Only videos published before this date (2026-11-20)."
+         }
+        },
+        "example": {
+         "q": "https://space.bilibili.com/546195",
+         "max": 20,
+         "after": "30 days"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/channel-profile": {
+   "get": {
+    "operationId": "bilibili_channel_profile",
+    "summary": "Channel Profile",
+    "description": "The profile of Bilibili channels: followers, following, total likes and views, level, verified role and title, VIP, sign, avatar, birthday and place when public. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "uid:546195"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_channel_profile_post",
+    "summary": "Channel Profile (JSON body)",
+    "description": "The profile of Bilibili channels: followers, following, total likes and views, level, verified role and title, VIP, sign, avatar, birthday and place when public. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "uid:546195"
+         }
+        },
+        "example": {
+         "q": "uid:546195"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/video": {
+   "get": {
+    "operationId": "bilibili_video",
+    "summary": "Video Details & Top Comments",
+    "description": "Full stats of Bilibili videos (views, likes, coins, favorites, shares, comments, danmaku, engagement rate, parts, tags) and their top comments. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BV1izyiztEqo"
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per video (1-200, default 20), paged through the popular or newest list.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_video_post",
+    "summary": "Video Details & Top Comments (JSON body)",
+    "description": "Full stats of Bilibili videos (views, likes, coins, favorites, shares, comments, danmaku, engagement rate, parts, tags) and their top comments. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "BV1izyiztEqo"
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per video (1-200, default 20), paged through the popular or newest list."
+         }
+        },
+        "example": {
+         "q": "BV1izyiztEqo"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/comments": {
+   "get": {
+    "operationId": "bilibili_comments",
+    "summary": "Video Comments & Replies",
+    "description": "Comments of Bilibili videos (popular, newest or by likes; up to 200 a video, paged) with author level, VIP, verified, IP location, likes and the replies of each one, optionally with Chinese sentiment. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BV1izyiztEqo"
+     },
+     {
+      "name": "comment_sort",
+      "in": "query",
+      "required": false,
+      "description": "Comments: popular (default), newest first, by likes, or both lists merged.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "hot",
+        "time",
+        "likes",
+        "all"
+       ]
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "Comments: also return the replies of each top comment (first 20).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_comments",
+      "in": "query",
+      "required": false,
+      "description": "Comments per video (1-200, default 20), paged through the popular or newest list.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "sentiment",
+      "in": "query",
+      "required": false,
+      "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_comments_post",
+    "summary": "Video Comments & Replies (JSON body)",
+    "description": "Comments of Bilibili videos (popular, newest or by likes; up to 200 a video, paged) with author level, VIP, verified, IP location, likes and the replies of each one, optionally with Chinese sentiment. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "BV1izyiztEqo"
+         },
+         "comment_sort": {
+          "type": "string",
+          "description": "Comments: popular (default), newest first, by likes, or both lists merged.",
+          "enum": [
+           "hot",
+           "time",
+           "likes",
+           "all"
+          ]
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "Comments: also return the replies of each top comment (first 20)."
+         },
+         "max_comments": {
+          "type": "integer",
+          "description": "Comments per video (1-200, default 20), paged through the popular or newest list.",
+          "example": 10
+         },
+         "sentiment": {
+          "type": "boolean",
+          "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile."
+         }
+        },
+        "example": {
+         "q": "BV1izyiztEqo",
+         "max_comments": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/danmaku": {
+   "get": {
+    "operationId": "bilibili_danmaku",
+    "summary": "Danmaku (Bullet Comments)",
+    "description": "Every danmaku (弹幕) of Bilibili videos as a row: text, the second of the video it appears at, color, mode, font size, pool, send time and sender hash. Filter by time window or words. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BV1izyiztEqo"
+     },
+     {
+      "name": "start_sec",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: from this second of the video.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "end_sec",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: up to this second of the video.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "danmaku_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows: only those containing one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_danmaku",
+      "in": "query",
+      "required": false,
+      "description": "Danmaku rows per video (1-2000, default 500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_danmaku_post",
+    "summary": "Danmaku (Bullet Comments) (JSON body)",
+    "description": "Every danmaku (弹幕) of Bilibili videos as a row: text, the second of the video it appears at, color, mode, font size, pool, send time and sender hash. Filter by time window or words. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "BV1izyiztEqo"
+         },
+         "start_sec": {
+          "type": "number",
+          "description": "Danmaku rows: from this second of the video."
+         },
+         "end_sec": {
+          "type": "number",
+          "description": "Danmaku rows: up to this second of the video."
+         },
+         "danmaku_keywords": {
+          "type": "string",
+          "description": "Danmaku rows: only those containing one of these words (comma-separated)."
+         },
+         "max_danmaku": {
+          "type": "integer",
+          "description": "Danmaku rows per video (1-2000, default 500).",
+          "example": 50
+         }
+        },
+        "example": {
+         "q": "BV1izyiztEqo",
+         "max_danmaku": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/transcript": {
+   "get": {
+    "operationId": "bilibili_transcript",
+    "summary": "Video Transcript (Subtitles)",
+    "description": "Transcript of Bilibili videos from their subtitles: the uploader's and Bilibili's AI subtitles (Chinese speech and its AI English translation on most videos), full text plus every line with start and end second. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BV1atse6EEfx"
+     },
+     {
+      "name": "subtitle_lang",
+      "in": "query",
+      "required": false,
+      "description": "Transcript: only these languages (comma-separated: zh, en, ja...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_transcript_post",
+    "summary": "Video Transcript (Subtitles) (JSON body)",
+    "description": "Transcript of Bilibili videos from their subtitles: the uploader's and Bilibili's AI subtitles (Chinese speech and its AI English translation on most videos), full text plus every line with start and end second. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "BV1atse6EEfx"
+         },
+         "subtitle_lang": {
+          "type": "string",
+          "description": "Transcript: only these languages (comma-separated: zh, en, ja...).",
+          "example": "en"
+         }
+        },
+        "example": {
+         "q": "BV1atse6EEfx",
+         "subtitle_lang": "en"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/danmaku-profile": {
+   "get": {
+    "operationId": "bilibili_danmaku_profile",
+    "summary": "Danmaku Reaction Profile",
+    "description": "How viewers reacted along each video: danmaku count, unique senders, per-minute timeline, peak minute, first and last danmaku, the phrases repeated most and a sample, optionally with sentiment. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "BV1izyiztEqo"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "sentiment",
+      "in": "query",
+      "required": false,
+      "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_danmaku_profile_post",
+    "summary": "Danmaku Reaction Profile (JSON body)",
+    "description": "How viewers reacted along each video: danmaku count, unique senders, per-minute timeline, peak minute, first and last danmaku, the phrases repeated most and a sample, optionally with sentiment. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keyword, channel link or uid:<id>, video link or BV id, or popular. Comma-separate several (max 3).",
+          "example": "BV1izyiztEqo"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         },
+         "sentiment": {
+          "type": "boolean",
+          "description": "Chinese sentiment (-1 to 1, positive/neutral/negative) on titles, comments and the danmaku profile."
+         }
+        },
+        "example": {
+         "q": "BV1izyiztEqo",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/trending": {
+   "get": {
+    "operationId": "bilibili_trending",
+    "summary": "Trending Videos",
+    "description": "Bilibili's popular list right now, with views, likes and the reason each video is trending. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_trending_post",
+    "summary": "Trending Videos (JSON body)",
+    "description": "Bilibili's popular list right now, with views, likes and the reason each video is trending. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 20
+         }
+        },
+        "example": {
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/bilibili/category-ranking": {
+   "get": {
+    "operationId": "bilibili_category_ranking",
+    "summary": "Category Ranking",
+    "description": "Bilibili's top 100 ranking of a category (animation, music, dance, game, knowledge, tech, sports, car, life, food, animal, fashion, entertainment...) with views, likes, coins and ranking score. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "category",
+      "in": "query",
+      "required": true,
+      "description": "For q=popular: the ranking of this category instead of the popular list.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "animation",
+        "anime",
+        "music",
+        "dance",
+        "game",
+        "knowledge",
+        "tech",
+        "sports",
+        "car",
+        "life",
+        "food",
+        "animal",
+        "fashion",
+        "entertainment",
+        "movies",
+        "kichiku",
+        "guochuang"
+       ]
+      },
+      "example": "tech"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "bilibili_category_ranking_post",
+    "summary": "Category Ranking (JSON body)",
+    "description": "Bilibili's top 100 ranking of a category (animation, music, dance, game, knowledge, tech, sports, car, life, food, animal, fashion, entertainment...) with views, likes, coins and ranking score. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "category"
+        ],
+        "properties": {
+         "category": {
+          "type": "string",
+          "description": "For q=popular: the ranking of this category instead of the popular list.",
+          "enum": [
+           "all",
+           "animation",
+           "anime",
+           "music",
+           "dance",
+           "game",
+           "knowledge",
+           "tech",
+           "sports",
+           "car",
+           "life",
+           "food",
+           "animal",
+           "fashion",
+           "entertainment",
+           "movies",
+           "kichiku",
+           "guochuang"
+          ],
+          "example": "tech"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results per query (1-200, default 40; 1-10 when comments or danmaku are asked).",
+          "example": 10
+         }
+        },
+        "example": {
+         "category": "tech",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "video",
+           "source": "search",
+           "query": "minecraft",
+           "rank": 1,
+           "bvid": "BV1izyiztEqo",
+           "url": "https://www.bilibili.com/video/BV1izyiztEqo",
+           "title": "...",
+           "author": "...",
+           "views": 39302,
+           "likes": 970,
+           "comments": 246,
+           "durationSec": 69,
+           "publishedAt": "2026-11-25T01:53:12Z",
+           "matchedIn": [
+            "title",
+            "tag"
+           ],
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

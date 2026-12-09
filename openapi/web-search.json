@@ -1,0 +1,5222 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Web Search API: Google, Bing, Yahoo, DuckDuckGo & Brave",
+  "version": "1.0.0",
+  "description": "Search Google, Bing, Yahoo, DuckDuckGo and Brave in one call. Results merged without duplicates, with the real URL of each link, which engines found it and its rank in each, a consensus score, the status of each engine (ok, empty, blocked) and Google AI Overview. Country, language, time range and domain filters checked on the real URL.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/web-search": {
+   "get": {
+    "operationId": "web_search",
+    "summary": "Web Search API: Google, Bing, Yahoo, DuckDuckGo & Brave",
+    "description": "Search Google, Bing, Yahoo, DuckDuckGo and Brave in one call. Results merged without duplicates, with the real URL of each link, which engines found it and its rank in each, a consensus score, the status of each engine (ok, empty, blocked) and Google AI Overview. Country, language, time range and domain filters checked on the real URL.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google,bing"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ai_overview",
+      "in": "query",
+      "required": false,
+      "description": "Return Google AI Overview when shown (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "content",
+      "in": "query",
+      "required": false,
+      "description": "Also read the top N result pages and return their main text as clean Markdown (0-5, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "content_chars",
+      "in": "query",
+      "required": false,
+      "description": "Maximum Markdown characters per page (1000-50000, default 20000).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "formats",
+      "in": "query",
+      "required": false,
+      "description": "Page content formats, comma-separated: markdown, text, html (default markdown).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pages",
+      "in": "query",
+      "required": false,
+      "description": "Result pages per engine (1-3, default 1). Each page is one engine result.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "description": "Start at this results page (1-10, default 1).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "mobile",
+      "in": "query",
+      "required": false,
+      "description": "Search as a phone (mobile results of Google and Bing).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this date on (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "Only pages up to this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "search_language",
+      "in": "query",
+      "required": false,
+      "description": "Only pages written in this language (en, pt...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "results_country",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this country (Google, two-letter code).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exact",
+      "in": "query",
+      "required": false,
+      "description": "Search the query as an exact phrase.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "in_title",
+      "in": "query",
+      "required": false,
+      "description": "Words every result must have in the title, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "in_url",
+      "in": "query",
+      "required": false,
+      "description": "Words every result must have in the address, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filetype",
+      "in": "query",
+      "required": false,
+      "description": "Only these file types, comma-separated (pdf, docx, xlsx...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "leads",
+      "in": "query",
+      "required": false,
+      "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "departments",
+      "in": "query",
+      "required": false,
+      "description": "Only leads from these departments, comma-separated: c_suite, marketing, sales, finance, engineering_technical, human_resources, legal, operations...",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "lead_sites",
+      "in": "query",
+      "required": false,
+      "description": "How many sites of the top results get leads (1-5, default 3).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "verify_emails",
+      "in": "query",
+      "required": false,
+      "description": "Verify the e-mails found on the pages read (with content).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "brand",
+      "in": "query",
+      "required": false,
+      "description": "Link prospecting: your brand; cited pages are read and marked isBrandMentionedInSource.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "own_domains",
+      "in": "query",
+      "required": false,
+      "description": "Link prospecting: your own domains, comma-separated, left out.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prospect_pages",
+      "in": "query",
+      "required": false,
+      "description": "Link prospecting: cited pages to check (1-10, default 5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cookie_banners",
+      "in": "query",
+      "required": false,
+      "description": "Keep cookie and consent banners in the page text (default false: they are removed).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiAnswers (array), aiOverview (boolean), brandName (string), country (string), dateFrom (string), dateTo (string), engines (array), excludeDomains (array), fetchContent (integer), fileTypes (array), forceExactMatch (boolean), ignoredDomains (array), includeDomains (array), includeHtml (boolean), includeIcons (boolean), includeUnfilteredResults (boolean), language (string), leadsEnrichmentDepartments (array), leadsMaxDomains (integer), location (string), maxContentChars (integer), maxPagesPerQuery (integer), maxResultsPerEngine (integer), maxSecondsPerQuery (integer), maximumLeadsEnrichmentRecords (integer), mobileResults (boolean), outputFormats (array), ownDomains (array), prospectMaxPages (integer), queries (array), relatedToSite (string), removeElementsCssSelector (array), resolveSeconds (integer), resultsCountry (string), searchLanguage (string), startPage (integer), tbs (string), timeRange (string: any|day|week|month|year), verifyLeadsEnrichmentEmails (boolean), wordsInText (array), wordsInTitle (array), wordsInUrl (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_post",
+    "summary": "Web Search API: Google, Bing, Yahoo, DuckDuckGo & Brave (JSON body)",
+    "description": "Search Google, Bing, Yahoo, DuckDuckGo and Brave in one call. Results merged without duplicates, with the real URL of each link, which engines found it and its rank in each, a consensus score, the status of each engine (ok, empty, blocked) and Google AI Overview. Country, language, time range and domain filters checked on the real URL. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "google,bing"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         },
+         "ai_overview": {
+          "type": "boolean",
+          "description": "Return Google AI Overview when shown (default true)."
+         },
+         "content": {
+          "type": "integer",
+          "description": "Also read the top N result pages and return their main text as clean Markdown (0-5, default 0).",
+          "example": 3
+         },
+         "content_chars": {
+          "type": "integer",
+          "description": "Maximum Markdown characters per page (1000-50000, default 20000)."
+         },
+         "formats": {
+          "type": "string",
+          "description": "Page content formats, comma-separated: markdown, text, html (default markdown)."
+         },
+         "pages": {
+          "type": "integer",
+          "description": "Result pages per engine (1-3, default 1). Each page is one engine result."
+         },
+         "start": {
+          "type": "integer",
+          "description": "Start at this results page (1-10, default 1)."
+         },
+         "mobile": {
+          "type": "boolean",
+          "description": "Search as a phone (mobile results of Google and Bing)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City for Google local results, in Google's format: Austin,Texas,United States."
+         },
+         "date_from": {
+          "type": "string",
+          "description": "Only pages from this date on (YYYY-MM-DD)."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "Only pages up to this date (YYYY-MM-DD)."
+         },
+         "search_language": {
+          "type": "string",
+          "description": "Only pages written in this language (en, pt...)."
+         },
+         "results_country": {
+          "type": "string",
+          "description": "Only pages from this country (Google, two-letter code)."
+         },
+         "exact": {
+          "type": "boolean",
+          "description": "Search the query as an exact phrase."
+         },
+         "in_title": {
+          "type": "string",
+          "description": "Words every result must have in the title, comma-separated."
+         },
+         "in_url": {
+          "type": "string",
+          "description": "Words every result must have in the address, comma-separated."
+         },
+         "filetype": {
+          "type": "string",
+          "description": "Only these file types, comma-separated (pdf, docx, xlsx...)."
+         },
+         "ai": {
+          "type": "string",
+          "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free."
+         },
+         "leads": {
+          "type": "integer",
+          "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged."
+         },
+         "departments": {
+          "type": "string",
+          "description": "Only leads from these departments, comma-separated: c_suite, marketing, sales, finance, engineering_technical, human_resources, legal, operations..."
+         },
+         "lead_sites": {
+          "type": "integer",
+          "description": "How many sites of the top results get leads (1-5, default 3)."
+         },
+         "verify_emails": {
+          "type": "boolean",
+          "description": "Verify the e-mails found on the pages read (with content)."
+         },
+         "brand": {
+          "type": "string",
+          "description": "Link prospecting: your brand; cited pages are read and marked isBrandMentionedInSource."
+         },
+         "own_domains": {
+          "type": "string",
+          "description": "Link prospecting: your own domains, comma-separated, left out."
+         },
+         "prospect_pages": {
+          "type": "integer",
+          "description": "Link prospecting: cited pages to check (1-10, default 5)."
+         },
+         "cookie_banners": {
+          "type": "boolean",
+          "description": "Keep cookie and consent banners in the page text (default false: they are removed)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiAnswers": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "aiOverview": {
+            "type": "boolean"
+           },
+           "brandName": {
+            "type": "string"
+           },
+           "country": {
+            "type": "string"
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "engines": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "fetchContent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+           },
+           "fileTypes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "forceExactMatch": {
+            "type": "boolean"
+           },
+           "ignoredDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeHtml": {
+            "type": "boolean"
+           },
+           "includeIcons": {
+            "type": "boolean"
+           },
+           "includeUnfilteredResults": {
+            "type": "boolean"
+           },
+           "language": {
+            "type": "string"
+           },
+           "leadsEnrichmentDepartments": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "leadsMaxDomains": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+           },
+           "location": {
+            "type": "string"
+           },
+           "maxContentChars": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 100000
+           },
+           "maxPagesPerQuery": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+           },
+           "maxResultsPerEngine": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+           },
+           "maxSecondsPerQuery": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+           },
+           "maximumLeadsEnrichmentRecords": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+           },
+           "mobileResults": {
+            "type": "boolean"
+           },
+           "outputFormats": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "ownDomains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "prospectMaxPages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "relatedToSite": {
+            "type": "string"
+           },
+           "removeElementsCssSelector": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "resolveSeconds": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 30
+           },
+           "resultsCountry": {
+            "type": "string"
+           },
+           "searchLanguage": {
+            "type": "string"
+           },
+           "startPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+           },
+           "tbs": {
+            "type": "string"
+           },
+           "timeRange": {
+            "type": "string",
+            "enum": [
+             "any",
+             "day",
+             "week",
+             "month",
+             "year"
+            ]
+           },
+           "verifyLeadsEnrichmentEmails": {
+            "type": "boolean"
+           },
+           "wordsInText": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "wordsInTitle": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "wordsInUrl": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026",
+         "engines": "google,bing",
+         "max": 10,
+         "content": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/multi": {
+   "get": {
+    "operationId": "web_search_multi",
+    "summary": "Multi-Engine Search",
+    "description": "One query in the engines you choose (Google, Bing, Yahoo, DuckDuckGo, Brave), merged without duplicates, with real URLs, consensus score and the status of each engine.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google,bing"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_multi_post",
+    "summary": "Multi-Engine Search (JSON body)",
+    "description": "One query in the engines you choose (Google, Bing, Yahoo, DuckDuckGo, Brave), merged without duplicates, with real URLs, consensus score and the status of each engine. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "google,bing"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026",
+         "engines": "google,bing",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/google": {
+   "get": {
+    "operationId": "web_search_google",
+    "summary": "Google Search",
+    "description": "Google results with real URLs (no /goto links), snippets and the AI Overview when Google shows it.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_google_post",
+    "summary": "Google Search (JSON body)",
+    "description": "Google results with real URLs (no /goto links), snippets and the AI Overview when Google shows it. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/bing": {
+   "get": {
+    "operationId": "web_search_bing",
+    "summary": "Bing Search",
+    "description": "Bing results with real URLs (no /ck/a links) and snippets.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_bing_post",
+    "summary": "Bing Search (JSON body)",
+    "description": "Bing results with real URLs (no /ck/a links) and snippets. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/all": {
+   "get": {
+    "operationId": "web_search_all",
+    "summary": "All Engines Search",
+    "description": "Google, Bing, Yahoo, DuckDuckGo and Brave at once, for the widest set of distinct links.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_all_post",
+    "summary": "All Engines Search (JSON body)",
+    "description": "Google, Bing, Yahoo, DuckDuckGo and Brave at once, for the widest set of distinct links. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/site-search": {
+   "get": {
+    "operationId": "web_search_site_search",
+    "summary": "Search Within Sites",
+    "description": "Results only from the domains you choose (reddit.com, stackoverflow.com), checked on the real URL, because engines often ignore site:.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": true,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "reddit.com"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google,bing"
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_site_search_post",
+    "summary": "Search Within Sites (JSON body)",
+    "description": "Results only from the domains you choose (reddit.com, stackoverflow.com), checked on the real URL, because engines often ignore site:. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "include"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes"
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+          "example": "reddit.com"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "google,bing"
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         }
+        },
+        "example": {
+         "q": "best running shoes",
+         "include": "reddit.com",
+         "engines": "google,bing",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/search-and-read": {
+   "get": {
+    "operationId": "web_search_search_and_read",
+    "summary": "Search + Page Content (Markdown)",
+    "description": "Search, then read the top result pages and return their main text as clean Markdown, ready for an LLM or RAG (navigation, ads and footers removed).",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "what is retrieval augmented generation"
+     },
+     {
+      "name": "content",
+      "in": "query",
+      "required": true,
+      "description": "Also read the top N result pages and return their main text as clean Markdown (0-5, default 0).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "3"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "google,bing"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "time",
+      "in": "query",
+      "required": false,
+      "description": "Only pages from this period.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "any",
+        "day",
+        "week",
+        "month",
+        "year"
+       ]
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop these domains, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "content_chars",
+      "in": "query",
+      "required": false,
+      "description": "Maximum Markdown characters per page (1000-50000, default 20000).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_search_and_read_post",
+    "summary": "Search + Page Content (Markdown) (JSON body)",
+    "description": "Search, then read the top result pages and return their main text as clean Markdown, ready for an LLM or RAG (navigation, ads and footers removed). Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "content"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "what is retrieval augmented generation"
+         },
+         "content": {
+          "type": "integer",
+          "description": "Also read the top N result pages and return their main text as clean Markdown (0-5, default 0).",
+          "example": "3"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "google,bing"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "time": {
+          "type": "string",
+          "description": "Only pages from this period.",
+          "enum": [
+           "any",
+           "day",
+           "week",
+           "month",
+           "year"
+          ]
+         },
+         "include": {
+          "type": "string",
+          "description": "Only these domains, comma-separated (reddit.com,stackoverflow.com)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop these domains, comma-separated."
+         },
+         "content_chars": {
+          "type": "integer",
+          "description": "Maximum Markdown characters per page (1000-50000, default 20000)."
+         }
+        },
+        "example": {
+         "q": "what is retrieval augmented generation",
+         "content": "3",
+         "engines": "google,bing"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/ai-overview": {
+   "get": {
+    "operationId": "web_search_ai_overview",
+    "summary": "Google AI Overview",
+    "description": "Google's AI Overview text and its sources for a query, plus the Google results.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_ai_overview_post",
+    "summary": "Google AI Overview (JSON body)",
+    "description": "Google's AI Overview text and its sources for a query, plus the Google results. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/ai-answers": {
+   "get": {
+    "operationId": "web_search_ai_answers",
+    "summary": "Search + AI Answers (Google AI Mode, Copilot, ChatGPT, Perplexity, Claude, Gemini)",
+    "description": "The search results next to the answers of Google AI Mode, Microsoft Copilot, ChatGPT, Perplexity, Claude and Gemini to the same query, each with its own live web search and the sources it cited (some engines take 20 to 50 s; if the answer of Copilot, ChatGPT, Perplexity or Gemini comes back as timeout, not charged, send the same request again about 20 seconds later to receive it). For GEO and AI visibility checks.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best crm for small business"
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": true,
+      "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "chatgpt"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bing"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "aiAnswers"
+    ]
+   },
+   "post": {
+    "operationId": "web_search_ai_answers_post",
+    "summary": "Search + AI Answers (Google AI Mode, Copilot, ChatGPT, Perplexity, Claude, Gemini) (JSON body)",
+    "description": "The search results next to the answers of Google AI Mode, Microsoft Copilot, ChatGPT, Perplexity, Claude and Gemini to the same query, each with its own live web search and the sources it cited (some engines take 20 to 50 s; if the answer of Copilot, ChatGPT, Perplexity or Gemini comes back as timeout, not charged, send the same request again about 20 seconds later to receive it). For GEO and AI visibility checks. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "ai"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best crm for small business"
+         },
+         "ai": {
+          "type": "string",
+          "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free.",
+          "example": "chatgpt"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "bing"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         }
+        },
+        "example": {
+         "q": "best crm for small business",
+         "ai": "chatgpt",
+         "engines": "bing"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/leads": {
+   "get": {
+    "operationId": "web_search_leads",
+    "summary": "Search + Leads",
+    "description": "Search, then find people who work at each top result site (public LinkedIn results) with name, role, department, seniority, LinkedIn link and the e-mail by the domain pattern.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "family dentist austin tx"
+     },
+     {
+      "name": "leads",
+      "in": "query",
+      "required": true,
+      "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "2"
+     },
+     {
+      "name": "departments",
+      "in": "query",
+      "required": false,
+      "description": "Only leads from these departments, comma-separated: c_suite, marketing, sales, finance, engineering_technical, human_resources, legal, operations...",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "lead_sites",
+      "in": "query",
+      "required": false,
+      "description": "How many sites of the top results get leads (1-5, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "2"
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "duckduckgo"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "leadsFound"
+    ]
+   },
+   "post": {
+    "operationId": "web_search_leads_post",
+    "summary": "Search + Leads (JSON body)",
+    "description": "Search, then find people who work at each top result site (public LinkedIn results) with name, role, department, seniority, LinkedIn link and the e-mail by the domain pattern. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "leads"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "family dentist austin tx"
+         },
+         "leads": {
+          "type": "integer",
+          "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged.",
+          "example": "2"
+         },
+         "departments": {
+          "type": "string",
+          "description": "Only leads from these departments, comma-separated: c_suite, marketing, sales, finance, engineering_technical, human_resources, legal, operations..."
+         },
+         "lead_sites": {
+          "type": "integer",
+          "description": "How many sites of the top results get leads (1-5, default 3).",
+          "example": "2"
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "duckduckgo"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City for Google local results, in Google's format: Austin,Texas,United States."
+         }
+        },
+        "example": {
+         "q": "family dentist austin tx",
+         "leads": "2",
+         "lead_sites": "2",
+         "engines": "duckduckgo"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/link-prospecting": {
+   "get": {
+    "operationId": "web_search_link_prospecting",
+    "summary": "Link Prospecting (brand mentions)",
+    "description": "The pages cited for a query by the engines and by the AI answers, each read and marked isBrandMentionedInSource, with leads for the ones that do not mention your brand.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best crm for small business"
+     },
+     {
+      "name": "brand",
+      "in": "query",
+      "required": true,
+      "description": "Link prospecting: your brand; cited pages are read and marked isBrandMentionedInSource.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Pipedrive"
+     },
+     {
+      "name": "own_domains",
+      "in": "query",
+      "required": false,
+      "description": "Link prospecting: your own domains, comma-separated, left out.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prospect_pages",
+      "in": "query",
+      "required": false,
+      "description": "Link prospecting: cited pages to check (1-10, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "3"
+     },
+     {
+      "name": "leads",
+      "in": "query",
+      "required": false,
+      "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "engines",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "duckduckgo"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "linkProspects"
+    ]
+   },
+   "post": {
+    "operationId": "web_search_link_prospecting_post",
+    "summary": "Link Prospecting (brand mentions) (JSON body)",
+    "description": "The pages cited for a query by the engines and by the AI answers, each read and marked isBrandMentionedInSource, with leads for the ones that do not mention your brand. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "brand"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best crm for small business"
+         },
+         "brand": {
+          "type": "string",
+          "description": "Link prospecting: your brand; cited pages are read and marked isBrandMentionedInSource.",
+          "example": "Pipedrive"
+         },
+         "own_domains": {
+          "type": "string",
+          "description": "Link prospecting: your own domains, comma-separated, left out."
+         },
+         "prospect_pages": {
+          "type": "integer",
+          "description": "Link prospecting: cited pages to check (1-10, default 5).",
+          "example": "3"
+         },
+         "leads": {
+          "type": "integer",
+          "description": "People who work at each result site (public LinkedIn results), 0-5 per site. Each lead is charged."
+         },
+         "ai": {
+          "type": "string",
+          "description": "AI answers to the same query, comma-separated: aimode (Google AI Mode), copilot (Microsoft Copilot), chatgpt, perplexity, claude, gemini. Each answer is charged. copilot, chatgpt, perplexity and gemini take 20 to 50 s: an answer that does not fit the time limit of your call comes back as timeout and is free."
+         },
+         "engines": {
+          "type": "string",
+          "description": "Comma-separated: google, bing, yahoo, duckduckgo, brave (default google,bing).",
+          "example": "duckduckgo"
+         }
+        },
+        "example": {
+         "q": "best crm for small business",
+         "brand": "Pipedrive",
+         "prospect_pages": "3",
+         "engines": "duckduckgo"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/people-also-ask": {
+   "get": {
+    "operationId": "web_search_people_also_ask",
+    "summary": "People Also Ask & Related Searches",
+    "description": "The questions people also ask and the related searches Google and Bing show for a query, with which engine showed each.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "best running shoes 2026"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "peopleAlsoAsk"
+    ]
+   },
+   "post": {
+    "operationId": "web_search_people_also_ask_post",
+    "summary": "People Also Ask & Related Searches (JSON body)",
+    "description": "The questions people also ask and the related searches Google and Bing show for a query, with which engine showed each. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "best running shoes 2026"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...)."
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City for Google local results, in Google's format: Austin,Texas,United States."
+         }
+        },
+        "example": {
+         "q": "best running shoes 2026"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/ads": {
+   "get": {
+    "operationId": "web_search_ads",
+    "summary": "Search Ads",
+    "description": "The ads (top and bottom) and product ads Google and Bing show for a query, with the real destination URL.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "car insurance quote"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter country code (US, BR, GB...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mobile",
+      "in": "query",
+      "required": false,
+      "description": "Search as a phone (mobile results of Google and Bing).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-avisa": [
+     "paidResults"
+    ]
+   },
+   "post": {
+    "operationId": "web_search_ads_post",
+    "summary": "Search Ads (JSON body)",
+    "description": "The ads (top and bottom) and product ads Google and Bing show for a query, with the real destination URL. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "car insurance quote"
+         },
+         "country": {
+          "type": "string",
+          "description": "Two-letter country code (US, BR, GB...).",
+          "example": "US"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City for Google local results, in Google's format: Austin,Texas,United States."
+         },
+         "mobile": {
+          "type": "boolean",
+          "description": "Search as a phone (mobile results of Google and Bing)."
+         }
+        },
+        "example": {
+         "q": "car insurance quote",
+         "country": "US"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/local": {
+   "get": {
+    "operationId": "web_search_local",
+    "summary": "Local Google Search (city)",
+    "description": "Google results as seen from a city (uule), with local results, the AI Overview and People Also Ask.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pizza delivery"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": true,
+      "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Austin,Texas,United States"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Language code (en, pt, es...).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Results taken from each engine (1-10, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "mobile",
+      "in": "query",
+      "required": false,
+      "description": "Search as a phone (mobile results of Google and Bing).",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_local_post",
+    "summary": "Local Google Search (city) (JSON body)",
+    "description": "Google results as seen from a city (uule), with local results, the AI Overview and People Also Ask. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q",
+         "location"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "pizza delivery"
+         },
+         "location": {
+          "type": "string",
+          "description": "City for Google local results, in Google's format: Austin,Texas,United States.",
+          "example": "Austin,Texas,United States"
+         },
+         "language": {
+          "type": "string",
+          "description": "Language code (en, pt, es...)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Results taken from each engine (1-10, default 10).",
+          "example": 10
+         },
+         "mobile": {
+          "type": "boolean",
+          "description": "Search as a phone (mobile results of Google and Bing)."
+         }
+        },
+        "example": {
+         "q": "pizza delivery",
+         "location": "Austin,Texas,United States",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/web-search/read-url": {
+   "get": {
+    "operationId": "web_search_read_url",
+    "summary": "Read a Page (URL to Markdown)",
+    "description": "The main text of one web page as Markdown, plain text or HTML, with the e-mails written on it. Pages built by JavaScript open in a real browser.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Search query (one per call). Quotes and OR work as in the engines.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://en.wikipedia.org/wiki/Web_scraping"
+     },
+     {
+      "name": "formats",
+      "in": "query",
+      "required": false,
+      "description": "Page content formats, comma-separated: markdown, text, html (default markdown).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "markdown"
+     },
+     {
+      "name": "content_chars",
+      "in": "query",
+      "required": false,
+      "description": "Maximum Markdown characters per page (1000-50000, default 20000).",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "web_search_read_url_post",
+    "summary": "Read a Page (URL to Markdown) (JSON body)",
+    "description": "The main text of one web page as Markdown, plain text or HTML, with the e-mails written on it. Pages built by JavaScript open in a real browser. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Search query (one per call). Quotes and OR work as in the engines.",
+          "example": "https://en.wikipedia.org/wiki/Web_scraping"
+         },
+         "formats": {
+          "type": "string",
+          "description": "Page content formats, comma-separated: markdown, text, html (default markdown).",
+          "example": "markdown"
+         },
+         "content_chars": {
+          "type": "integer",
+          "description": "Maximum Markdown characters per page (1000-50000, default 20000)."
+         }
+        },
+        "example": {
+         "q": "https://en.wikipedia.org/wiki/Web_scraping",
+         "formats": "markdown"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "query": "what is retrieval augmented generation",
+           "status": "ok",
+           "totalResults": 18,
+           "enginesAnswered": [
+            "google",
+            "bing",
+            "yahoo"
+           ],
+           "chargedEngines": 3,
+           "results": [
+            {
+             "position": 1,
+             "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+             "title": "Retrieval-augmented generation - Wikipedia",
+             "snippet": "Retrieval-augmented generation (RAG) enhances large language models...",
+             "domain": "en.wikipedia.org",
+             "engines": [
+              "bing",
+              "yahoo"
+             ],
+             "engineCount": 2,
+             "ranks": {
+              "bing": 1,
+              "yahoo": 1
+             },
+             "score": 32.79
+            }
+           ],
+           "engines": {
+            "google": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 4.6
+            },
+            "bing": {
+             "status": "ok",
+             "results": 9,
+             "seconds": 2.9
+            },
+            "duckduckgo": {
+             "status": "blocked",
+             "results": 0,
+             "reason": "HTTP 202"
+            }
+           },
+           "aiOverview": {
+            "text": "Retrieval-augmented generation (RAG) is an AI framework that...",
+            "sources": []
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

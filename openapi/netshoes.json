@@ -1,0 +1,331 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Netshoes, Zattini & Centauro Prices, Tested Coupons & Cart Saver",
+  "version": "1.0.0",
+  "description": "Netshoes, Zattini and Centauro without login: keyword or photo search across the three stores, product pages with the card and Pix price, sizes in stock and seller, the published coupons tested live in each store cart with the real total after the coupon, and a cart saver that compares buying everything in one store or splitting, with the Centauro shared cart link.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/netshoes": {
+   "get": {
+    "operationId": "netshoes",
+    "summary": "Netshoes, Zattini & Centauro Prices, Tested Coupons & Cart Saver",
+    "description": "Netshoes, Zattini and Centauro without login: keyword or photo search across the three stores, product pages with the card and Pix price, sizes in stock and seller, the published coupons tested live in each store cart with the real total after the coupon, and a cart saver that compares buying everything in one store or splitting, with the Centauro shared cart link.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for product links: card and Pix price, sizes, seller), cart (several product links: every store plan with the tested coupons and the final total), coupons (published coupons tested in each store cart).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cart",
+        "coupons"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product and cart: product link (netshoes.com.br/p/..., zattini.com.br/p/..., centauro.com.br/...html). Comma-separate several (max 5; cart max 30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "chuteira mizuno"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://static.netshoes.com.br/produtos/chuteira-campo-mizuno-morelia-classic-unissex/14/2FU-8377-114/2FU-8377-114_vitrine.jpg"
+     },
+     {
+      "name": "stores",
+      "in": "query",
+      "required": false,
+      "description": "search, image and coupons: only these stores (netshoes, zattini, centauro; comma-separated). Default: all three.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "netshoes,centauro"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search and image: products per store (1-100, default 20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: imageUrl (string), maxResults (integer), mode (string: auto|search|image|product|cart|coupons), queries (array), stores (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "store": "netshoes",
+           "title": "Chuteira Campo Mizuno Morelia Classic Unissex",
+           "url": "https://www.netshoes.com.br/p/chuteira-campo-mizuno-morelia-classic-unissex-2FU-8377-114",
+           "price": 329.99,
+           "pixPrice": 313.49,
+           "seller": "Netshoes",
+           "available": true,
+           "sizes": [
+            {
+             "sku": "2FU-8377-114-40",
+             "size": {
+              "label": "40"
+             },
+             "available": true,
+             "price": 329.99,
+             "pixPrice": 313.49
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "netshoes_post",
+    "summary": "Netshoes, Zattini & Centauro Prices, Tested Coupons & Cart Saver (JSON body)",
+    "description": "Netshoes, Zattini and Centauro without login: keyword or photo search across the three stores, product pages with the card and Pix price, sizes in stock and seller, the published coupons tested live in each store cart with the real total after the coupon, and a cart saver that compares buying everything in one store or splitting, with the Centauro shared cart link. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for product links: card and Pix price, sizes, seller), cart (several product links: every store plan with the tested coupons and the final total), coupons (published coupons tested in each store cart).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cart",
+           "coupons"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product and cart: product link (netshoes.com.br/p/..., zattini.com.br/p/..., centauro.com.br/...html). Comma-separate several (max 5; cart max 30).",
+          "example": "chuteira mizuno"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://static.netshoes.com.br/produtos/chuteira-campo-mizuno-morelia-classic-unissex/14/2FU-8377-114/2FU-8377-114_vitrine.jpg"
+         },
+         "stores": {
+          "type": "string",
+          "description": "search, image and coupons: only these stores (netshoes, zattini, centauro; comma-separated). Default: all three.",
+          "example": "netshoes,centauro"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search and image: products per store (1-100, default 20).",
+          "example": 20
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "imageUrl": {
+            "type": "string"
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "image",
+             "product",
+             "cart",
+             "coupons"
+            ]
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "stores": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "chuteira mizuno",
+         "image": "https://static.netshoes.com.br/produtos/chuteira-campo-mizuno-morelia-classic-unissex/14/2FU-8377-114/2FU-8377-114_vitrine.jpg",
+         "stores": "netshoes,centauro",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "product",
+           "store": "netshoes",
+           "title": "Chuteira Campo Mizuno Morelia Classic Unissex",
+           "url": "https://www.netshoes.com.br/p/chuteira-campo-mizuno-morelia-classic-unissex-2FU-8377-114",
+           "price": 329.99,
+           "pixPrice": 313.49,
+           "seller": "Netshoes",
+           "available": true,
+           "sizes": [
+            {
+             "sku": "2FU-8377-114-40",
+             "size": {
+              "label": "40"
+             },
+             "available": true,
+             "price": 329.99,
+             "pixPrice": 313.49
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

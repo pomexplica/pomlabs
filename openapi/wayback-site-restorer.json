@@ -1,0 +1,257 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Wayback Site Restorer (dead website to static ZIP)",
+  "version": "1.0.0",
+  "description": "Rebuild a dead or lost website from the Internet Archive as a static ZIP with every page, image, stylesheet, script and font the archive saved. Links are rewritten to work offline, the archive toolbar is removed and pages injected by later domain hijackers are dropped. One domain per call.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/wayback-site-restorer": {
+   "get": {
+    "operationId": "wayback_site_restorer",
+    "summary": "Wayback Site Restorer (dead website to static ZIP)",
+    "description": "Rebuild a dead or lost website from the Internet Archive as a static ZIP with every page, image, stylesheet, script and font the archive saved. Links are rewritten to work offline, the archive toolbar is removed and pages injected by later domain hijackers are dropped. One domain per call.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Dead or lost website: a domain or a full URL (www is ignored).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "example.com"
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Newest capture date to use, YYYYMMDD or YYYY, to skip the parked or hijacked years after the site died. Empty means the newest capture.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2012"
+     },
+     {
+      "name": "max_urls",
+      "in": "query",
+      "required": false,
+      "description": "Cap of archived URLs downloaded per site (pages first, then assets); the result says how many were left out. Default 60; big sites need minutes and may time out, so start small.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 40
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: domains (array), maxUrlsPerSite (integer), snapshotUntil (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "example.com",
+           "status": "ok",
+           "zipUrl": "https://api.apify.com/v2/key-value-stores/abc123/records/example.com.zip",
+           "zipBytes": 84213,
+           "pages": 40,
+           "files": 41,
+           "urlsInArchive": 16449,
+           "urlsRestored": 40,
+           "urlsTruncated": 16409,
+           "failedDownloads": 0,
+           "spamPagesRemoved": 0,
+           "seconds": 52
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "wayback_site_restorer_post",
+    "summary": "Wayback Site Restorer (dead website to static ZIP) (JSON body)",
+    "description": "Rebuild a dead or lost website from the Internet Archive as a static ZIP with every page, image, stylesheet, script and font the archive saved. Links are rewritten to work offline, the archive toolbar is removed and pages injected by later domain hijackers are dropped. One domain per call. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Dead or lost website: a domain or a full URL (www is ignored).",
+          "example": "example.com"
+         },
+         "until": {
+          "type": "string",
+          "description": "Newest capture date to use, YYYYMMDD or YYYY, to skip the parked or hijacked years after the site died. Empty means the newest capture.",
+          "example": "2012"
+         },
+         "max_urls": {
+          "type": "integer",
+          "description": "Cap of archived URLs downloaded per site (pages first, then assets); the result says how many were left out. Default 60; big sites need minutes and may time out, so start small.",
+          "example": 40
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "domains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxUrlsPerSite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+           },
+           "snapshotUntil": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "domain": "example.com",
+         "until": "2012",
+         "max_urls": 40
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "domain": "example.com",
+           "status": "ok",
+           "zipUrl": "https://api.apify.com/v2/key-value-stores/abc123/records/example.com.zip",
+           "zipBytes": 84213,
+           "pages": 40,
+           "files": 41,
+           "urlsInArchive": 16449,
+           "urlsRestored": 40,
+           "urlsTruncated": 16409,
+           "failedDownloads": 0,
+           "spamPagesRemoved": 0,
+           "seconds": 52
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

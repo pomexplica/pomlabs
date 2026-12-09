@@ -1,0 +1,2675 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Company Lists by Filter (CNPJ Registry)",
+  "version": "1.0.0",
+  "description": "Lists of companies from the federal CNPJ registry by state, city, activity code, size, legal nature, capital, opening date, district, postal code, phone area code or name words: registry data, address, phones, e-mails, partners on request. Also new companies of the week with accountant e-mails removed, a partner search and the branches of a company.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/cnpj-companies": {
+   "get": {
+    "operationId": "cnpj_companies",
+    "summary": "Company Lists by Filter (CNPJ Registry)",
+    "description": "Lists of companies from the federal CNPJ registry by state, city, activity code, size, legal nature, capital, opening date, district, postal code, phone area code or name words: registry data, address, phones, e-mails, partners on request. Also new companies of the week with accountant e-mails removed, a partner search and the branches of a company.",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default): list by filter. recent: companies opened in the last days, newest first, from the daily sequence. partner: companies of a partner (partner_name or partner_document). branches: all branches of the companies in cnpj.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "recent",
+        "partner",
+        "branches"
+       ]
+      }
+     },
+     {
+      "name": "states",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter state codes, comma-separated (SP, RJ...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "RJ"
+     },
+     {
+      "name": "cities",
+      "in": "query",
+      "required": false,
+      "description": "City names ('Campinas/SP' to be exact) or 7-digit IBGE codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cnaes",
+      "in": "query",
+      "required": false,
+      "description": "Activity codes: 7 digits for an exact code or a 2-6 digit prefix for the whole group (5611 = restaurants). Comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "5611201"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "active (default), closed, suspended, unfit, null or all. Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sizes",
+      "in": "query",
+      "required": false,
+      "description": "micro, small, other or unknown. Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "legal_nature",
+      "in": "query",
+      "required": false,
+      "description": "Legal nature codes like 2062 (Ltda) or 2135 (sole proprietor). Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "opened_last_days",
+      "in": "query",
+      "required": false,
+      "description": "Companies opened in the last N days.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "opened_from",
+      "in": "query",
+      "required": false,
+      "description": "Opened on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "opened_to",
+      "in": "query",
+      "required": false,
+      "description": "Opened on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "capital_min",
+      "in": "query",
+      "required": false,
+      "description": "Minimum share capital in BRL.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "capital_max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum share capital in BRL.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "headquarters_only",
+      "in": "query",
+      "required": false,
+      "description": "Skip branches.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "with_email",
+      "in": "query",
+      "required": false,
+      "description": "Only companies with an e-mail on file.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "with_phone",
+      "in": "query",
+      "required": false,
+      "description": "Only companies with a phone number.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mobile_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies whose phone is a mobile number.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "landline_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies whose phone is a landline.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude_accountant_emails",
+      "in": "query",
+      "required": false,
+      "description": "Drop companies whose e-mail belongs to an accounting firm or an incorporation service (about 7% of new companies).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "neighborhoods",
+      "in": "query",
+      "required": false,
+      "description": "District names, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "zip_codes",
+      "in": "query",
+      "required": false,
+      "description": "8-digit postal codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area_codes",
+      "in": "query",
+      "required": false,
+      "description": "Two-digit phone area codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "name_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Words in the company or trade name, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_mei",
+      "in": "query",
+      "required": false,
+      "description": "Only micro-entrepreneurs (MEI).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude_mei",
+      "in": "query",
+      "required": false,
+      "description": "Skip micro-entrepreneurs (MEI).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "simples_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies in the Simples regime.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "match_secondary_cnaes",
+      "in": "query",
+      "required": false,
+      "description": "Also match companies that list the code as a secondary activity.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cnpj",
+      "in": "query",
+      "required": false,
+      "description": "branches mode: CNPJs (or their 8-digit base) whose branches you want. Comma-separate several.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "partner_name",
+      "in": "query",
+      "required": false,
+      "description": "partner mode: exact partner name as in the registry.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "partner_document",
+      "in": "query",
+      "required": false,
+      "description": "partner mode: CNPJ of a legal-entity partner (CPFs are masked by the registry).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include_partners",
+      "in": "query",
+      "required": false,
+      "description": "Add the partner list to each company (search mode).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Companies returned (default 25; above 1,000 use several calls with different filters).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "max_lookups",
+      "in": "query",
+      "required": false,
+      "description": "recent mode: safety limit on how many sequence numbers are checked.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: areaCodes (array), capitalMax (number), capitalMin (number), cities (array), cnaes (array), cnpjs (array), contractsMonths (integer), excludeAccountantEmails (boolean), excludeMei (boolean), groupBy (string: cnae|uf|municipio|bairro|mes_abertura|situacao|ddd), headquartersOnly (boolean), includeContracts (boolean), includePartners (boolean), landlineOnly (boolean), legalNature (array), matchSecondaryCnaes (boolean), maxItems (integer), maxLookups (integer), mobileOnly (boolean), mode (string: search|lookup|partner|branches|dossier|stats|monitor|recent), monitorKey (string), nameKeywords (array), neighborhoods (array), onlyMei (boolean), onlyNew (boolean), openedFrom (string), openedLastDays (integer), openedTo (string), partnerDocument (string), partnerName (string), secondsBetweenCalls (number), simplesOnly (boolean), sizes (array), states (array), status (array), withEmail (boolean), withPhone (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE COMERCIO LTDA",
+           "nome_fantasia": "Example",
+           "situacao": "ATIVA",
+           "data_abertura": "2026-11-20",
+           "cnae_principal": "5611201",
+           "municipio": "RIO DE JANEIRO",
+           "uf": "RJ",
+           "porte": "MICRO EMPRESA",
+           "capital_social": 5000,
+           "email": "contato@example.com.br",
+           "telefones": [
+            "(21) 99999-0000"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "cnpj_companies_post",
+    "summary": "Company Lists by Filter (CNPJ Registry) (JSON body)",
+    "description": "Lists of companies from the federal CNPJ registry by state, city, activity code, size, legal nature, capital, opening date, district, postal code, phone area code or name words: registry data, address, phones, e-mails, partners on request. Also new companies of the week with accountant e-mails removed, a partner search and the branches of a company. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default): list by filter. recent: companies opened in the last days, newest first, from the daily sequence. partner: companies of a partner (partner_name or partner_document). branches: all branches of the companies in cnpj.",
+          "enum": [
+           "search",
+           "recent",
+           "partner",
+           "branches"
+          ]
+         },
+         "states": {
+          "type": "string",
+          "description": "Two-letter state codes, comma-separated (SP, RJ...).",
+          "example": "RJ"
+         },
+         "cities": {
+          "type": "string",
+          "description": "City names ('Campinas/SP' to be exact) or 7-digit IBGE codes, comma-separated."
+         },
+         "cnaes": {
+          "type": "string",
+          "description": "Activity codes: 7 digits for an exact code or a 2-6 digit prefix for the whole group (5611 = restaurants). Comma-separated.",
+          "example": "5611201"
+         },
+         "status": {
+          "type": "string",
+          "description": "active (default), closed, suspended, unfit, null or all. Comma-separated."
+         },
+         "sizes": {
+          "type": "string",
+          "description": "micro, small, other or unknown. Comma-separated."
+         },
+         "legal_nature": {
+          "type": "string",
+          "description": "Legal nature codes like 2062 (Ltda) or 2135 (sole proprietor). Comma-separated."
+         },
+         "opened_last_days": {
+          "type": "integer",
+          "description": "Companies opened in the last N days.",
+          "example": 30
+         },
+         "opened_from": {
+          "type": "string",
+          "description": "Opened on or after this date (YYYY-MM-DD)."
+         },
+         "opened_to": {
+          "type": "string",
+          "description": "Opened on or before this date (YYYY-MM-DD)."
+         },
+         "capital_min": {
+          "type": "number",
+          "description": "Minimum share capital in BRL."
+         },
+         "capital_max": {
+          "type": "number",
+          "description": "Maximum share capital in BRL."
+         },
+         "headquarters_only": {
+          "type": "boolean",
+          "description": "Skip branches."
+         },
+         "with_email": {
+          "type": "boolean",
+          "description": "Only companies with an e-mail on file."
+         },
+         "with_phone": {
+          "type": "boolean",
+          "description": "Only companies with a phone number."
+         },
+         "mobile_only": {
+          "type": "boolean",
+          "description": "Only companies whose phone is a mobile number."
+         },
+         "landline_only": {
+          "type": "boolean",
+          "description": "Only companies whose phone is a landline."
+         },
+         "exclude_accountant_emails": {
+          "type": "boolean",
+          "description": "Drop companies whose e-mail belongs to an accounting firm or an incorporation service (about 7% of new companies)."
+         },
+         "neighborhoods": {
+          "type": "string",
+          "description": "District names, comma-separated."
+         },
+         "zip_codes": {
+          "type": "string",
+          "description": "8-digit postal codes, comma-separated."
+         },
+         "area_codes": {
+          "type": "string",
+          "description": "Two-digit phone area codes, comma-separated."
+         },
+         "name_keywords": {
+          "type": "string",
+          "description": "Words in the company or trade name, comma-separated."
+         },
+         "only_mei": {
+          "type": "boolean",
+          "description": "Only micro-entrepreneurs (MEI)."
+         },
+         "exclude_mei": {
+          "type": "boolean",
+          "description": "Skip micro-entrepreneurs (MEI)."
+         },
+         "simples_only": {
+          "type": "boolean",
+          "description": "Only companies in the Simples regime."
+         },
+         "match_secondary_cnaes": {
+          "type": "boolean",
+          "description": "Also match companies that list the code as a secondary activity."
+         },
+         "cnpj": {
+          "type": "string",
+          "description": "branches mode: CNPJs (or their 8-digit base) whose branches you want. Comma-separate several."
+         },
+         "partner_name": {
+          "type": "string",
+          "description": "partner mode: exact partner name as in the registry."
+         },
+         "partner_document": {
+          "type": "string",
+          "description": "partner mode: CNPJ of a legal-entity partner (CPFs are masked by the registry)."
+         },
+         "include_partners": {
+          "type": "boolean",
+          "description": "Add the partner list to each company (search mode)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Companies returned (default 25; above 1,000 use several calls with different filters).",
+          "example": 5
+         },
+         "max_lookups": {
+          "type": "integer",
+          "description": "recent mode: safety limit on how many sequence numbers are checked."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "areaCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "capitalMax": {
+            "type": "number"
+           },
+           "capitalMin": {
+            "type": "number"
+           },
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnaes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractsMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "excludeAccountantEmails": {
+            "type": "boolean"
+           },
+           "excludeMei": {
+            "type": "boolean"
+           },
+           "groupBy": {
+            "type": "string",
+            "enum": [
+             "cnae",
+             "uf",
+             "municipio",
+             "bairro",
+             "mes_abertura",
+             "situacao",
+             "ddd"
+            ]
+           },
+           "headquartersOnly": {
+            "type": "boolean"
+           },
+           "includeContracts": {
+            "type": "boolean"
+           },
+           "includePartners": {
+            "type": "boolean"
+           },
+           "landlineOnly": {
+            "type": "boolean"
+           },
+           "legalNature": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "matchSecondaryCnaes": {
+            "type": "boolean"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxLookups": {
+            "type": "integer"
+           },
+           "mobileOnly": {
+            "type": "boolean"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "lookup",
+             "partner",
+             "branches",
+             "dossier",
+             "stats",
+             "monitor",
+             "recent"
+            ]
+           },
+           "monitorKey": {
+            "type": "string"
+           },
+           "nameKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "neighborhoods": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyMei": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "openedFrom": {
+            "type": "string"
+           },
+           "openedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "openedTo": {
+            "type": "string"
+           },
+           "partnerDocument": {
+            "type": "string"
+           },
+           "partnerName": {
+            "type": "string"
+           },
+           "secondsBetweenCalls": {
+            "type": "number",
+            "minimum": 0.3
+           },
+           "simplesOnly": {
+            "type": "boolean"
+           },
+           "sizes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "states": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "status": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withEmail": {
+            "type": "boolean"
+           },
+           "withPhone": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "states": "RJ",
+         "cnaes": "5611201",
+         "opened_last_days": 30,
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE COMERCIO LTDA",
+           "nome_fantasia": "Example",
+           "situacao": "ATIVA",
+           "data_abertura": "2026-11-20",
+           "cnae_principal": "5611201",
+           "municipio": "RIO DE JANEIRO",
+           "uf": "RJ",
+           "porte": "MICRO EMPRESA",
+           "capital_social": 5000,
+           "email": "contato@example.com.br",
+           "telefones": [
+            "(21) 99999-0000"
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/cnpj-lookup": {
+   "get": {
+    "operationId": "cnpj_lookup",
+    "summary": "CNPJ Bulk Lookup (alphanumeric too)",
+    "description": "Look up CNPJ company numbers in bulk, numeric or the new alphanumeric CNPJ: legal and trade name, status, opening date, activity, address, phones, e-mails, capital, size and partners. Unknown numbers are free.",
+    "parameters": [
+     {
+      "name": "cnpj",
+      "in": "query",
+      "required": true,
+      "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "00000000000191"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Most CNPJs looked up in the call (default 100).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_lookups",
+      "in": "query",
+      "required": false,
+      "description": "recent mode: safety limit on how many sequence numbers are checked.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: areaCodes (array), capitalMax (number), capitalMin (number), cities (array), cnaes (array), cnpjs (array), contractsMonths (integer), excludeAccountantEmails (boolean), excludeMei (boolean), groupBy (string: cnae|uf|municipio|bairro|mes_abertura|situacao|ddd), headquartersOnly (boolean), includeContracts (boolean), includePartners (boolean), landlineOnly (boolean), legalNature (array), matchSecondaryCnaes (boolean), maxItems (integer), maxLookups (integer), mobileOnly (boolean), mode (string: search|lookup|partner|branches|dossier|stats|monitor|recent), monitorKey (string), nameKeywords (array), neighborhoods (array), onlyMei (boolean), onlyNew (boolean), openedFrom (string), openedLastDays (integer), openedTo (string), partnerDocument (string), partnerName (string), secondsBetweenCalls (number), simplesOnly (boolean), sizes (array), states (array), status (array), withEmail (boolean), withPhone (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE TRADING LTDA",
+           "situacao": "ATIVA",
+           "data_abertura": "1966-08-01",
+           "uf": "DF",
+           "porte": "DEMAIS"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "cnpj_lookup_post",
+    "summary": "CNPJ Bulk Lookup (alphanumeric too) (JSON body)",
+    "description": "Look up CNPJ company numbers in bulk, numeric or the new alphanumeric CNPJ: legal and trade name, status, opening date, activity, address, phones, e-mails, capital, size and partners. Unknown numbers are free. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "cnpj"
+        ],
+        "properties": {
+         "cnpj": {
+          "type": "string",
+          "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+          "example": "00000000000191"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Most CNPJs looked up in the call (default 100)."
+         },
+         "max_lookups": {
+          "type": "integer",
+          "description": "recent mode: safety limit on how many sequence numbers are checked."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "areaCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "capitalMax": {
+            "type": "number"
+           },
+           "capitalMin": {
+            "type": "number"
+           },
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnaes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractsMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "excludeAccountantEmails": {
+            "type": "boolean"
+           },
+           "excludeMei": {
+            "type": "boolean"
+           },
+           "groupBy": {
+            "type": "string",
+            "enum": [
+             "cnae",
+             "uf",
+             "municipio",
+             "bairro",
+             "mes_abertura",
+             "situacao",
+             "ddd"
+            ]
+           },
+           "headquartersOnly": {
+            "type": "boolean"
+           },
+           "includeContracts": {
+            "type": "boolean"
+           },
+           "includePartners": {
+            "type": "boolean"
+           },
+           "landlineOnly": {
+            "type": "boolean"
+           },
+           "legalNature": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "matchSecondaryCnaes": {
+            "type": "boolean"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxLookups": {
+            "type": "integer"
+           },
+           "mobileOnly": {
+            "type": "boolean"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "lookup",
+             "partner",
+             "branches",
+             "dossier",
+             "stats",
+             "monitor",
+             "recent"
+            ]
+           },
+           "monitorKey": {
+            "type": "string"
+           },
+           "nameKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "neighborhoods": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyMei": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "openedFrom": {
+            "type": "string"
+           },
+           "openedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "openedTo": {
+            "type": "string"
+           },
+           "partnerDocument": {
+            "type": "string"
+           },
+           "partnerName": {
+            "type": "string"
+           },
+           "secondsBetweenCalls": {
+            "type": "number",
+            "minimum": 0.3
+           },
+           "simplesOnly": {
+            "type": "boolean"
+           },
+           "sizes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "states": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "status": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withEmail": {
+            "type": "boolean"
+           },
+           "withPhone": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "cnpj": "00000000000191"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE TRADING LTDA",
+           "situacao": "ATIVA",
+           "data_abertura": "1966-08-01",
+           "uf": "DF",
+           "porte": "DEMAIS"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/cnpj-dossier": {
+   "get": {
+    "operationId": "cnpj_dossier",
+    "summary": "Company Risk Dossier (CNPJ)",
+    "description": "Risk file of a company by CNPJ: federal sanctions lists (CEIS, CNEP), government contracts (PNCP), tax debt to the Union (PGFN), registry status and a risk score with the reasons. One row per CNPJ.",
+    "parameters": [
+     {
+      "name": "cnpj",
+      "in": "query",
+      "required": true,
+      "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "00000000000191"
+     },
+     {
+      "name": "contracts",
+      "in": "query",
+      "required": false,
+      "description": "Include government contracts (default true; the slowest part).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "contracts_months",
+      "in": "query",
+      "required": false,
+      "description": "Months of contracts to look back (default 24).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Most CNPJs returned (default all you sent, up to 3 per call).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_lookups",
+      "in": "query",
+      "required": false,
+      "description": "recent mode: safety limit on how many sequence numbers are checked.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: areaCodes (array), capitalMax (number), capitalMin (number), cities (array), cnaes (array), cnpjs (array), contractsMonths (integer), excludeAccountantEmails (boolean), excludeMei (boolean), groupBy (string: cnae|uf|municipio|bairro|mes_abertura|situacao|ddd), headquartersOnly (boolean), includeContracts (boolean), includePartners (boolean), landlineOnly (boolean), legalNature (array), matchSecondaryCnaes (boolean), maxItems (integer), maxLookups (integer), mobileOnly (boolean), mode (string: search|lookup|partner|branches|dossier|stats|monitor|recent), monitorKey (string), nameKeywords (array), neighborhoods (array), onlyMei (boolean), onlyNew (boolean), openedFrom (string), openedLastDays (integer), openedTo (string), partnerDocument (string), partnerName (string), secondsBetweenCalls (number), simplesOnly (boolean), sizes (array), states (array), status (array), withEmail (boolean), withPhone (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE COMERCIO LTDA",
+           "risco": "baixo",
+           "score": 12,
+           "sancoes": [],
+           "contratos_publicos": 0,
+           "divida_ativa_uniao": false
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "cnpj_dossier_post",
+    "summary": "Company Risk Dossier (CNPJ) (JSON body)",
+    "description": "Risk file of a company by CNPJ: federal sanctions lists (CEIS, CNEP), government contracts (PNCP), tax debt to the Union (PGFN), registry status and a risk score with the reasons. One row per CNPJ. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "cnpj"
+        ],
+        "properties": {
+         "cnpj": {
+          "type": "string",
+          "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+          "example": "00000000000191"
+         },
+         "contracts": {
+          "type": "boolean",
+          "description": "Include government contracts (default true; the slowest part)."
+         },
+         "contracts_months": {
+          "type": "integer",
+          "description": "Months of contracts to look back (default 24)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Most CNPJs returned (default all you sent, up to 3 per call)."
+         },
+         "max_lookups": {
+          "type": "integer",
+          "description": "recent mode: safety limit on how many sequence numbers are checked."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "areaCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "capitalMax": {
+            "type": "number"
+           },
+           "capitalMin": {
+            "type": "number"
+           },
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnaes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractsMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "excludeAccountantEmails": {
+            "type": "boolean"
+           },
+           "excludeMei": {
+            "type": "boolean"
+           },
+           "groupBy": {
+            "type": "string",
+            "enum": [
+             "cnae",
+             "uf",
+             "municipio",
+             "bairro",
+             "mes_abertura",
+             "situacao",
+             "ddd"
+            ]
+           },
+           "headquartersOnly": {
+            "type": "boolean"
+           },
+           "includeContracts": {
+            "type": "boolean"
+           },
+           "includePartners": {
+            "type": "boolean"
+           },
+           "landlineOnly": {
+            "type": "boolean"
+           },
+           "legalNature": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "matchSecondaryCnaes": {
+            "type": "boolean"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxLookups": {
+            "type": "integer"
+           },
+           "mobileOnly": {
+            "type": "boolean"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "lookup",
+             "partner",
+             "branches",
+             "dossier",
+             "stats",
+             "monitor",
+             "recent"
+            ]
+           },
+           "monitorKey": {
+            "type": "string"
+           },
+           "nameKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "neighborhoods": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyMei": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "openedFrom": {
+            "type": "string"
+           },
+           "openedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "openedTo": {
+            "type": "string"
+           },
+           "partnerDocument": {
+            "type": "string"
+           },
+           "partnerName": {
+            "type": "string"
+           },
+           "secondsBetweenCalls": {
+            "type": "number",
+            "minimum": 0.3
+           },
+           "simplesOnly": {
+            "type": "boolean"
+           },
+           "sizes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "states": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "status": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withEmail": {
+            "type": "boolean"
+           },
+           "withPhone": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "cnpj": "00000000000191"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "razao_social": "EXAMPLE COMERCIO LTDA",
+           "risco": "baixo",
+           "score": 12,
+           "sancoes": [],
+           "contratos_publicos": 0,
+           "divida_ativa_uniao": false
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/cnpj-stats": {
+   "get": {
+    "operationId": "cnpj_stats",
+    "summary": "Company Counts by Activity, State or Month (CNPJ)",
+    "description": "Count registry companies for any filter grouped by activity code, state, city, district, opening month, status or phone area code: market size and growth rows in one call.",
+    "parameters": [
+     {
+      "name": "group_by",
+      "in": "query",
+      "required": false,
+      "description": "What to count (default cnae).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "cnae",
+        "uf",
+        "municipio",
+        "bairro",
+        "mes_abertura",
+        "situacao",
+        "ddd"
+       ]
+      },
+      "example": "uf"
+     },
+     {
+      "name": "states",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter state codes, comma-separated (SP, RJ...).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "RJ"
+     },
+     {
+      "name": "cities",
+      "in": "query",
+      "required": false,
+      "description": "City names ('Campinas/SP' to be exact) or 7-digit IBGE codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cnaes",
+      "in": "query",
+      "required": false,
+      "description": "Activity codes: 7 digits for an exact code or a 2-6 digit prefix for the whole group (5611 = restaurants). Comma-separated.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "5611201"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "active (default), closed, suspended, unfit, null or all. Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sizes",
+      "in": "query",
+      "required": false,
+      "description": "micro, small, other or unknown. Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "legal_nature",
+      "in": "query",
+      "required": false,
+      "description": "Legal nature codes like 2062 (Ltda) or 2135 (sole proprietor). Comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "opened_last_days",
+      "in": "query",
+      "required": false,
+      "description": "Companies opened in the last N days.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 30
+     },
+     {
+      "name": "opened_from",
+      "in": "query",
+      "required": false,
+      "description": "Opened on or after this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "opened_to",
+      "in": "query",
+      "required": false,
+      "description": "Opened on or before this date (YYYY-MM-DD).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "capital_min",
+      "in": "query",
+      "required": false,
+      "description": "Minimum share capital in BRL.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "capital_max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum share capital in BRL.",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "headquarters_only",
+      "in": "query",
+      "required": false,
+      "description": "Skip branches.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "with_email",
+      "in": "query",
+      "required": false,
+      "description": "Only companies with an e-mail on file.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "with_phone",
+      "in": "query",
+      "required": false,
+      "description": "Only companies with a phone number.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "mobile_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies whose phone is a mobile number.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "landline_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies whose phone is a landline.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude_accountant_emails",
+      "in": "query",
+      "required": false,
+      "description": "Drop companies whose e-mail belongs to an accounting firm or an incorporation service (about 7% of new companies).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "neighborhoods",
+      "in": "query",
+      "required": false,
+      "description": "District names, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "zip_codes",
+      "in": "query",
+      "required": false,
+      "description": "8-digit postal codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area_codes",
+      "in": "query",
+      "required": false,
+      "description": "Two-digit phone area codes, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "name_keywords",
+      "in": "query",
+      "required": false,
+      "description": "Words in the company or trade name, comma-separated.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "only_mei",
+      "in": "query",
+      "required": false,
+      "description": "Only micro-entrepreneurs (MEI).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "exclude_mei",
+      "in": "query",
+      "required": false,
+      "description": "Skip micro-entrepreneurs (MEI).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "simples_only",
+      "in": "query",
+      "required": false,
+      "description": "Only companies in the Simples regime.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "match_secondary_cnaes",
+      "in": "query",
+      "required": false,
+      "description": "Also match companies that list the code as a secondary activity.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Rows returned (default 50).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "max_lookups",
+      "in": "query",
+      "required": false,
+      "description": "recent mode: safety limit on how many sequence numbers are checked.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: areaCodes (array), capitalMax (number), capitalMin (number), cities (array), cnaes (array), cnpjs (array), contractsMonths (integer), excludeAccountantEmails (boolean), excludeMei (boolean), groupBy (string: cnae|uf|municipio|bairro|mes_abertura|situacao|ddd), headquartersOnly (boolean), includeContracts (boolean), includePartners (boolean), landlineOnly (boolean), legalNature (array), matchSecondaryCnaes (boolean), maxItems (integer), maxLookups (integer), mobileOnly (boolean), mode (string: search|lookup|partner|branches|dossier|stats|monitor|recent), monitorKey (string), nameKeywords (array), neighborhoods (array), onlyMei (boolean), onlyNew (boolean), openedFrom (string), openedLastDays (integer), openedTo (string), partnerDocument (string), partnerName (string), secondsBetweenCalls (number), simplesOnly (boolean), sizes (array), states (array), status (array), withEmail (boolean), withPhone (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "group": "SP",
+           "count": 7500000
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "cnpj_stats_post",
+    "summary": "Company Counts by Activity, State or Month (CNPJ) (JSON body)",
+    "description": "Count registry companies for any filter grouped by activity code, state, city, district, opening month, status or phone area code: market size and growth rows in one call. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "group_by": {
+          "type": "string",
+          "description": "What to count (default cnae).",
+          "enum": [
+           "cnae",
+           "uf",
+           "municipio",
+           "bairro",
+           "mes_abertura",
+           "situacao",
+           "ddd"
+          ],
+          "example": "uf"
+         },
+         "states": {
+          "type": "string",
+          "description": "Two-letter state codes, comma-separated (SP, RJ...).",
+          "example": "RJ"
+         },
+         "cities": {
+          "type": "string",
+          "description": "City names ('Campinas/SP' to be exact) or 7-digit IBGE codes, comma-separated."
+         },
+         "cnaes": {
+          "type": "string",
+          "description": "Activity codes: 7 digits for an exact code or a 2-6 digit prefix for the whole group (5611 = restaurants). Comma-separated.",
+          "example": "5611201"
+         },
+         "status": {
+          "type": "string",
+          "description": "active (default), closed, suspended, unfit, null or all. Comma-separated."
+         },
+         "sizes": {
+          "type": "string",
+          "description": "micro, small, other or unknown. Comma-separated."
+         },
+         "legal_nature": {
+          "type": "string",
+          "description": "Legal nature codes like 2062 (Ltda) or 2135 (sole proprietor). Comma-separated."
+         },
+         "opened_last_days": {
+          "type": "integer",
+          "description": "Companies opened in the last N days.",
+          "example": 30
+         },
+         "opened_from": {
+          "type": "string",
+          "description": "Opened on or after this date (YYYY-MM-DD)."
+         },
+         "opened_to": {
+          "type": "string",
+          "description": "Opened on or before this date (YYYY-MM-DD)."
+         },
+         "capital_min": {
+          "type": "number",
+          "description": "Minimum share capital in BRL."
+         },
+         "capital_max": {
+          "type": "number",
+          "description": "Maximum share capital in BRL."
+         },
+         "headquarters_only": {
+          "type": "boolean",
+          "description": "Skip branches."
+         },
+         "with_email": {
+          "type": "boolean",
+          "description": "Only companies with an e-mail on file."
+         },
+         "with_phone": {
+          "type": "boolean",
+          "description": "Only companies with a phone number."
+         },
+         "mobile_only": {
+          "type": "boolean",
+          "description": "Only companies whose phone is a mobile number."
+         },
+         "landline_only": {
+          "type": "boolean",
+          "description": "Only companies whose phone is a landline."
+         },
+         "exclude_accountant_emails": {
+          "type": "boolean",
+          "description": "Drop companies whose e-mail belongs to an accounting firm or an incorporation service (about 7% of new companies)."
+         },
+         "neighborhoods": {
+          "type": "string",
+          "description": "District names, comma-separated."
+         },
+         "zip_codes": {
+          "type": "string",
+          "description": "8-digit postal codes, comma-separated."
+         },
+         "area_codes": {
+          "type": "string",
+          "description": "Two-digit phone area codes, comma-separated."
+         },
+         "name_keywords": {
+          "type": "string",
+          "description": "Words in the company or trade name, comma-separated."
+         },
+         "only_mei": {
+          "type": "boolean",
+          "description": "Only micro-entrepreneurs (MEI)."
+         },
+         "exclude_mei": {
+          "type": "boolean",
+          "description": "Skip micro-entrepreneurs (MEI)."
+         },
+         "simples_only": {
+          "type": "boolean",
+          "description": "Only companies in the Simples regime."
+         },
+         "match_secondary_cnaes": {
+          "type": "boolean",
+          "description": "Also match companies that list the code as a secondary activity."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Rows returned (default 50).",
+          "example": 5
+         },
+         "max_lookups": {
+          "type": "integer",
+          "description": "recent mode: safety limit on how many sequence numbers are checked."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "areaCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "capitalMax": {
+            "type": "number"
+           },
+           "capitalMin": {
+            "type": "number"
+           },
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnaes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractsMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "excludeAccountantEmails": {
+            "type": "boolean"
+           },
+           "excludeMei": {
+            "type": "boolean"
+           },
+           "groupBy": {
+            "type": "string",
+            "enum": [
+             "cnae",
+             "uf",
+             "municipio",
+             "bairro",
+             "mes_abertura",
+             "situacao",
+             "ddd"
+            ]
+           },
+           "headquartersOnly": {
+            "type": "boolean"
+           },
+           "includeContracts": {
+            "type": "boolean"
+           },
+           "includePartners": {
+            "type": "boolean"
+           },
+           "landlineOnly": {
+            "type": "boolean"
+           },
+           "legalNature": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "matchSecondaryCnaes": {
+            "type": "boolean"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxLookups": {
+            "type": "integer"
+           },
+           "mobileOnly": {
+            "type": "boolean"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "lookup",
+             "partner",
+             "branches",
+             "dossier",
+             "stats",
+             "monitor",
+             "recent"
+            ]
+           },
+           "monitorKey": {
+            "type": "string"
+           },
+           "nameKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "neighborhoods": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyMei": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "openedFrom": {
+            "type": "string"
+           },
+           "openedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "openedTo": {
+            "type": "string"
+           },
+           "partnerDocument": {
+            "type": "string"
+           },
+           "partnerName": {
+            "type": "string"
+           },
+           "secondsBetweenCalls": {
+            "type": "number",
+            "minimum": 0.3
+           },
+           "simplesOnly": {
+            "type": "boolean"
+           },
+           "sizes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "states": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "status": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withEmail": {
+            "type": "boolean"
+           },
+           "withPhone": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "group_by": "uf",
+         "states": "RJ",
+         "cnaes": "5611201",
+         "opened_last_days": 30,
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "group": "SP",
+           "count": 7500000
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/cnpj-monitor": {
+   "get": {
+    "operationId": "cnpj_monitor",
+    "summary": "Company Change Monitor (CNPJ)",
+    "description": "Follow a list of CNPJ companies and get only the ones whose registry data changed since your last call (status, address, partners, capital, activity), with before and after. The first call saves the baseline and is free.",
+    "parameters": [
+     {
+      "name": "cnpj",
+      "in": "query",
+      "required": true,
+      "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "00000000000191"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Most changed rows returned (default all).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_lookups",
+      "in": "query",
+      "required": false,
+      "description": "recent mode: safety limit on how many sequence numbers are checked.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "monitor",
+      "in": "query",
+      "required": false,
+      "description": "A name for this monitor (letters, numbers, - and _; up to 60): each name keeps its own memory.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "my-clients"
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: areaCodes (array), capitalMax (number), capitalMin (number), cities (array), cnaes (array), cnpjs (array), contractsMonths (integer), excludeAccountantEmails (boolean), excludeMei (boolean), groupBy (string: cnae|uf|municipio|bairro|mes_abertura|situacao|ddd), headquartersOnly (boolean), includeContracts (boolean), includePartners (boolean), landlineOnly (boolean), legalNature (array), matchSecondaryCnaes (boolean), maxItems (integer), maxLookups (integer), mobileOnly (boolean), mode (string: search|lookup|partner|branches|dossier|stats|monitor|recent), monitorKey (string), nameKeywords (array), neighborhoods (array), onlyMei (boolean), onlyNew (boolean), openedFrom (string), openedLastDays (integer), openedTo (string), partnerDocument (string), partnerName (string), secondsBetweenCalls (number), simplesOnly (boolean), sizes (array), states (array), status (array), withEmail (boolean), withPhone (boolean), zipCodes (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "changed": [
+            "situacao"
+           ],
+           "before": {
+            "situacao": "ATIVA"
+           },
+           "after": {
+            "situacao": "SUSPENSA"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "cnpj_monitor_post",
+    "summary": "Company Change Monitor (CNPJ) (JSON body)",
+    "description": "Follow a list of CNPJ companies and get only the ones whose registry data changed since your last call (status, address, partners, capital, activity), with before and after. The first call saves the baseline and is free. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "cnpj"
+        ],
+        "properties": {
+         "cnpj": {
+          "type": "string",
+          "description": "CNPJs, with or without dots; letters are accepted (the alphanumeric CNPJ). Comma-separate several.",
+          "example": "00000000000191"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Most changed rows returned (default all)."
+         },
+         "max_lookups": {
+          "type": "integer",
+          "description": "recent mode: safety limit on how many sequence numbers are checked."
+         },
+         "monitor": {
+          "type": "string",
+          "description": "A name for this monitor (letters, numbers, - and _; up to 60): each name keeps its own memory.",
+          "example": "my-clients"
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "areaCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "capitalMax": {
+            "type": "number"
+           },
+           "capitalMin": {
+            "type": "number"
+           },
+           "cities": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnaes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "contractsMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+           },
+           "excludeAccountantEmails": {
+            "type": "boolean"
+           },
+           "excludeMei": {
+            "type": "boolean"
+           },
+           "groupBy": {
+            "type": "string",
+            "enum": [
+             "cnae",
+             "uf",
+             "municipio",
+             "bairro",
+             "mes_abertura",
+             "situacao",
+             "ddd"
+            ]
+           },
+           "headquartersOnly": {
+            "type": "boolean"
+           },
+           "includeContracts": {
+            "type": "boolean"
+           },
+           "includePartners": {
+            "type": "boolean"
+           },
+           "landlineOnly": {
+            "type": "boolean"
+           },
+           "legalNature": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "matchSecondaryCnaes": {
+            "type": "boolean"
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxLookups": {
+            "type": "integer"
+           },
+           "mobileOnly": {
+            "type": "boolean"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "search",
+             "lookup",
+             "partner",
+             "branches",
+             "dossier",
+             "stats",
+             "monitor",
+             "recent"
+            ]
+           },
+           "monitorKey": {
+            "type": "string"
+           },
+           "nameKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "neighborhoods": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "onlyMei": {
+            "type": "boolean"
+           },
+           "onlyNew": {
+            "type": "boolean"
+           },
+           "openedFrom": {
+            "type": "string"
+           },
+           "openedLastDays": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "openedTo": {
+            "type": "string"
+           },
+           "partnerDocument": {
+            "type": "string"
+           },
+           "partnerName": {
+            "type": "string"
+           },
+           "secondsBetweenCalls": {
+            "type": "number",
+            "minimum": 0.3
+           },
+           "simplesOnly": {
+            "type": "boolean"
+           },
+           "sizes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "states": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "status": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withEmail": {
+            "type": "boolean"
+           },
+           "withPhone": {
+            "type": "boolean"
+           },
+           "zipCodes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "cnpj": "00000000000191",
+         "monitor": "my-clients"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "cnpj": "00.000.000/0001-91",
+           "changed": [
+            "situacao"
+           ],
+           "before": {
+            "situacao": "ATIVA"
+           },
+           "after": {
+            "situacao": "SUSPENSA"
+           }
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

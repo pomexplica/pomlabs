@@ -1,0 +1,4486 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Reclame Aqui Complaints, Company Reputation & AI Analysis",
+  "version": "1.0.0",
+  "description": "Everything public on Reclame Aqui, Brazil's biggest complaint site, without login: complaints with the full text and the reply thread, the company reputation in all 5 periods with seal history, ranking position and page views, site-wide complaint search, company search by name or CNPJ, segment rankings, betting companies' status, the same company on Consumidor.gov.br, old complaints, competitors, coupons, products named in complaints and an AI theme analysis. Consumer name and e-mail come masked by the site.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/reclame-aqui": {
+   "get": {
+    "operationId": "reclame_aqui",
+    "summary": "Reclame Aqui Complaints, Company Reputation & AI Analysis",
+    "description": "Everything public on Reclame Aqui, Brazil's biggest complaint site, without login: complaints with the full text and the reply thread, the company reputation in all 5 periods with seal history, ranking position and page views, site-wide complaint search, company search by name or CNPJ, segment rankings, betting companies' status, the same company on Consumidor.gov.br, old complaints, competitors, coupons, products named in complaints and an AI theme analysis. Consumer name and e-mail come masked by the site. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "complaints (default, with the reply thread), summary (list only, cheaper), company, search, ranking, company_search, insights (AI), products, bets, coupons, segments, most_accessed or old_complaints.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "complaints",
+        "summary",
+        "company",
+        "search",
+        "ranking",
+        "company_search",
+        "insights",
+        "products",
+        "bets",
+        "coupons",
+        "segments",
+        "most_accessed",
+        "old_complaints",
+        "history"
+       ]
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "unanswered",
+        "answered",
+        "evaluated",
+        "solved",
+        "unsolved",
+        "replica",
+        "compliment"
+       ]
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or before this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints of the company that match this word (pix, estorno).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_include",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: keep complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_exclude",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: drop complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "description": "Consumer state (SP, RJ...). company_search: the company's state.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Category as on the company page (Cartões de Crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "problem",
+      "in": "query",
+      "required": false,
+      "description": "Problem (Cobrança indevida).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "description": "Product (Cartão de crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "score",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints the consumer scored with this grade (0-10).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "replies",
+      "in": "query",
+      "required": false,
+      "description": "complaints: open each complaint for the reply thread and final evaluation (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "profile",
+      "in": "query",
+      "required": false,
+      "description": "Add the company reputation row (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "competitors",
+      "in": "query",
+      "required": false,
+      "description": "company: add the competitors Reclame Aqui lists (2 by default; max_competitors for up to 5).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "max_competitors",
+      "in": "query",
+      "required": false,
+      "description": "company with competitors=true: how many competitors (1-5, default 2).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 4
+     },
+     {
+      "name": "consumidor_gov",
+      "in": "query",
+      "required": false,
+      "description": "company: add the same company on Consumidor.gov.br (last month of the government's open data).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "contacts",
+      "in": "query",
+      "required": false,
+      "description": "company: e-mails, phones and social profiles from the company's website.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "segment",
+      "in": "query",
+      "required": false,
+      "description": "ranking: main/secondary segment (bancos-e-financeiras/bancos-tradicionais-e-digitais); see mode segments.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ranking",
+      "in": "query",
+      "required": false,
+      "description": "ranking: best (default), worst or both.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "best",
+        "worst",
+        "both"
+       ]
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "products: also extract the products and offers named with AI.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI analysis (default English).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "English",
+        "Portuguese",
+        "Spanish"
+       ]
+      }
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "required": false,
+      "description": "old_complaints: only this year (2016).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "url",
+      "in": "query",
+      "required": false,
+      "description": "complaint_link: Reclame Aqui complaint links, comma-separated (up to 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "number",
+      "in": "query",
+      "required": false,
+      "description": "complaint_number: old complaint numbers (2013-2018), comma-separated (up to 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "store",
+      "in": "query",
+      "required": false,
+      "description": "coupons: only the coupons of these companies (Reclame Aqui slug or name), comma-separated; empty = all.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "bright_data_token",
+      "in": "query",
+      "required": false,
+      "description": "Accepted and not used: the robot reads Reclame Aqui without a Web Unlocker.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "telegram_chat",
+      "in": "query",
+      "required": false,
+      "description": "Telegram chat id or @channel that receives the alerts of this call (with telegram_token).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "telegram_token",
+      "in": "query",
+      "required": false,
+      "description": "Token of your Telegram bot that sends the alerts (send it in a POST body).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: addCompanyReputation (boolean), additionalInfo (string), aiInsights (boolean), aiLanguage (string: Portuguese|English|Spanish), aiSpeed (string: best|fast), category (string), cnpjs (array), compact (boolean), companies (array), companyCity (string), companyNames (array), companySearch (array), companyState (string), complimentOnly (boolean), consumidorGovAliases (object), dateFrom (string), dateTo (string), descriptionFormat (string: all|text|html|markdown), descriptionMaxLength (integer), detectUpdates (boolean), emitExpired (boolean), emitUnchanged (boolean), enrichEmails (boolean), excludeEmptyFields (boolean), excludeKeywords (array), expiringSoon (boolean), extractContacts (boolean), failOnNoResults (boolean), flatten (boolean), includeCompanyPage (boolean), includeCompanyProfile (boolean), includeCompetitors (boolean), includeConsumidorGov (boolean), includeCoupons (boolean), includeInteractions (boolean), includeKeywords (array), includeOldComplaints (boolean), incrementalMode (boolean), legacyIds (array), maxCompanies (integer), maxCompaniesPerRanking (integer), maxCompaniesPerSearch (integer), maxCompetitors (integer), maxComplaintsPerCompany (integer), maxItems (integer), maxOldComplaints (integer), maxProducts (integer), mcpIssueTeam (string), minDelayMs (integer), minScore (number), mode (string: complaints|summary|company|companies|search|ranking|company-search|insights), notificationLimit (integer), notifyOnlyChanges (boolean), notifyOnlyNew (boolean), oldComplaintsQuery (string), oldComplaintsYears (array), problem (string), product (string), productNames (array), rankingSegments (array), rankingType (string: best|worst|both), reviewInsights (boolean), scoreFilter (integer), scrapeComplaints (boolean), searchQueries (array), searchTerm (string), solvedOnly (boolean), splitLargeQueries (boolean), startUrls (array), stateKey (string), statusFilter (array), userState (array), withReplyOnly (boolean)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_post",
+    "summary": "Reclame Aqui Complaints, Company Reputation & AI Analysis (JSON body)",
+    "description": "Everything public on Reclame Aqui, Brazil's biggest complaint site, without login: complaints with the full text and the reply thread, the company reputation in all 5 periods with seal history, ranking position and page views, site-wide complaint search, company search by name or CNPJ, segment rankings, betting companies' status, the same company on Consumidor.gov.br, old complaints, competitors, coupons, products named in complaints and an AI theme analysis. Consumer name and e-mail come masked by the site. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "complaints (default, with the reply thread), summary (list only, cheaper), company, search, ranking, company_search, insights (AI), products, bets, coupons, segments, most_accessed or old_complaints.",
+          "enum": [
+           "complaints",
+           "summary",
+           "company",
+           "search",
+           "ranking",
+           "company_search",
+           "insights",
+           "products",
+           "bets",
+           "coupons",
+           "segments",
+           "most_accessed",
+           "old_complaints",
+           "history"
+          ]
+         },
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "query": {
+          "type": "string",
+          "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 10
+         },
+         "status": {
+          "type": "string",
+          "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+          "enum": [
+           "all",
+           "unanswered",
+           "answered",
+           "evaluated",
+           "solved",
+           "unsolved",
+           "replica",
+           "compliment"
+          ]
+         },
+         "since": {
+          "type": "string",
+          "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days."
+         },
+         "until": {
+          "type": "string",
+          "description": "Only complaints created on or before this date, YYYY-MM-DD."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only complaints of the company that match this word (pix, estorno)."
+         },
+         "must_include": {
+          "type": "string",
+          "description": "Comma-separated words: keep complaints that mention any of them."
+         },
+         "must_exclude": {
+          "type": "string",
+          "description": "Comma-separated words: drop complaints that mention any of them."
+         },
+         "state": {
+          "type": "string",
+          "description": "Consumer state (SP, RJ...). company_search: the company's state."
+         },
+         "category": {
+          "type": "string",
+          "description": "Category as on the company page (Cartões de Crédito)."
+         },
+         "problem": {
+          "type": "string",
+          "description": "Problem (Cobrança indevida)."
+         },
+         "product": {
+          "type": "string",
+          "description": "Product (Cartão de crédito)."
+         },
+         "score": {
+          "type": "integer",
+          "description": "Only complaints the consumer scored with this grade (0-10)."
+         },
+         "replies": {
+          "type": "boolean",
+          "description": "complaints: open each complaint for the reply thread and final evaluation (default true)."
+         },
+         "profile": {
+          "type": "boolean",
+          "description": "Add the company reputation row (default true)."
+         },
+         "competitors": {
+          "type": "boolean",
+          "description": "company: add the competitors Reclame Aqui lists (2 by default; max_competitors for up to 5)."
+         },
+         "max_competitors": {
+          "type": "integer",
+          "description": "company with competitors=true: how many competitors (1-5, default 2).",
+          "example": 4
+         },
+         "consumidor_gov": {
+          "type": "boolean",
+          "description": "company: add the same company on Consumidor.gov.br (last month of the government's open data)."
+         },
+         "contacts": {
+          "type": "boolean",
+          "description": "company: e-mails, phones and social profiles from the company's website."
+         },
+         "segment": {
+          "type": "string",
+          "description": "ranking: main/secondary segment (bancos-e-financeiras/bancos-tradicionais-e-digitais); see mode segments."
+         },
+         "ranking": {
+          "type": "string",
+          "description": "ranking: best (default), worst or both.",
+          "enum": [
+           "best",
+           "worst",
+           "both"
+          ]
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "products: also extract the products and offers named with AI."
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI analysis (default English).",
+          "enum": [
+           "English",
+           "Portuguese",
+           "Spanish"
+          ]
+         },
+         "year": {
+          "type": "string",
+          "description": "old_complaints: only this year (2016)."
+         },
+         "url": {
+          "type": "string",
+          "description": "complaint_link: Reclame Aqui complaint links, comma-separated (up to 5)."
+         },
+         "number": {
+          "type": "string",
+          "description": "complaint_number: old complaint numbers (2013-2018), comma-separated (up to 5)."
+         },
+         "store": {
+          "type": "string",
+          "description": "coupons: only the coupons of these companies (Reclame Aqui slug or name), comma-separated; empty = all."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "bright_data_token": {
+          "type": "string",
+          "description": "Accepted and not used: the robot reads Reclame Aqui without a Web Unlocker."
+         },
+         "telegram_chat": {
+          "type": "string",
+          "description": "Telegram chat id or @channel that receives the alerts of this call (with telegram_token)."
+         },
+         "telegram_token": {
+          "type": "string",
+          "description": "Token of your Telegram bot that sends the alerts (send it in a POST body)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "addCompanyReputation": {
+            "type": "boolean"
+           },
+           "additionalInfo": {
+            "type": "string"
+           },
+           "aiInsights": {
+            "type": "boolean"
+           },
+           "aiLanguage": {
+            "type": "string",
+            "enum": [
+             "Portuguese",
+             "English",
+             "Spanish"
+            ]
+           },
+           "aiSpeed": {
+            "type": "string",
+            "enum": [
+             "best",
+             "fast"
+            ]
+           },
+           "category": {
+            "type": "string"
+           },
+           "cnpjs": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "compact": {
+            "type": "boolean"
+           },
+           "companies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyCity": {
+            "type": "string"
+           },
+           "companyNames": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companySearch": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyState": {
+            "type": "string"
+           },
+           "complimentOnly": {
+            "type": "boolean"
+           },
+           "consumidorGovAliases": {
+            "type": "object"
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "descriptionFormat": {
+            "type": "string",
+            "enum": [
+             "all",
+             "text",
+             "html",
+             "markdown"
+            ]
+           },
+           "descriptionMaxLength": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "detectUpdates": {
+            "type": "boolean"
+           },
+           "emitExpired": {
+            "type": "boolean"
+           },
+           "emitUnchanged": {
+            "type": "boolean"
+           },
+           "enrichEmails": {
+            "type": "boolean"
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "excludeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "expiringSoon": {
+            "type": "boolean"
+           },
+           "extractContacts": {
+            "type": "boolean"
+           },
+           "failOnNoResults": {
+            "type": "boolean"
+           },
+           "flatten": {
+            "type": "boolean"
+           },
+           "includeCompanyPage": {
+            "type": "boolean"
+           },
+           "includeCompanyProfile": {
+            "type": "boolean"
+           },
+           "includeCompetitors": {
+            "type": "boolean"
+           },
+           "includeConsumidorGov": {
+            "type": "boolean"
+           },
+           "includeCoupons": {
+            "type": "boolean"
+           },
+           "includeInteractions": {
+            "type": "boolean"
+           },
+           "includeKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeOldComplaints": {
+            "type": "boolean"
+           },
+           "incrementalMode": {
+            "type": "boolean"
+           },
+           "legacyIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxCompanies": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "maxCompaniesPerRanking": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "maxCompaniesPerSearch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+           },
+           "maxCompetitors": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+           },
+           "maxComplaintsPerCompany": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxOldComplaints": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "maxProducts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "mcpIssueTeam": {
+            "type": "string"
+           },
+           "minDelayMs": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minScore": {
+            "type": "number"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "complaints",
+             "summary",
+             "company",
+             "companies",
+             "search",
+             "ranking",
+             "company-search",
+             "insights",
+             "products",
+             "bets",
+             "coupons",
+             "segments",
+             "most-accessed",
+             "old-complaints",
+             "history"
+            ]
+           },
+           "notificationLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+           },
+           "notifyOnlyChanges": {
+            "type": "boolean"
+           },
+           "notifyOnlyNew": {
+            "type": "boolean"
+           },
+           "oldComplaintsQuery": {
+            "type": "string"
+           },
+           "oldComplaintsYears": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "problem": {
+            "type": "string"
+           },
+           "product": {
+            "type": "string"
+           },
+           "productNames": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "rankingSegments": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "rankingType": {
+            "type": "string",
+            "enum": [
+             "best",
+             "worst",
+             "both"
+            ]
+           },
+           "reviewInsights": {
+            "type": "boolean"
+           },
+           "scoreFilter": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+           },
+           "scrapeComplaints": {
+            "type": "boolean"
+           },
+           "searchQueries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchTerm": {
+            "type": "string"
+           },
+           "solvedOnly": {
+            "type": "boolean"
+           },
+           "splitLargeQueries": {
+            "type": "boolean"
+           },
+           "startUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "statusFilter": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "userState": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "withReplyOnly": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "max": 10,
+         "max_competitors": 4
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/complaints": {
+   "get": {
+    "operationId": "reclame_aqui_complaints",
+    "summary": "Complaints with Replies",
+    "description": "Newest complaints of a company with the full text, the company replies, the consumer reply and the final evaluation (solved, score, would deal again), category, problem, product, city, state and risk level. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "unanswered",
+        "answered",
+        "evaluated",
+        "solved",
+        "unsolved",
+        "replica",
+        "compliment"
+       ]
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or before this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints of the company that match this word (pix, estorno).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_include",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: keep complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_exclude",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: drop complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "description": "Consumer state (SP, RJ...). company_search: the company's state.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Category as on the company page (Cartões de Crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "problem",
+      "in": "query",
+      "required": false,
+      "description": "Problem (Cobrança indevida).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "description": "Product (Cartão de crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "score",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints the consumer scored with this grade (0-10).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "profile",
+      "in": "query",
+      "required": false,
+      "description": "Add the company reputation row (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text",
+     "statusLabel"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_complaints_post",
+    "summary": "Complaints with Replies (JSON body)",
+    "description": "Newest complaints of a company with the full text, the company replies, the consumer reply and the final evaluation (solved, score, would deal again), category, problem, product, city, state and risk level. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 5
+         },
+         "status": {
+          "type": "string",
+          "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+          "enum": [
+           "all",
+           "unanswered",
+           "answered",
+           "evaluated",
+           "solved",
+           "unsolved",
+           "replica",
+           "compliment"
+          ]
+         },
+         "since": {
+          "type": "string",
+          "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days."
+         },
+         "until": {
+          "type": "string",
+          "description": "Only complaints created on or before this date, YYYY-MM-DD."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only complaints of the company that match this word (pix, estorno)."
+         },
+         "must_include": {
+          "type": "string",
+          "description": "Comma-separated words: keep complaints that mention any of them."
+         },
+         "must_exclude": {
+          "type": "string",
+          "description": "Comma-separated words: drop complaints that mention any of them."
+         },
+         "state": {
+          "type": "string",
+          "description": "Consumer state (SP, RJ...). company_search: the company's state."
+         },
+         "category": {
+          "type": "string",
+          "description": "Category as on the company page (Cartões de Crédito)."
+         },
+         "problem": {
+          "type": "string",
+          "description": "Problem (Cobrança indevida)."
+         },
+         "product": {
+          "type": "string",
+          "description": "Product (Cartão de crédito)."
+         },
+         "score": {
+          "type": "integer",
+          "description": "Only complaints the consumer scored with this grade (0-10)."
+         },
+         "profile": {
+          "type": "boolean",
+          "description": "Add the company reputation row (default true)."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/summary": {
+   "get": {
+    "operationId": "reclame_aqui_summary",
+    "summary": "Complaint List (cheaper)",
+    "description": "Complaints of a company without opening each one: full text, status, solved, dates, city, state, category, problem and product. Half the price of complaints with replies. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "unanswered",
+        "answered",
+        "evaluated",
+        "solved",
+        "unsolved",
+        "replica",
+        "compliment"
+       ]
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or before this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints of the company that match this word (pix, estorno).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_include",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: keep complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "must_exclude",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated words: drop complaints that mention any of them.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "description": "Consumer state (SP, RJ...). company_search: the company's state.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Category as on the company page (Cartões de Crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "problem",
+      "in": "query",
+      "required": false,
+      "description": "Problem (Cobrança indevida).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "product",
+      "in": "query",
+      "required": false,
+      "description": "Product (Cartão de crédito).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "score",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints the consumer scored with this grade (0-10).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "state_key",
+      "in": "query",
+      "required": false,
+      "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_summary_post",
+    "summary": "Complaint List (cheaper) (JSON body)",
+    "description": "Complaints of a company without opening each one: full text, status, solved, dates, city, state, category, problem and product. Half the price of complaints with replies. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 10
+         },
+         "status": {
+          "type": "string",
+          "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+          "enum": [
+           "all",
+           "unanswered",
+           "answered",
+           "evaluated",
+           "solved",
+           "unsolved",
+           "replica",
+           "compliment"
+          ]
+         },
+         "since": {
+          "type": "string",
+          "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days."
+         },
+         "until": {
+          "type": "string",
+          "description": "Only complaints created on or before this date, YYYY-MM-DD."
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Only complaints of the company that match this word (pix, estorno)."
+         },
+         "must_include": {
+          "type": "string",
+          "description": "Comma-separated words: keep complaints that mention any of them."
+         },
+         "must_exclude": {
+          "type": "string",
+          "description": "Comma-separated words: drop complaints that mention any of them."
+         },
+         "state": {
+          "type": "string",
+          "description": "Consumer state (SP, RJ...). company_search: the company's state."
+         },
+         "category": {
+          "type": "string",
+          "description": "Category as on the company page (Cartões de Crédito)."
+         },
+         "problem": {
+          "type": "string",
+          "description": "Problem (Cobrança indevida)."
+         },
+         "product": {
+          "type": "string",
+          "description": "Product (Cartão de crédito)."
+         },
+         "score": {
+          "type": "integer",
+          "description": "Only complaints the consumer scored with this grade (0-10)."
+         },
+         "state_key": {
+          "type": "string",
+          "description": "Monitoring: a name for this watch; complaints already seen with this name are skipped and not charged, changed ones come marked UPDATED."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/company": {
+   "get": {
+    "operationId": "reclame_aqui_company",
+    "summary": "Company Reputation",
+    "description": "Reputation record of a company: score and seal in the 5 periods of the site, solved %, answered %, would deal again %, answer time, complaint counts, seal history, ranking position, page views, CNPJ, phones, address, social profiles, top problems; optional competitors, Consumidor.gov.br and website contacts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "competitors",
+      "in": "query",
+      "required": false,
+      "description": "company: add the competitors Reclame Aqui lists (2 by default; max_competitors for up to 5).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "consumidor_gov",
+      "in": "query",
+      "required": false,
+      "description": "company: add the same company on Consumidor.gov.br (last month of the government's open data).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "contacts",
+      "in": "query",
+      "required": false,
+      "description": "company: e-mails, phones and social profiles from the company's website.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "finalScore",
+     "reputationByPeriod"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_company_post",
+    "summary": "Company Reputation (JSON body)",
+    "description": "Reputation record of a company: score and seal in the 5 periods of the site, solved %, answered %, would deal again %, answer time, complaint counts, seal history, ranking position, page views, CNPJ, phones, address, social profiles, top problems; optional competitors, Consumidor.gov.br and website contacts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "competitors": {
+          "type": "boolean",
+          "description": "company: add the competitors Reclame Aqui lists (2 by default; max_competitors for up to 5)."
+         },
+         "consumidor_gov": {
+          "type": "boolean",
+          "description": "company: add the same company on Consumidor.gov.br (last month of the government's open data)."
+         },
+         "contacts": {
+          "type": "boolean",
+          "description": "company: e-mails, phones and social profiles from the company's website."
+         }
+        },
+        "example": {
+         "company": "nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/search": {
+   "get": {
+    "operationId": "reclame_aqui_search",
+    "summary": "Search Complaints (whole site)",
+    "description": "Complaints of every company that mention your words, newest first, with the reply thread. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "pix"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "unanswered",
+        "answered",
+        "evaluated",
+        "solved",
+        "unsolved",
+        "replica",
+        "compliment"
+       ]
+      }
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "description": "Consumer state (SP, RJ...). company_search: the company's state.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_search_post",
+    "summary": "Search Complaints (whole site) (JSON body)",
+    "description": "Complaints of every company that mention your words, newest first, with the reply thread. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+          "example": "pix"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 5
+         },
+         "status": {
+          "type": "string",
+          "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+          "enum": [
+           "all",
+           "unanswered",
+           "answered",
+           "evaluated",
+           "solved",
+           "unsolved",
+           "replica",
+           "compliment"
+          ]
+         },
+         "state": {
+          "type": "string",
+          "description": "Consumer state (SP, RJ...). company_search: the company's state."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only complaints created on or after this date, YYYY-MM-DD or a window like 7 days."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "query": "pix",
+         "max": 5
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/ranking": {
+   "get": {
+    "operationId": "reclame_aqui_ranking",
+    "summary": "Segment Ranking",
+    "description": "Best and worst companies of a Reclame Aqui segment with position, score, solved % and solved and unsolved counts. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "segment",
+      "in": "query",
+      "required": true,
+      "description": "ranking: main/secondary segment (bancos-e-financeiras/bancos-tradicionais-e-digitais); see mode segments.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bancos-e-financeiras/bancos-tradicionais-e-digitais"
+     },
+     {
+      "name": "ranking",
+      "in": "query",
+      "required": false,
+      "description": "ranking: best (default), worst or both.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "best",
+        "worst",
+        "both"
+       ]
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "position"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_ranking_post",
+    "summary": "Segment Ranking (JSON body)",
+    "description": "Best and worst companies of a Reclame Aqui segment with position, score, solved % and solved and unsolved counts. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "segment"
+        ],
+        "properties": {
+         "segment": {
+          "type": "string",
+          "description": "ranking: main/secondary segment (bancos-e-financeiras/bancos-tradicionais-e-digitais); see mode segments.",
+          "example": "bancos-e-financeiras/bancos-tradicionais-e-digitais"
+         },
+         "ranking": {
+          "type": "string",
+          "description": "ranking: best (default), worst or both.",
+          "enum": [
+           "best",
+           "worst",
+           "both"
+          ]
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 10
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "segment": "bancos-e-financeiras/bancos-tradicionais-e-digitais",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/company-search": {
+   "get": {
+    "operationId": "reclame_aqui_company_search",
+    "summary": "Find Companies (name or CNPJ)",
+    "description": "Companies on Reclame Aqui for a name, brand, domain or CNPJ, with score, solved %, CNPJ, city, state and segment. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "magazine luiza"
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "description": "Consumer state (SP, RJ...). company_search: the company's state.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "finalScore"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_company_search_post",
+    "summary": "Find Companies (name or CNPJ) (JSON body)",
+    "description": "Companies on Reclame Aqui for a name, brand, domain or CNPJ, with score, solved %, CNPJ, city, state and segment. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "query"
+        ],
+        "properties": {
+         "query": {
+          "type": "string",
+          "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+          "example": "magazine luiza"
+         },
+         "state": {
+          "type": "string",
+          "description": "Consumer state (SP, RJ...). company_search: the company's state."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 10
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "query": "magazine luiza",
+         "max": 10
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/ai-analysis": {
+   "get": {
+    "operationId": "reclame_aqui_ai_analysis",
+    "summary": "AI Complaint Analysis",
+    "description": "What consumers complain about a company: themes with count, complaint ids, likely cause and severity, unsolved problems, the company answer quality, legal risk and 3 actions, plus a digest without AI. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "unanswered",
+        "answered",
+        "evaluated",
+        "solved",
+        "unsolved",
+        "replica",
+        "compliment"
+       ]
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI analysis (default English).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "English",
+        "Portuguese",
+        "Spanish"
+       ]
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "aiInsight"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_ai_analysis_post",
+    "summary": "AI Complaint Analysis (JSON body)",
+    "description": "What consumers complain about a company: themes with count, complaint ids, likely cause and severity, unsolved problems, the company answer quality, legal risk and 3 actions, plus a digest without AI. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 20
+         },
+         "status": {
+          "type": "string",
+          "description": "Which complaint list (default all). replica: the consumer replied and waits.",
+          "enum": [
+           "all",
+           "unanswered",
+           "answered",
+           "evaluated",
+           "solved",
+           "unsolved",
+           "replica",
+           "compliment"
+          ]
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI analysis (default English).",
+          "enum": [
+           "English",
+           "Portuguese",
+           "Spanish"
+          ]
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/products": {
+   "get": {
+    "operationId": "reclame_aqui_products",
+    "summary": "Products in Complaints",
+    "description": "Products, offers and selling platforms (Kiwify, Hotmart, Cakto...) named in the complaints of a company or of a search, ranked, per week; optional AI extraction of product names. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "curso"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 20
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "products: also extract the products and offers named with AI.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "mentions"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_products_post",
+    "summary": "Products in Complaints (JSON body)",
+    "description": "Products, offers and selling platforms (Kiwify, Hotmart, Cakto...) named in the complaints of a company or of a search, ranked, per week; optional AI extraction of product names. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "query": {
+          "type": "string",
+          "description": "search: words searched in every company's complaints (pix, voo cancelado). company_search: name, brand, domain or CNPJ.",
+          "example": "curso"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 20
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "products: also extract the products and offers named with AI."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "query": "curso",
+         "max": 20
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/bets": {
+   "get": {
+    "operationId": "reclame_aqui_bets",
+    "summary": "Betting Companies Status",
+    "description": "Betting companies on Reclame Aqui after MP 1.394/2026: suspended or not, illegal-bet flag, closure notice, complaints since 06/10/2026, score and solved %. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "betSituation"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_bets_post",
+    "summary": "Betting Companies Status (JSON body)",
+    "description": "Betting companies on Reclame Aqui after MP 1.394/2026: suspended or not, illegal-bet flag, closure notice, complaints since 06/10/2026, score and solved %. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 3
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "max": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/coupons": {
+   "get": {
+    "operationId": "reclame_aqui_coupons",
+    "summary": "Coupons",
+    "description": "Coupons and offers published on Reclame Aqui: code, title, discount, validity and store link, for all companies or the ones you name. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "store",
+      "in": "query",
+      "required": false,
+      "description": "coupons: only the coupons of these companies (Reclame Aqui slug or name), comma-separated; empty = all.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "title"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_coupons_post",
+    "summary": "Coupons (JSON body)",
+    "description": "Coupons and offers published on Reclame Aqui: code, title, discount, validity and store link, for all companies or the ones you name. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "store": {
+          "type": "string",
+          "description": "coupons: only the coupons of these companies (Reclame Aqui slug or name), comma-separated; empty = all."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/segments": {
+   "get": {
+    "operationId": "reclame_aqui_segments",
+    "summary": "Segment Tree",
+    "description": "All Reclame Aqui segments with their secondary segments, ready for the ranking input. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "shortname"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_segments_post",
+    "summary": "Segment Tree (JSON body)",
+    "description": "All Reclame Aqui segments with their secondary segments, ready for the ranking input. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/most-viewed": {
+   "get": {
+    "operationId": "reclame_aqui_most_viewed",
+    "summary": "Most Viewed Companies",
+    "description": "The 30 most viewed companies on Reclame Aqui today, with score and solved %. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "name"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_most_viewed_post",
+    "summary": "Most Viewed Companies (JSON body)",
+    "description": "The 30 most viewed companies on Reclame Aqui today, with score and solved %. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/score-history": {
+   "get": {
+    "operationId": "reclame_aqui_score_history",
+    "summary": "Score History",
+    "description": "The daily series of a company reputation: score, answered %, solved %, would deal again %, answer time, complaint counts, page views and ranking position, one photo per day since we first read it (the site shows this only with login). Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "series"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_score_history_post",
+    "summary": "Score History (JSON body)",
+    "description": "The daily series of a company reputation: score, answered %, solved %, would deal again %, answer time, complaint counts, page views and ranking position, one photo per day since we first read it (the site shows this only with login). Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         }
+        },
+        "example": {
+         "company": "nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/old-complaints": {
+   "get": {
+    "operationId": "reclame_aqui_old_complaints",
+    "summary": "Old Complaints",
+    "description": "Old complaints of a company (2013 onward) found in the Wayback Machine and in web search, each one opened whole with replies and evaluation. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 3
+     },
+     {
+      "name": "year",
+      "in": "query",
+      "required": false,
+      "description": "old_complaints: only this year (2016).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_old_complaints_post",
+    "summary": "Old Complaints (JSON body)",
+    "description": "Old complaints of a company (2013 onward) found in the Wayback Machine and in web search, each one opened whole with replies and evaluation. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Reclame Aqui slug (nubank), company or complaint link, company name or CNPJ. Comma-separate up to 3.",
+          "example": "nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Complaints per company (1-100, default 10); ranking / company_search: companies (default 20); old_complaints: default 5; bets: companies (1-100, default 3).",
+          "example": 3
+         },
+         "year": {
+          "type": "string",
+          "description": "old_complaints: only this year (2016)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "nubank",
+         "max": 3
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/complaint-link": {
+   "get": {
+    "operationId": "reclame_aqui_complaint_link",
+    "summary": "Complaint by Link",
+    "description": "One or more complaints by their Reclame Aqui link, whole: text, replies, evaluation. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "url",
+      "in": "query",
+      "required": true,
+      "description": "complaint_link: Reclame Aqui complaint links, comma-separated (up to 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://www.reclameaqui.com.br/nubank/1-dia-util-do-ano-42-reais-de-multa_WJvfZxW0Gxzy2qtX/"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_complaint_link_post",
+    "summary": "Complaint by Link (JSON body)",
+    "description": "One or more complaints by their Reclame Aqui link, whole: text, replies, evaluation. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "url"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "description": "complaint_link: Reclame Aqui complaint links, comma-separated (up to 5).",
+          "example": "https://www.reclameaqui.com.br/nubank/1-dia-util-do-ano-42-reais-de-multa_WJvfZxW0Gxzy2qtX/"
+         }
+        },
+        "example": {
+         "url": "https://www.reclameaqui.com.br/nubank/1-dia-util-do-ano-42-reais-de-multa_WJvfZxW0Gxzy2qtX/"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/reclame-aqui/complaint-number": {
+   "get": {
+    "operationId": "reclame_aqui_complaint_number",
+    "summary": "Old Complaint by Number",
+    "description": "Old complaints (2013-2018) by their number, whole. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "query",
+      "required": true,
+      "description": "complaint_number: old complaint numbers (2013-2018), comma-separated (up to 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "12345678"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ],
+    "x-espera": [
+     "text"
+    ]
+   },
+   "post": {
+    "operationId": "reclame_aqui_complaint_number_post",
+    "summary": "Old Complaint by Number (JSON body)",
+    "description": "Old complaints (2013-2018) by their number, whole. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "number"
+        ],
+        "properties": {
+         "number": {
+          "type": "string",
+          "description": "complaint_number: old complaint numbers (2013-2018), comma-separated (up to 5).",
+          "example": "12345678"
+         }
+        },
+        "example": {
+         "number": "12345678"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "complaint",
+           "id": "fjyFILu9jJ696WTy",
+           "title": "Negaram meu limite de crédito em conta PJ e PF, mesmo sendo cliente antigo",
+           "companyName": "Nubank",
+           "createdAt": "2026-11-26T09:19:23-03:00",
+           "statusLabel": "Em réplica",
+           "solved": false,
+           "city": "São Paulo",
+           "state": "SP",
+           "category": "Cartões de Crédito",
+           "problem": "Limite",
+           "companyReply": "Olá! ...",
+           "riskLevel": "MEDIUM",
+           "url": "https://www.reclameaqui.com.br/nubank/...",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

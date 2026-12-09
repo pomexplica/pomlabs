@@ -1,0 +1,4713 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Glassdoor Reviews, Jobs, Salaries & AI Analysis",
+  "version": "1.0.0",
+  "description": "Everything public on Glassdoor without login. Companies: reviews in every language they were written (not only English), ratings, interviews, salaries, benefits, open jobs, offices, culture ratings, contacts, a free review digest and an AI pain-point report with quotes checked against the reviews. Jobs: search with every filter, profile match and salary benchmark. Community posts and comments, company search, salary benchmark by title and place, and company comparison.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/glassdoor": {
+   "get": {
+    "operationId": "glassdoor",
+    "summary": "Glassdoor Reviews, Jobs, Salaries & AI Analysis",
+    "description": "Everything public on Glassdoor without login. Companies: reviews in every language they were written (not only English), ratings, interviews, salaries, benefits, open jobs, offices, culture ratings, contacts, a free review digest and an AI pain-point report with quotes checked against the reviews. Jobs: search with every filter, profile match and salary benchmark. Community posts and comments, company search, salary benchmark by title and place, and company comparison. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "companies (default), jobs, community, search_companies, salary (benchmark) or compare.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "companies",
+        "jobs",
+        "community",
+        "search_companies",
+        "salary",
+        "compare"
+       ]
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated: reviews, ratings, interviews, salaries, benefits, benefit_reviews (one by one), jobs, locations, photos, community, contacts, culture, insights (review digest), ai_analysis (default reviews,ratings).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Review order (default most_recent).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "most_recent",
+        "popular",
+        "highest_rating",
+        "lowest_rating",
+        "oldest"
+       ]
+      }
+     },
+     {
+      "name": "rating",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews with this star rating (1-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews that mention this text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country for salaries and benefits (BR, US...). Default: headquarters country.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI report (default en).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "pt",
+        "es",
+        "fr",
+        "de",
+        "it"
+       ]
+      }
+     },
+     {
+      "name": "ai_speed",
+      "in": "query",
+      "required": false,
+      "description": "AI report: fast (default here, ~7 s) or best (~15 s, a little more detail).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "fast",
+        "best"
+       ]
+      }
+     },
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "data analyst"
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Jobs posted within this many days.",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        1,
+        3,
+        7,
+        14,
+        30
+       ]
+      }
+     },
+     {
+      "name": "job_type",
+      "in": "query",
+      "required": false,
+      "description": "Job type.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "full_time",
+        "part_time",
+        "contract",
+        "internship",
+        "temporary"
+       ]
+      }
+     },
+     {
+      "name": "workplace",
+      "in": "query",
+      "required": false,
+      "description": "Workplace.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "remote",
+        "hybrid",
+        "onsite"
+       ]
+      }
+     },
+     {
+      "name": "seniority",
+      "in": "query",
+      "required": false,
+      "description": "Seniority.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "internship",
+        "entry_level",
+        "mid_senior_level",
+        "director",
+        "executive"
+       ]
+      }
+     },
+     {
+      "name": "easy_apply",
+      "in": "query",
+      "required": false,
+      "description": "Only Easy Apply jobs.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_salary",
+      "in": "query",
+      "required": false,
+      "description": "Minimum yearly salary in local currency.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "Minimum company rating (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "exclude_companies",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated company names to drop from jobs.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "posted_by",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: only jobs posted by the employer itself or by a staffing agency (default both); each job gets postedBy.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "employer",
+        "agency"
+       ]
+      }
+     },
+     {
+      "name": "skills",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated skills: each job gets matchScore, matchedSkills and missingSkills.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "salary_benchmark",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: add the market pay percentiles of each job title and place.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "deep",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: also search the related job titles and merge without duplicates.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "job_ids",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated Glassdoor job ids or links to re-check (stillOpen true or false).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "bowl",
+      "in": "query",
+      "required": false,
+      "description": "Community: bowl handles (consulting) or Glassdoor Community links, comma-separated (max 3).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Community: include comment threads.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "titles",
+      "in": "query",
+      "required": false,
+      "description": "Salary: comma-separated job titles (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "places",
+      "in": "query",
+      "required": false,
+      "description": "Salary: comma-separated places (max 5).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "enrich_emails",
+      "in": "query",
+      "required": false,
+      "description": "Add the company contacts (contactEmail, recruiterEmail, contactPhone, careersUrl, contactWebsite) to company rows.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "qualify_payment",
+      "in": "query",
+      "required": false,
+      "description": "Flag companies that take payments online (adds the contacts section).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "review_stats",
+      "in": "query",
+      "required": false,
+      "description": "Accepted: the company row always carries the rating stats.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "interview_stats",
+      "in": "query",
+      "required": false,
+      "description": "Accepted: the company row carries the interview stats.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "benefits_stats",
+      "in": "query",
+      "required": false,
+      "description": "Accepted: the company row carries the benefit ratings.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "sort_reviews_by",
+      "in": "query",
+      "required": false,
+      "description": "Order of the reviews (leader names).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "RELEVANCE",
+        "DATE",
+        "RATING",
+        "RATING_ASC"
+       ]
+      }
+     },
+     {
+      "name": "max_items",
+      "in": "query",
+      "required": false,
+      "description": "Cap per company for reviews, interviews, salaries, benefit reviews and jobs.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiLanguage (string: en|pt|es|fr|de|it), aiSpeed (string: best|fast), benefitsSince (string), commentsSort (string: top|most_liked|most_replies), communityUrls (array), companies (array), companyName (string), companySize (string: |1_to_200|201_to_500|501_to_1000|1001_to_5000|5001_plus), country (string), daysOld (string: 0|1|3|7|14|30), deepSearch (boolean), easyApplyOnly (boolean), employmentStatus (string: any|current|former), enrichEmails (boolean), excludeCompanies (array), excludeJobIds (array), expandKeywords (array), include (array), includeComments (boolean), includeCompanyBenefitsStats (boolean), includeCompanyInterviewStats (boolean), includeCompanyReviewStats (boolean), includeJobsWithoutSalary (boolean), includeRelatedBowls (boolean), includeSalaryReports (boolean), industry (string), interviewsSince (string), jobDescriptions (boolean), jobFunction (string), jobIds (array), jobTitle (string), jobTitles (array), jobType (string: all|full_time|part_time|contract|internship|temporary), keywords (array), location (string), matchTitle (string: off|loose|strict), maxBenefitReviews (integer), maxCommentsPerPost (integer), maxCompanies (integer), maxInterviews (integer), maxItems (integer), maxJobs (integer), maxPhotos (integer), maxPosts (integer), maxReviews (integer), maxSalaries (integer), maxSalary (integer), minRating (number), minSalary (integer), mode (string: companies|jobs|community|searchCompanies|salaryBenchmark|compare|overview|conversations), onlyNewReviews (boolean), postedBy (array), postsSort (string: recent|top|most_commented|most_voted|most_helpful), qualifyByPayment (boolean), query (string), radius (string: any|0|5|10|15|25|50|100), rating (integer), reviewKeywords (array), reviewLanguage (string: auto|all|en|pt|es|fr|de), reviewsSince (string), salaryBenchmark (boolean), salaryLocations (array), searchKeyword (string), seniority (string: |internship|entry_level|mid_senior_level|director|executive), sort (string: most_recent|popular|highest_rating|lowest_rating|oldest), sortBy (string: relevance|date|relevant_desc|date_desc), sortReviewsBy (string: RELEVANCE|DATE|RATING|RATING_ASC), workplace (string: any|remote|hybrid|onsite), yearsOfExperience (string: all|less_than_1|1_to_3|4_to_6|7_to_9|10_to_14|15_or_more)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_post",
+    "summary": "Glassdoor Reviews, Jobs, Salaries & AI Analysis (JSON body)",
+    "description": "Everything public on Glassdoor without login. Companies: reviews in every language they were written (not only English), ratings, interviews, salaries, benefits, open jobs, offices, culture ratings, contacts, a free review digest and an AI pain-point report with quotes checked against the reviews. Jobs: search with every filter, profile match and salary benchmark. Community posts and comments, company search, salary benchmark by title and place, and company comparison. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "companies (default), jobs, community, search_companies, salary (benchmark) or compare.",
+          "enum": [
+           "companies",
+           "jobs",
+           "community",
+           "search_companies",
+           "salary",
+           "compare"
+          ]
+         },
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de."
+         },
+         "include": {
+          "type": "string",
+          "description": "Comma-separated: reviews, ratings, interviews, salaries, benefits, benefit_reviews (one by one), jobs, locations, photos, community, contacts, culture, insights (review digest), ai_analysis (default reviews,ratings)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Review order (default most_recent).",
+          "enum": [
+           "most_recent",
+           "popular",
+           "highest_rating",
+           "lowest_rating",
+           "oldest"
+          ]
+         },
+         "rating": {
+          "type": "integer",
+          "description": "Only reviews with this star rating (1-5)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD."
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "query": {
+          "type": "string",
+          "description": "Only reviews that mention this text."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country for salaries and benefits (BR, US...). Default: headquarters country."
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI report (default en).",
+          "enum": [
+           "en",
+           "pt",
+           "es",
+           "fr",
+           "de",
+           "it"
+          ]
+         },
+         "ai_speed": {
+          "type": "string",
+          "description": "AI report: fast (default here, ~7 s) or best (~15 s, a little more detail).",
+          "enum": [
+           "fast",
+           "best"
+          ]
+         },
+         "keyword": {
+          "type": "string",
+          "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+          "example": "data analyst"
+         },
+         "days": {
+          "type": "integer",
+          "description": "Jobs posted within this many days.",
+          "enum": [
+           1,
+           3,
+           7,
+           14,
+           30
+          ]
+         },
+         "job_type": {
+          "type": "string",
+          "description": "Job type.",
+          "enum": [
+           "full_time",
+           "part_time",
+           "contract",
+           "internship",
+           "temporary"
+          ]
+         },
+         "workplace": {
+          "type": "string",
+          "description": "Workplace.",
+          "enum": [
+           "remote",
+           "hybrid",
+           "onsite"
+          ]
+         },
+         "seniority": {
+          "type": "string",
+          "description": "Seniority.",
+          "enum": [
+           "internship",
+           "entry_level",
+           "mid_senior_level",
+           "director",
+           "executive"
+          ]
+         },
+         "easy_apply": {
+          "type": "boolean",
+          "description": "Only Easy Apply jobs."
+         },
+         "min_salary": {
+          "type": "integer",
+          "description": "Minimum yearly salary in local currency."
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "Minimum company rating (1-5)."
+         },
+         "exclude_companies": {
+          "type": "string",
+          "description": "Comma-separated company names to drop from jobs."
+         },
+         "posted_by": {
+          "type": "string",
+          "description": "Jobs: only jobs posted by the employer itself or by a staffing agency (default both); each job gets postedBy.",
+          "enum": [
+           "employer",
+           "agency"
+          ]
+         },
+         "skills": {
+          "type": "string",
+          "description": "Comma-separated skills: each job gets matchScore, matchedSkills and missingSkills."
+         },
+         "salary_benchmark": {
+          "type": "boolean",
+          "description": "Jobs: add the market pay percentiles of each job title and place."
+         },
+         "deep": {
+          "type": "boolean",
+          "description": "Jobs: also search the related job titles and merge without duplicates."
+         },
+         "job_ids": {
+          "type": "string",
+          "description": "Comma-separated Glassdoor job ids or links to re-check (stillOpen true or false)."
+         },
+         "bowl": {
+          "type": "string",
+          "description": "Community: bowl handles (consulting) or Glassdoor Community links, comma-separated (max 3)."
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Community: include comment threads."
+         },
+         "titles": {
+          "type": "string",
+          "description": "Salary: comma-separated job titles (max 5)."
+         },
+         "places": {
+          "type": "string",
+          "description": "Salary: comma-separated places (max 5)."
+         },
+         "enrich_emails": {
+          "type": "boolean",
+          "description": "Add the company contacts (contactEmail, recruiterEmail, contactPhone, careersUrl, contactWebsite) to company rows."
+         },
+         "qualify_payment": {
+          "type": "boolean",
+          "description": "Flag companies that take payments online (adds the contacts section)."
+         },
+         "review_stats": {
+          "type": "boolean",
+          "description": "Accepted: the company row always carries the rating stats."
+         },
+         "interview_stats": {
+          "type": "boolean",
+          "description": "Accepted: the company row carries the interview stats."
+         },
+         "benefits_stats": {
+          "type": "boolean",
+          "description": "Accepted: the company row carries the benefit ratings."
+         },
+         "sort_reviews_by": {
+          "type": "string",
+          "description": "Order of the reviews (leader names).",
+          "enum": [
+           "RELEVANCE",
+           "DATE",
+           "RATING",
+           "RATING_ASC"
+          ]
+         },
+         "max_items": {
+          "type": "integer",
+          "description": "Cap per company for reviews, interviews, salaries, benefit reviews and jobs."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiLanguage": {
+            "type": "string",
+            "enum": [
+             "en",
+             "pt",
+             "es",
+             "fr",
+             "de",
+             "it"
+            ]
+           },
+           "aiSpeed": {
+            "type": "string",
+            "enum": [
+             "best",
+             "fast"
+            ]
+           },
+           "benefitsSince": {
+            "type": "string"
+           },
+           "commentsSort": {
+            "type": "string",
+            "enum": [
+             "top",
+             "most_liked",
+             "most_replies"
+            ]
+           },
+           "communityUrls": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "companyName": {
+            "type": "string"
+           },
+           "companySize": {
+            "type": "string",
+            "enum": [
+             "",
+             "1_to_200",
+             "201_to_500",
+             "501_to_1000",
+             "1001_to_5000",
+             "5001_plus"
+            ]
+           },
+           "country": {
+            "type": "string"
+           },
+           "daysOld": {
+            "type": "string",
+            "enum": [
+             "0",
+             "1",
+             "3",
+             "7",
+             "14",
+             "30"
+            ]
+           },
+           "deepSearch": {
+            "type": "boolean"
+           },
+           "easyApplyOnly": {
+            "type": "boolean"
+           },
+           "employmentStatus": {
+            "type": "string",
+            "enum": [
+             "any",
+             "current",
+             "former"
+            ]
+           },
+           "enrichEmails": {
+            "type": "boolean"
+           },
+           "excludeCompanies": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeJobIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "expandKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "include": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "includeComments": {
+            "type": "boolean"
+           },
+           "includeCompanyBenefitsStats": {
+            "type": "boolean"
+           },
+           "includeCompanyInterviewStats": {
+            "type": "boolean"
+           },
+           "includeCompanyReviewStats": {
+            "type": "boolean"
+           },
+           "includeJobsWithoutSalary": {
+            "type": "boolean"
+           },
+           "includeRelatedBowls": {
+            "type": "boolean"
+           },
+           "includeSalaryReports": {
+            "type": "boolean"
+           },
+           "industry": {
+            "type": "string"
+           },
+           "interviewsSince": {
+            "type": "string"
+           },
+           "jobDescriptions": {
+            "type": "boolean"
+           },
+           "jobFunction": {
+            "type": "string"
+           },
+           "jobIds": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobTitle": {
+            "type": "string"
+           },
+           "jobTitles": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "jobType": {
+            "type": "string",
+            "enum": [
+             "all",
+             "full_time",
+             "part_time",
+             "contract",
+             "internship",
+             "temporary"
+            ]
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "location": {
+            "type": "string"
+           },
+           "matchTitle": {
+            "type": "string",
+            "enum": [
+             "off",
+             "loose",
+             "strict"
+            ]
+           },
+           "maxBenefitReviews": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+           },
+           "maxCommentsPerPost": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "maxCompanies": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+           },
+           "maxInterviews": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 1
+           },
+           "maxJobs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 900
+           },
+           "maxPhotos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+           },
+           "maxPosts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+           },
+           "maxReviews": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+           },
+           "maxSalaries": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+           },
+           "maxSalary": {
+            "type": "integer"
+           },
+           "minRating": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "minSalary": {
+            "type": "integer"
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "companies",
+             "jobs",
+             "community",
+             "searchCompanies",
+             "salaryBenchmark",
+             "compare",
+             "overview",
+             "conversations",
+             "bowls"
+            ]
+           },
+           "onlyNewReviews": {
+            "type": "boolean"
+           },
+           "postedBy": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "postsSort": {
+            "type": "string",
+            "enum": [
+             "recent",
+             "top",
+             "most_commented",
+             "most_voted",
+             "most_helpful"
+            ]
+           },
+           "qualifyByPayment": {
+            "type": "boolean"
+           },
+           "query": {
+            "type": "string"
+           },
+           "radius": {
+            "type": "string",
+            "enum": [
+             "any",
+             "0",
+             "5",
+             "10",
+             "15",
+             "25",
+             "50",
+             "100",
+             "200"
+            ]
+           },
+           "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+           },
+           "reviewKeywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "reviewLanguage": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "all",
+             "en",
+             "pt",
+             "es",
+             "fr",
+             "de"
+            ]
+           },
+           "reviewsSince": {
+            "type": "string"
+           },
+           "salaryBenchmark": {
+            "type": "boolean"
+           },
+           "salaryLocations": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "searchKeyword": {
+            "type": "string"
+           },
+           "seniority": {
+            "type": "string",
+            "enum": [
+             "",
+             "internship",
+             "entry_level",
+             "mid_senior_level",
+             "director",
+             "executive"
+            ]
+           },
+           "sort": {
+            "type": "string",
+            "enum": [
+             "most_recent",
+             "popular",
+             "highest_rating",
+             "lowest_rating",
+             "oldest"
+            ]
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "date",
+             "relevant_desc",
+             "date_desc"
+            ]
+           },
+           "sortReviewsBy": {
+            "type": "string",
+            "enum": [
+             "RELEVANCE",
+             "DATE",
+             "RATING",
+             "RATING_ASC"
+            ]
+           },
+           "workplace": {
+            "type": "string",
+            "enum": [
+             "any",
+             "remote",
+             "hybrid",
+             "onsite"
+            ]
+           },
+           "yearsOfExperience": {
+            "type": "string",
+            "enum": [
+             "all",
+             "less_than_1",
+             "1_to_3",
+             "4_to_6",
+             "7_to_9",
+             "10_to_14",
+             "15_or_more"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50,
+         "keyword": "data analyst"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/reviews": {
+   "get": {
+    "operationId": "glassdoor_reviews",
+    "summary": "Company Reviews (all languages)",
+    "description": "Glassdoor reviews of a company in the language with the most reviews (German for most German companies, for example), not only the English ones: pros, cons, ratings, job title, location, employer reply. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Review order (default most_recent).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "most_recent",
+        "popular",
+        "highest_rating",
+        "lowest_rating",
+        "oldest"
+       ]
+      }
+     },
+     {
+      "name": "rating",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews with this star rating (1-5).",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews that mention this text.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_reviews_post",
+    "summary": "Company Reviews (all languages) (JSON body)",
+    "description": "Glassdoor reviews of a company in the language with the most reviews (German for most German companies, for example), not only the English ones: pros, cons, ratings, job title, location, employer reply. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Review order (default most_recent).",
+          "enum": [
+           "most_recent",
+           "popular",
+           "highest_rating",
+           "lowest_rating",
+           "oldest"
+          ]
+         },
+         "rating": {
+          "type": "integer",
+          "description": "Only reviews with this star rating (1-5)."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD."
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "query": {
+          "type": "string",
+          "description": "Only reviews that mention this text."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/negative-reviews": {
+   "get": {
+    "operationId": "glassdoor_negative_reviews",
+    "summary": "Negative Reviews (1 star)",
+    "description": "Only the 1-star Glassdoor reviews of a company, newest first, in every language they were written. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_negative_reviews_post",
+    "summary": "Negative Reviews (1 star) (JSON body)",
+    "description": "Only the 1-star Glassdoor reviews of a company, newest first, in every language they were written. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de."
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD."
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/ratings": {
+   "get": {
+    "operationId": "glassdoor_ratings",
+    "summary": "Company Ratings & Profile",
+    "description": "Glassdoor profile and ratings of a company: overall and 6 category ratings, CEO approval, recommend to a friend, business outlook, size, industry, review counts by language, benefits, offices and ratings by gender, race and other groups. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country for salaries and benefits (BR, US...). Default: headquarters country.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_ratings_post",
+    "summary": "Company Ratings & Profile (JSON body)",
+    "description": "Glassdoor profile and ratings of a company: overall and 6 category ratings, CEO approval, recommend to a friend, business outlook, size, industry, review counts by language, benefits, offices and ratings by gender, race and other groups. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country for salaries and benefits (BR, US...). Default: headquarters country."
+         }
+        },
+        "example": {
+         "company": "Nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/interviews": {
+   "get": {
+    "operationId": "glassdoor_interviews",
+    "summary": "Interview Questions",
+    "description": "Glassdoor interviews of a company: job title, difficulty, experience, outcome, process and the questions asked, plus interview stats. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_interviews_post",
+    "summary": "Interview Questions (JSON body)",
+    "description": "Glassdoor interviews of a company: job title, difficulty, experience, outcome, process and the questions asked, plus interview stats. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD."
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/benefit-reviews": {
+   "get": {
+    "operationId": "glassdoor_benefit_reviews",
+    "summary": "Benefit Reviews",
+    "description": "Glassdoor benefit reviews of a company one by one, newest first: rating, comment, job title, current or former employee, place, date and helpful votes, for its headquarters country or the one you choose, plus the benefit ratings summary. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country for salaries and benefits (BR, US...). Default: headquarters country.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_benefit_reviews_post",
+    "summary": "Benefit Reviews (JSON body)",
+    "description": "Glassdoor benefit reviews of a company one by one, newest first: rating, comment, job title, current or former employee, place, date and helpful votes, for its headquarters country or the one you choose, plus the benefit ratings summary. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "since": {
+          "type": "string",
+          "description": "Only reviews (and interviews and benefit reviews) on or after this date, YYYY-MM-DD."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country for salaries and benefits (BR, US...). Default: headquarters country."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/salaries": {
+   "get": {
+    "operationId": "glassdoor_salaries",
+    "summary": "Salaries by Job Title",
+    "description": "Glassdoor salaries of a company by job title in local currency (BRL, USD...), with base and additional pay percentiles, for its headquarters country or the one you choose. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country for salaries and benefits (BR, US...). Default: headquarters country.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_salaries_post",
+    "summary": "Salaries by Job Title (JSON body)",
+    "description": "Glassdoor salaries of a company by job title in local currency (BRL, USD...), with base and additional pay percentiles, for its headquarters country or the one you choose. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         },
+         "country": {
+          "type": "string",
+          "description": "Country for salaries and benefits (BR, US...). Default: headquarters country."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/ai-analysis": {
+   "get": {
+    "operationId": "glassdoor_ai_analysis",
+    "summary": "AI Pain-Point Analysis",
+    "description": "What employees complain about at a company, ranked by severity, with how many reviews say it, the trend, real quotes checked against the reviews, strengths, attrition signals, quick wins and a 0-100 risk score. Reads the 60 most recent reviews in any language. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ai_language",
+      "in": "query",
+      "required": false,
+      "description": "Language of the AI report (default en).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "pt",
+        "es",
+        "fr",
+        "de",
+        "it"
+       ]
+      }
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_ai_analysis_post",
+    "summary": "AI Pain-Point Analysis (JSON body)",
+    "description": "What employees complain about at a company, ranked by severity, with how many reviews say it, the trend, real quotes checked against the reviews, strengths, attrition signals, quick wins and a 0-100 risk score. Reads the 60 most recent reviews in any language. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "language": {
+          "type": "string",
+          "description": "Review language: auto (default, the one with most reviews), all, en, pt, es, fr, de."
+         },
+         "ai_language": {
+          "type": "string",
+          "description": "Language of the AI report (default en).",
+          "enum": [
+           "en",
+           "pt",
+           "es",
+           "fr",
+           "de",
+           "it"
+          ]
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London)."
+         }
+        },
+        "example": {
+         "company": "Nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/open-jobs": {
+   "get": {
+    "operationId": "glassdoor_open_jobs",
+    "summary": "Open Jobs of a Company",
+    "description": "The open Glassdoor jobs of a company with salary range, location, Easy Apply and full description. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_open_jobs_post",
+    "summary": "Open Jobs of a Company (JSON body)",
+    "description": "The open Glassdoor jobs of a company with salary range, location, Easy Apply and full description. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         }
+        },
+        "example": {
+         "company": "Nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/contacts": {
+   "get": {
+    "operationId": "glassdoor_contacts",
+    "summary": "Company Contacts",
+    "description": "A company's e-mails, recruiter e-mails, phones, social profiles, careers page and payment processors, from its own website, plus its Glassdoor profile. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_contacts_post",
+    "summary": "Company Contacts (JSON body)",
+    "description": "A company's e-mails, recruiter e-mails, phones, social profiles, careers page and payment processors, from its own website, plus its Glassdoor profile. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         }
+        },
+        "example": {
+         "company": "Nubank"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/jobs": {
+   "get": {
+    "operationId": "glassdoor_jobs",
+    "summary": "Job Search",
+    "description": "Glassdoor jobs for keywords and a location with every filter (posted within, type, workplace, seniority, Easy Apply, salary, rating), full description, salary range, skills and company profile; optional profile match and salary benchmark. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "data analyst"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "London"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "description": "Jobs posted within this many days.",
+      "schema": {
+       "type": "integer",
+       "enum": [
+        1,
+        3,
+        7,
+        14,
+        30
+       ]
+      }
+     },
+     {
+      "name": "job_type",
+      "in": "query",
+      "required": false,
+      "description": "Job type.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "full_time",
+        "part_time",
+        "contract",
+        "internship",
+        "temporary"
+       ]
+      }
+     },
+     {
+      "name": "workplace",
+      "in": "query",
+      "required": false,
+      "description": "Workplace.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "remote",
+        "hybrid",
+        "onsite"
+       ]
+      }
+     },
+     {
+      "name": "seniority",
+      "in": "query",
+      "required": false,
+      "description": "Seniority.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "internship",
+        "entry_level",
+        "mid_senior_level",
+        "director",
+        "executive"
+       ]
+      }
+     },
+     {
+      "name": "easy_apply",
+      "in": "query",
+      "required": false,
+      "description": "Only Easy Apply jobs.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "min_salary",
+      "in": "query",
+      "required": false,
+      "description": "Minimum yearly salary in local currency.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "Minimum company rating (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "exclude_companies",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated company names to drop from jobs.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "posted_by",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: only jobs posted by the employer itself or by a staffing agency (default both); each job gets postedBy.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "employer",
+        "agency"
+       ]
+      }
+     },
+     {
+      "name": "skills",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated skills: each job gets matchScore, matchedSkills and missingSkills.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "salary_benchmark",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: add the market pay percentiles of each job title and place.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "deep",
+      "in": "query",
+      "required": false,
+      "description": "Jobs: also search the related job titles and merge without duplicates.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_jobs_post",
+    "summary": "Job Search (JSON body)",
+    "description": "Glassdoor jobs for keywords and a location with every filter (posted within, type, workplace, seniority, Easy Apply, salary, rating), full description, salary range, skills and company profile; optional profile match and salary benchmark. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+          "example": "data analyst"
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London).",
+          "example": "London"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "days": {
+          "type": "integer",
+          "description": "Jobs posted within this many days.",
+          "enum": [
+           1,
+           3,
+           7,
+           14,
+           30
+          ]
+         },
+         "job_type": {
+          "type": "string",
+          "description": "Job type.",
+          "enum": [
+           "full_time",
+           "part_time",
+           "contract",
+           "internship",
+           "temporary"
+          ]
+         },
+         "workplace": {
+          "type": "string",
+          "description": "Workplace.",
+          "enum": [
+           "remote",
+           "hybrid",
+           "onsite"
+          ]
+         },
+         "seniority": {
+          "type": "string",
+          "description": "Seniority.",
+          "enum": [
+           "internship",
+           "entry_level",
+           "mid_senior_level",
+           "director",
+           "executive"
+          ]
+         },
+         "easy_apply": {
+          "type": "boolean",
+          "description": "Only Easy Apply jobs."
+         },
+         "min_salary": {
+          "type": "integer",
+          "description": "Minimum yearly salary in local currency."
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "Minimum company rating (1-5)."
+         },
+         "exclude_companies": {
+          "type": "string",
+          "description": "Comma-separated company names to drop from jobs."
+         },
+         "posted_by": {
+          "type": "string",
+          "description": "Jobs: only jobs posted by the employer itself or by a staffing agency (default both); each job gets postedBy.",
+          "enum": [
+           "employer",
+           "agency"
+          ]
+         },
+         "skills": {
+          "type": "string",
+          "description": "Comma-separated skills: each job gets matchScore, matchedSkills and missingSkills."
+         },
+         "salary_benchmark": {
+          "type": "boolean",
+          "description": "Jobs: add the market pay percentiles of each job title and place."
+         },
+         "deep": {
+          "type": "boolean",
+          "description": "Jobs: also search the related job titles and merge without duplicates."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "keyword": "data analyst",
+         "location": "London",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/job-status": {
+   "get": {
+    "operationId": "glassdoor_job_status",
+    "summary": "Job Still Open?",
+    "description": "Re-checks Glassdoor job ids or links: stillOpen true or false, with the current job data. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "job_ids",
+      "in": "query",
+      "required": true,
+      "description": "Comma-separated Glassdoor job ids or links to re-check (stillOpen true or false).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "1010332136028"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_job_status_post",
+    "summary": "Job Still Open? (JSON body)",
+    "description": "Re-checks Glassdoor job ids or links: stillOpen true or false, with the current job data. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "job_ids"
+        ],
+        "properties": {
+         "job_ids": {
+          "type": "string",
+          "description": "Comma-separated Glassdoor job ids or links to re-check (stillOpen true or false).",
+          "example": "1010332136028"
+         }
+        },
+        "example": {
+         "job_ids": "1010332136028"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/community": {
+   "get": {
+    "operationId": "glassdoor_community",
+    "summary": "Community Posts & Comments",
+    "description": "Glassdoor Community (Fishbowl): posts of a bowl or about a company, with comment threads. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "bowl",
+      "in": "query",
+      "required": false,
+      "description": "Community: bowl handles (consulting) or Glassdoor Community links, comma-separated (max 3).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "consulting"
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "comments",
+      "in": "query",
+      "required": false,
+      "description": "Community: include comment threads.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_community_post",
+    "summary": "Community Posts & Comments (JSON body)",
+    "description": "Glassdoor Community (Fishbowl): posts of a bowl or about a company, with comment threads. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bowl": {
+          "type": "string",
+          "description": "Community: bowl handles (consulting) or Glassdoor Community links, comma-separated (max 3).",
+          "example": "consulting"
+         },
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank"
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "comments": {
+          "type": "boolean",
+          "description": "Community: include comment threads."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "bowl": "consulting",
+         "company": "Nubank",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/company-search": {
+   "get": {
+    "operationId": "glassdoor_company_search",
+    "summary": "Company Search",
+    "description": "Companies in the Glassdoor directory for a keyword and place: rating, size, industry, website, counts and ratings by group. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "keyword",
+      "in": "query",
+      "required": true,
+      "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "bank"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City, state or country (Austin, TX; Germany; London).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "São Paulo"
+     },
+     {
+      "name": "min_rating",
+      "in": "query",
+      "required": false,
+      "description": "Minimum company rating (1-5).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 50
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_company_search_post",
+    "summary": "Company Search (JSON body)",
+    "description": "Companies in the Glassdoor directory for a keyword and place: rating, size, industry, website, counts and ratings by group. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "keyword"
+        ],
+        "properties": {
+         "keyword": {
+          "type": "string",
+          "description": "Jobs: job title or keyword (comma-separate up to 3), or a Glassdoor job search link. Search companies: name or industry word.",
+          "example": "bank"
+         },
+         "location": {
+          "type": "string",
+          "description": "City, state or country (Austin, TX; Germany; London).",
+          "example": "São Paulo"
+         },
+         "min_rating": {
+          "type": "number",
+          "description": "Minimum company rating (1-5)."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum reviews per company (1-1000, default 50); without reviews in include, maximum interviews, salary or benefit review rows (1-300). Jobs: maximum jobs (1-300). Community: posts (1-100). Company search: companies (1-500).",
+          "example": 50
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "keyword": "bank",
+         "location": "São Paulo",
+         "max": 50
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/salary-benchmark": {
+   "get": {
+    "operationId": "glassdoor_salary_benchmark",
+    "summary": "Salary Benchmark",
+    "description": "Market pay of job titles in places: base, additional and total pay p10, p25, median, p75 and p90, in local currency. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "titles",
+      "in": "query",
+      "required": true,
+      "description": "Salary: comma-separated job titles (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Software Engineer"
+     },
+     {
+      "name": "places",
+      "in": "query",
+      "required": false,
+      "description": "Salary: comma-separated places (max 5).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "São Paulo, London"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_salary_benchmark_post",
+    "summary": "Salary Benchmark (JSON body)",
+    "description": "Market pay of job titles in places: base, additional and total pay p10, p25, median, p75 and p90, in local currency. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "titles"
+        ],
+        "properties": {
+         "titles": {
+          "type": "string",
+          "description": "Salary: comma-separated job titles (max 5).",
+          "example": "Software Engineer"
+         },
+         "places": {
+          "type": "string",
+          "description": "Salary: comma-separated places (max 5).",
+          "example": "São Paulo, London"
+         }
+        },
+        "example": {
+         "titles": "Software Engineer",
+         "places": "São Paulo, London"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/glassdoor/compare": {
+   "get": {
+    "operationId": "glassdoor_compare",
+    "summary": "Compare Companies",
+    "description": "Two to five companies side by side: ratings, CEO approval, interview difficulty, which one leads in each area, and the pay of a job title at each. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "company",
+      "in": "query",
+      "required": true,
+      "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Nubank, Itaú Unibanco"
+     },
+     {
+      "name": "job_title",
+      "in": "query",
+      "required": false,
+      "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles).",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "glassdoor_compare_post",
+    "summary": "Compare Companies (JSON body)",
+    "description": "Two to five companies side by side: ratings, CEO approval, interview difficulty, which one leads in each area, and the pay of a job title at each. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "company"
+        ],
+        "properties": {
+         "company": {
+          "type": "string",
+          "description": "Company name, Glassdoor link or employer id (827975). Comma-separate several (max 3; compare up to 5). Needed for companies and compare.",
+          "example": "Nubank, Itaú Unibanco"
+         },
+         "job_title": {
+          "type": "string",
+          "description": "Only this job title (e.g. Software Engineer). Compare: the title for the salary comparison. Salary: the title (or use titles)."
+         }
+        },
+        "example": {
+         "company": "Nubank, Itaú Unibanco"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "review",
+           "company": {
+            "id": 827975,
+            "name": "Nubank"
+           },
+           "language": "por",
+           "id": 106380834,
+           "title": "Ambiente agradável, mas liderança sem preparo",
+           "pros": "Beneficios, cultura de desenvolvimento e oportunidades de carreira",
+           "cons": "Lideranças sem preparo para liderar",
+           "rating": 5,
+           "date": "2026-11-19",
+           "job_title": "Analista em Squads de CX",
+           "location": {
+            "name": "São Paulo, São Paulo"
+           },
+           "recommends_company": true,
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

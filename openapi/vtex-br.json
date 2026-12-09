@@ -1,0 +1,921 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Americanas, Carrefour & C&A Prices, Live-Tested Coupons & Cart Saver",
+  "version": "1.0.0",
+  "description": "Americanas (Shoptime included), Carrefour and C&A without login: keyword or photo search with price, seller and installments, product pages with every seller and the same product in the other stores by barcode, public coupon codes tested live in a real store cart, your own codes checked on your cart (valid with the discount, not for this cart, expired, not found), and a cart saver that returns the best coupon, the saving, a ready cart link and the same cart in the other stores.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/vtex-br": {
+   "get": {
+    "operationId": "vtex_br",
+    "summary": "Americanas, Carrefour & C&A Prices, Live-Tested Coupons & Cart Saver",
+    "description": "Americanas (Shoptime included), Carrefour and C&A without login: keyword or photo search with price, seller and installments, product pages with every seller and the same product in the other stores by barcode, public coupon codes tested live in a real store cart, your own codes checked on your cart (valid with the discount, not for this cart, expired, not found), and a cart saver that returns the best coupon, the saving, a ready cart link and the same cart in the other stores. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "parameters": [
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "search (default for text), image (photo to products), product (default for product links), cart (several product links or a cart link: cheapest seller, every public code tested, best coupon, saving, cart link, same cart in the other stores), coupons (public codes active now, tested in a real cart), check (your codes tested on your cart).",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "search",
+        "image",
+        "product",
+        "cart",
+        "coupons",
+        "check"
+       ]
+      },
+      "example": "search"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "search: keyword. product: product link (americanas.com.br/.../p, shoptime.com.br, carrefour.com.br, cea.com.br) or store:sku. cart and check: product links or a cart link (add \" x2\" for quantity). Comma-separate several (max 5; cart max 30).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "air fryer"
+     },
+     {
+      "name": "stores",
+      "in": "query",
+      "required": false,
+      "description": "comma-separated stores: americanas, carrefour, cea (default all three).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "americanas,carrefour"
+     },
+     {
+      "name": "codes",
+      "in": "query",
+      "required": false,
+      "description": "check mode (and extra for cart and coupons): comma-separated coupon codes to test.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "JEANS,PRIMEIRA"
+     },
+     {
+      "name": "image",
+      "in": "query",
+      "required": false,
+      "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "https://americanas.vtexassets.com/arquivos/ids/37885264/01---Primeiro---CKSTAF75WDSSDF.jpg"
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "search: products per store (1-500, default 24; more than 100 takes one keyword); image: 1-50; coupons: coupons (1-100, default 100).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 24
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "search order (default relevance). bestRated orders by the store review rating.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "price",
+        "priceDesc",
+        "bestSellers",
+        "bestRated",
+        "newest",
+        "discount",
+        "name"
+       ]
+      },
+      "example": "price"
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "search inside a store category (path like eletrodomesticos/fritadeira-eletrica, or a category page link); with no keyword lists the category.",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "postalCode",
+      "in": "query",
+      "required": false,
+      "description": "CEP (postal code, 8 digits): delivery and pickup options with price and time for each product.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "01310100"
+     },
+     {
+      "name": "reviews",
+      "in": "query",
+      "required": false,
+      "description": "search: add rating, review count and rating breakdown (product mode has them by default; Americanas and C&A).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "maxReviews",
+      "in": "query",
+      "required": false,
+      "description": "product mode: latest reviews per product (0-1000, default 10).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 10
+     },
+     {
+      "name": "details",
+      "in": "query",
+      "required": false,
+      "description": "search: full description, specifications, images and installment plans in each row (default true).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "onSaleOnly",
+      "in": "query",
+      "required": false,
+      "description": "search: only products with a discount.",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "minPrice",
+      "in": "query",
+      "required": false,
+      "description": "search: minimum price in R$.",
+      "schema": {
+       "type": "number"
+      },
+      "example": 50
+     },
+     {
+      "name": "maxPrice",
+      "in": "query",
+      "required": false,
+      "description": "search: maximum price in R$.",
+      "schema": {
+       "type": "number"
+      },
+      "example": 5000
+     },
+     {
+      "name": "brands",
+      "in": "query",
+      "required": false,
+      "description": "search: comma-separated brands to keep.",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "minInterestFreeInstallments",
+      "in": "query",
+      "required": false,
+      "description": "search: only products with at least this many interest-free installments.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 0
+     },
+     {
+      "name": "includeUnavailable",
+      "in": "query",
+      "required": false,
+      "description": "search: also list products out of stock (default false).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "maxPages",
+      "in": "query",
+      "required": false,
+      "description": "search: store result pages to read per store (1-20).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 2
+     },
+     {
+      "name": "aiDescription",
+      "in": "query",
+      "required": false,
+      "description": "search and product: clean description in Portuguese and English by AI (up to 10 products).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "aiAttributes",
+      "in": "query",
+      "required": false,
+      "description": "search and product: attributes (brand, model, color, size, voltage...) read by AI (up to 10 products).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "incrementalMode",
+      "in": "query",
+      "required": false,
+      "description": "search and product, for scheduled calls: each product comes with changeType (NEW, UPDATED), firstSeenAt, lastSeenAt and changedFields; unchanged products are left out.",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "stateKey",
+      "in": "query",
+      "required": false,
+      "description": "incremental mode: name of the monitor state (calls with the same key compare against each other).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "my-air-fryers"
+     },
+     {
+      "name": "emitUnchanged",
+      "in": "query",
+      "required": false,
+      "description": "incremental mode: also return unchanged products (changeType UNCHANGED).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "emitExpired",
+      "in": "query",
+      "required": false,
+      "description": "incremental mode: add the products that disappeared (changeType EXPIRED).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "ignoreFieldsForChanges",
+      "in": "query",
+      "required": false,
+      "description": "incremental mode: comma-separated fields that do not count as a change.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "availableQuantity,installments"
+     },
+     {
+      "name": "notifyOnlyChanges",
+      "in": "query",
+      "required": false,
+      "description": "alerts list only new or changed products.",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "notificationLimit",
+      "in": "query",
+      "required": false,
+      "description": "products listed per alert (1-20, default 5).",
+      "schema": {
+       "type": "integer"
+      },
+      "example": 5
+     },
+     {
+      "name": "slackWebhookUrl",
+      "in": "query",
+      "required": false,
+      "description": "Slack incoming webhook: an alert with the products at the end of the call.",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "discordWebhookUrl",
+      "in": "query",
+      "required": false,
+      "description": "Discord channel webhook for the alert.",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "telegramBotToken",
+      "in": "query",
+      "required": false,
+      "description": "Telegram bot token for the alert (with telegramChatId).",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "telegramChatId",
+      "in": "query",
+      "required": false,
+      "description": "Telegram chat or channel ID that receives the alert.",
+      "schema": {
+       "type": "string"
+      },
+      "example": ""
+     },
+     {
+      "name": "compare",
+      "in": "query",
+      "required": false,
+      "description": "product mode: also find the same product in the other stores by barcode (default true).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": true
+     },
+     {
+      "name": "includeDead",
+      "in": "query",
+      "required": false,
+      "description": "coupons, cart and check: also list expired and unknown codes (default false).",
+      "schema": {
+       "type": "boolean"
+      },
+      "example": false
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page of a large request (more than one call returns): the nextCursor of the previous answer. Send it alone. Results are kept 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: aiAttributes (boolean), aiDescription (boolean), brands (array), category (string), codes (array), compare (boolean), details (boolean), emitExpired (boolean), emitUnchanged (boolean), ignoreFieldsForChanges (array), imageUrl (string), includeDead (boolean), includeReviews (boolean), includeUnavailable (boolean), incrementalMode (boolean), maxPages (integer), maxPrice (integer), maxResults (integer), maxReviews (integer), minPrice (integer), mode (string: auto|search|image|product|cart|coupons|check), notificationLimit (integer), notifyOnlyChanges (boolean), onSaleOnly (boolean), postalCode (string), queries (array), sortBy (string: relevance|price|priceDesc|bestSellers|bestRated|newest|discount|name), stateKey (string), stores (array)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "cart",
+           "store": "americanas",
+           "storeName": "Americanas",
+           "yourTotal": 3599,
+           "bestCoupon": {
+            "code": "12DO12",
+            "discount": 250
+           },
+           "newTotal": 3349,
+           "saving": 250,
+           "cartLink": "https://www.americanas.com.br/checkout/?orderFormId=e78761146eb54ddeb8f230bf51ba1883#/cart",
+           "cartLinkHasCoupon": true,
+           "otherStores": [
+            {
+             "store": "carrefour",
+             "storeName": "Carrefour",
+             "total": 3599,
+             "bestCoupon": null,
+             "newTotal": 3599
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "vtex_br_post",
+    "summary": "Americanas, Carrefour & C&A Prices, Live-Tested Coupons & Cart Saver (JSON body)",
+    "description": "Americanas (Shoptime included), Carrefour and C&A without login: keyword or photo search with price, seller and installments, product pages with every seller and the same product in the other stores by barcode, public coupon codes tested live in a real store cart, your own codes checked on your cart (valid with the discount, not for this cart, expired, not found), and a cart saver that returns the best coupon, the saving, a ready cart link and the same cart in the other stores. Same fields as the query parameters, in a JSON body. Personal data: results can include personal data that people made public on the source site (for example names, usernames and what they posted). Removal requests: https://pom-data-api.pomlabs.workers.dev/privacy",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "description": "search (default for text), image (photo to products), product (default for product links), cart (several product links or a cart link: cheapest seller, every public code tested, best coupon, saving, cart link, same cart in the other stores), coupons (public codes active now, tested in a real cart), check (your codes tested on your cart).",
+          "enum": [
+           "search",
+           "image",
+           "product",
+           "cart",
+           "coupons",
+           "check"
+          ],
+          "example": "search"
+         },
+         "q": {
+          "type": "string",
+          "description": "search: keyword. product: product link (americanas.com.br/.../p, shoptime.com.br, carrefour.com.br, cea.com.br) or store:sku. cart and check: product links or a cart link (add \" x2\" for quantity). Comma-separate several (max 5; cart max 30).",
+          "example": "air fryer"
+         },
+         "stores": {
+          "type": "string",
+          "description": "comma-separated stores: americanas, carrefour, cea (default all three).",
+          "example": "americanas,carrefour"
+         },
+         "codes": {
+          "type": "string",
+          "description": "check mode (and extra for cart and coupons): comma-separated coupon codes to test.",
+          "example": "JEANS,PRIMEIRA"
+         },
+         "image": {
+          "type": "string",
+          "description": "image mode: public photo link (https://...) or data:image/...;base64.",
+          "example": "https://americanas.vtexassets.com/arquivos/ids/37885264/01---Primeiro---CKSTAF75WDSSDF.jpg"
+         },
+         "max": {
+          "type": "integer",
+          "description": "search: products per store (1-500, default 24; more than 100 takes one keyword); image: 1-50; coupons: coupons (1-100, default 100).",
+          "example": 24
+         },
+         "sort": {
+          "type": "string",
+          "description": "search order (default relevance). bestRated orders by the store review rating.",
+          "enum": [
+           "relevance",
+           "price",
+           "priceDesc",
+           "bestSellers",
+           "bestRated",
+           "newest",
+           "discount",
+           "name"
+          ],
+          "example": "price"
+         },
+         "category": {
+          "type": "string",
+          "description": "search inside a store category (path like eletrodomesticos/fritadeira-eletrica, or a category page link); with no keyword lists the category.",
+          "example": ""
+         },
+         "postalCode": {
+          "type": "string",
+          "description": "CEP (postal code, 8 digits): delivery and pickup options with price and time for each product.",
+          "example": "01310100"
+         },
+         "reviews": {
+          "type": "boolean",
+          "description": "search: add rating, review count and rating breakdown (product mode has them by default; Americanas and C&A).",
+          "example": false
+         },
+         "maxReviews": {
+          "type": "integer",
+          "description": "product mode: latest reviews per product (0-1000, default 10).",
+          "example": 10
+         },
+         "details": {
+          "type": "boolean",
+          "description": "search: full description, specifications, images and installment plans in each row (default true).",
+          "example": true
+         },
+         "onSaleOnly": {
+          "type": "boolean",
+          "description": "search: only products with a discount.",
+          "example": false
+         },
+         "minPrice": {
+          "type": "number",
+          "description": "search: minimum price in R$.",
+          "example": 50
+         },
+         "maxPrice": {
+          "type": "number",
+          "description": "search: maximum price in R$.",
+          "example": 5000
+         },
+         "brands": {
+          "type": "string",
+          "description": "search: comma-separated brands to keep.",
+          "example": ""
+         },
+         "minInterestFreeInstallments": {
+          "type": "integer",
+          "description": "search: only products with at least this many interest-free installments.",
+          "example": 0
+         },
+         "includeUnavailable": {
+          "type": "boolean",
+          "description": "search: also list products out of stock (default false).",
+          "example": false
+         },
+         "maxPages": {
+          "type": "integer",
+          "description": "search: store result pages to read per store (1-20).",
+          "example": 2
+         },
+         "aiDescription": {
+          "type": "boolean",
+          "description": "search and product: clean description in Portuguese and English by AI (up to 10 products).",
+          "example": false
+         },
+         "aiAttributes": {
+          "type": "boolean",
+          "description": "search and product: attributes (brand, model, color, size, voltage...) read by AI (up to 10 products).",
+          "example": false
+         },
+         "incrementalMode": {
+          "type": "boolean",
+          "description": "search and product, for scheduled calls: each product comes with changeType (NEW, UPDATED), firstSeenAt, lastSeenAt and changedFields; unchanged products are left out.",
+          "example": false
+         },
+         "stateKey": {
+          "type": "string",
+          "description": "incremental mode: name of the monitor state (calls with the same key compare against each other).",
+          "example": "my-air-fryers"
+         },
+         "emitUnchanged": {
+          "type": "boolean",
+          "description": "incremental mode: also return unchanged products (changeType UNCHANGED).",
+          "example": false
+         },
+         "emitExpired": {
+          "type": "boolean",
+          "description": "incremental mode: add the products that disappeared (changeType EXPIRED).",
+          "example": false
+         },
+         "ignoreFieldsForChanges": {
+          "type": "string",
+          "description": "incremental mode: comma-separated fields that do not count as a change.",
+          "example": "availableQuantity,installments"
+         },
+         "notifyOnlyChanges": {
+          "type": "boolean",
+          "description": "alerts list only new or changed products.",
+          "example": false
+         },
+         "notificationLimit": {
+          "type": "integer",
+          "description": "products listed per alert (1-20, default 5).",
+          "example": 5
+         },
+         "slackWebhookUrl": {
+          "type": "string",
+          "description": "Slack incoming webhook: an alert with the products at the end of the call.",
+          "example": ""
+         },
+         "discordWebhookUrl": {
+          "type": "string",
+          "description": "Discord channel webhook for the alert.",
+          "example": ""
+         },
+         "telegramBotToken": {
+          "type": "string",
+          "description": "Telegram bot token for the alert (with telegramChatId).",
+          "example": ""
+         },
+         "telegramChatId": {
+          "type": "string",
+          "description": "Telegram chat or channel ID that receives the alert.",
+          "example": ""
+         },
+         "compare": {
+          "type": "boolean",
+          "description": "product mode: also find the same product in the other stores by barcode (default true).",
+          "example": true
+         },
+         "includeDead": {
+          "type": "boolean",
+          "description": "coupons, cart and check: also list expired and unknown codes (default false).",
+          "example": false
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "aiAttributes": {
+            "type": "boolean"
+           },
+           "aiDescription": {
+            "type": "boolean"
+           },
+           "brands": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "category": {
+            "type": "string"
+           },
+           "codes": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "compare": {
+            "type": "boolean"
+           },
+           "details": {
+            "type": "boolean"
+           },
+           "emitExpired": {
+            "type": "boolean"
+           },
+           "emitUnchanged": {
+            "type": "boolean"
+           },
+           "ignoreFieldsForChanges": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "imageUrl": {
+            "type": "string"
+           },
+           "includeDead": {
+            "type": "boolean"
+           },
+           "includeReviews": {
+            "type": "boolean"
+           },
+           "includeUnavailable": {
+            "type": "boolean"
+           },
+           "incrementalMode": {
+            "type": "boolean"
+           },
+           "maxPages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+           },
+           "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+           },
+           "maxReviews": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "minPrice": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "auto",
+             "search",
+             "image",
+             "product",
+             "cart",
+             "coupons",
+             "check"
+            ]
+           },
+           "notificationLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+           },
+           "notifyOnlyChanges": {
+            "type": "boolean"
+           },
+           "onSaleOnly": {
+            "type": "boolean"
+           },
+           "postalCode": {
+            "type": "string"
+           },
+           "queries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "price",
+             "priceDesc",
+             "bestSellers",
+             "bestRated",
+             "newest",
+             "discount",
+             "name"
+            ]
+           },
+           "stateKey": {
+            "type": "string"
+           },
+           "stores": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "mode": "search",
+         "q": "air fryer",
+         "stores": "americanas,carrefour",
+         "codes": "JEANS,PRIMEIRA",
+         "image": "https://americanas.vtexassets.com/arquivos/ids/37885264/01---Primeiro---CKSTAF75WDSSDF.jpg",
+         "max": 24,
+         "sort": "price",
+         "category": "",
+         "postalCode": "01310100",
+         "reviews": false,
+         "maxReviews": 10,
+         "details": true,
+         "onSaleOnly": false,
+         "minPrice": 50,
+         "maxPrice": 5000,
+         "brands": "",
+         "minInterestFreeInstallments": 0,
+         "includeUnavailable": false,
+         "maxPages": 2,
+         "aiDescription": false,
+         "aiAttributes": false,
+         "incrementalMode": false,
+         "stateKey": "my-air-fryers",
+         "emitUnchanged": false,
+         "emitExpired": false,
+         "ignoreFieldsForChanges": "availableQuantity,installments",
+         "notifyOnlyChanges": false,
+         "notificationLimit": 5,
+         "slackWebhookUrl": "",
+         "discordWebhookUrl": "",
+         "telegramBotToken": "",
+         "telegramChatId": "",
+         "compare": true,
+         "includeDead": false
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "type": "cart",
+           "store": "americanas",
+           "storeName": "Americanas",
+           "yourTotal": 3599,
+           "bestCoupon": {
+            "code": "12DO12",
+            "discount": 250
+           },
+           "newTotal": 3349,
+           "saving": 250,
+           "cartLink": "https://www.americanas.com.br/checkout/?orderFormId=e78761146eb54ddeb8f230bf51ba1883#/cart",
+           "cartLinkHasCoupon": true,
+           "otherStores": [
+            {
+             "store": "carrefour",
+             "storeName": "Carrefour",
+             "total": 3599,
+             "bestCoupon": null,
+             "newTotal": 3599
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

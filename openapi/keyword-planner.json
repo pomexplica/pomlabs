@@ -1,0 +1,1841 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Keyword Planner: Search Volume & CPC",
+  "version": "1.0.0",
+  "description": "Google Ads Keyword Planner figures for any keywords in any country, city or region: monthly search volume, competition and top of page bids. Also keyword ideas from a keyword or a website, autocomplete expansion, Bing search volume, search intent and monthly trend. No login or cookies needed from you.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/keyword-planner": {
+   "get": {
+    "operationId": "keyword_planner",
+    "summary": "Keyword Planner: Search Volume & CPC",
+    "description": "Google Ads Keyword Planner figures for any keywords in any country, city or region: monthly search volume, competition and top of page bids. Also keyword ideas from a keyword or a website, autocomplete expansion, Bing search volume, search intent and monthly trend. No login or cookies needed from you.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "running shoes,coffee maker"
+     },
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "description": "Website domains, comma-separated (max 20): keywords for each site plus an overview with estimated search traffic.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mode",
+      "in": "query",
+      "required": false,
+      "description": "metrics: figures of your keywords (default). ideas: related keywords per seed. domain: keywords of a website. autocomplete: what people type, with figures.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "metrics",
+        "ideas",
+        "domain",
+        "autocomplete"
+       ]
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter language of the autocomplete suggestions. Planner figures cover all languages of the location.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_ideas",
+      "in": "query",
+      "required": false,
+      "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "description": "Maximum rows with figures in total.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "description": "Keyword Planner category ID that narrows the ideas.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "description": "3-letter currency of the bids, e.g. EUR. Default USD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "min_volume",
+      "in": "query",
+      "required": false,
+      "description": "Only keywords with at least this monthly search volume.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "max_volume",
+      "in": "query",
+      "required": false,
+      "description": "Only keywords with at most this monthly search volume.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "competition",
+      "in": "query",
+      "required": false,
+      "description": "Only these competition levels, comma-separated: low, medium, high.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Keep only keywords with one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop keywords with any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the rows.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "search_volume",
+        "competition_index",
+        "cpc",
+        "low_top_of_page_bid",
+        "high_top_of_page_bid"
+       ]
+      }
+     },
+     {
+      "name": "expand",
+      "in": "query",
+      "required": false,
+      "description": "Also add the autocomplete suggestions of each keyword.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "alphabet",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: also try the keyword followed by each letter.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "patterns",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: your own patterns, comma-separated, e.g. best {keyword}, {keyword} for.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "suggestions",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: suggestions per query (default 10). Above 20 it is the total per keyword (up to 500), reached with the alphabet.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "metrics",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: give figures for each suggestion (default true). false returns the list only.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "monthly",
+      "in": "query",
+      "required": false,
+      "description": "Monthly history (estimated from search interest) with 3-month and year-over-year change.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "history_months",
+      "in": "query",
+      "required": false,
+      "description": "Months of history, 12-48.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "date_from",
+      "in": "query",
+      "required": false,
+      "description": "History from this month (YYYY-MM).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "date_to",
+      "in": "query",
+      "required": false,
+      "description": "History up to this month (YYYY-MM).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "bing",
+      "in": "query",
+      "required": false,
+      "description": "Add Bing search volume and trend (default true for metrics and autocomplete).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "estimates",
+      "in": "query",
+      "required": false,
+      "description": "Add a second volume and CPC estimate (default true for metrics and autocomplete).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "related",
+      "in": "query",
+      "required": false,
+      "description": "Add up to 10 related keywords to each row (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "intent",
+      "in": "query",
+      "required": false,
+      "description": "Add the search intent (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "no_data_rows",
+      "in": "query",
+      "required": false,
+      "description": "Keep a free row for keywords with no figures (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "compact",
+      "in": "query",
+      "required": false,
+      "description": "Shorter rows: drops related keywords and long series.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "skip_empty",
+      "in": "query",
+      "required": false,
+      "description": "Leave out empty fields.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "fresh",
+      "in": "query",
+      "required": false,
+      "description": "Do not use answers kept from the last days.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "google",
+      "in": "query",
+      "required": false,
+      "description": "Read Google Keyword Planner figures (default true). false answers faster with estimates only, at the estimate price.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "spell_check",
+      "in": "query",
+      "required": false,
+      "description": "Add the corrected spelling of each keyword that looks misspelled (default: only on keywords with no figures).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: appendAlphabet (boolean), bypassCache (boolean), categoryId (integer), compact (boolean), competition (array), countries (array), country (string), currency (string), dateFrom (string), dateTo (string), domains (array), excludeEmptyFields (boolean), excludeWords (array), expandAutocomplete (boolean), expansionPatterns (array), historyMonths (integer), includeBing (boolean), includeEstimates (boolean), includeGoogle (boolean), includeKeywordsWithoutData (boolean), includeMetrics (boolean), includeMonthlySearches (boolean), includeRelatedKeywords (boolean), includeSearchIntent (boolean), includeSpellCheck (boolean), includeWords (array), keywords (array), keywordsText (string), language (string), location (string), locations (array), maxIdeasPerSeed (integer), maxItems (integer), maxSuggestionsPerKeyword (integer), maxVolume (integer), minVolume (integer), mode (string: metrics|ideas|domain|autocomplete), sortBy (string: relevance|search_volume|competition_index|cpc|low_top_of_page_bid|high_top_of_page_bid)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "keyword_planner_post",
+    "summary": "Keyword Planner: Search Volume & CPC (JSON body)",
+    "description": "Google Ads Keyword Planner figures for any keywords in any country, city or region: monthly search volume, competition and top of page bids. Also keyword ideas from a keyword or a website, autocomplete expansion, Bing search volume, search intent and monthly trend. No login or cookies needed from you. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+          "example": "running shoes,coffee maker"
+         },
+         "domain": {
+          "type": "string",
+          "description": "Website domains, comma-separated (max 20): keywords for each site plus an overview with estimated search traffic."
+         },
+         "mode": {
+          "type": "string",
+          "description": "metrics: figures of your keywords (default). ideas: related keywords per seed. domain: keywords of a website. autocomplete: what people type, with figures.",
+          "enum": [
+           "metrics",
+           "ideas",
+           "domain",
+           "autocomplete"
+          ]
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+          "example": "US"
+         },
+         "location": {
+          "type": "string",
+          "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon."
+         },
+         "language": {
+          "type": "string",
+          "description": "Two-letter language of the autocomplete suggestions. Planner figures cover all languages of the location."
+         },
+         "max_ideas": {
+          "type": "integer",
+          "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too."
+         },
+         "max": {
+          "type": "integer",
+          "description": "Maximum rows with figures in total."
+         },
+         "category": {
+          "type": "integer",
+          "description": "Keyword Planner category ID that narrows the ideas."
+         },
+         "currency": {
+          "type": "string",
+          "description": "3-letter currency of the bids, e.g. EUR. Default USD."
+         },
+         "min_volume": {
+          "type": "integer",
+          "description": "Only keywords with at least this monthly search volume."
+         },
+         "max_volume": {
+          "type": "integer",
+          "description": "Only keywords with at most this monthly search volume."
+         },
+         "competition": {
+          "type": "string",
+          "description": "Only these competition levels, comma-separated: low, medium, high."
+         },
+         "include": {
+          "type": "string",
+          "description": "Keep only keywords with one of these words (comma-separated)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop keywords with any of these words (comma-separated)."
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the rows.",
+          "enum": [
+           "relevance",
+           "search_volume",
+           "competition_index",
+           "cpc",
+           "low_top_of_page_bid",
+           "high_top_of_page_bid"
+          ]
+         },
+         "expand": {
+          "type": "boolean",
+          "description": "Also add the autocomplete suggestions of each keyword."
+         },
+         "alphabet": {
+          "type": "boolean",
+          "description": "Autocomplete: also try the keyword followed by each letter."
+         },
+         "patterns": {
+          "type": "string",
+          "description": "Autocomplete: your own patterns, comma-separated, e.g. best {keyword}, {keyword} for."
+         },
+         "suggestions": {
+          "type": "integer",
+          "description": "Autocomplete: suggestions per query (default 10). Above 20 it is the total per keyword (up to 500), reached with the alphabet."
+         },
+         "metrics": {
+          "type": "boolean",
+          "description": "Autocomplete: give figures for each suggestion (default true). false returns the list only."
+         },
+         "monthly": {
+          "type": "boolean",
+          "description": "Monthly history (estimated from search interest) with 3-month and year-over-year change."
+         },
+         "history_months": {
+          "type": "integer",
+          "description": "Months of history, 12-48."
+         },
+         "date_from": {
+          "type": "string",
+          "description": "History from this month (YYYY-MM)."
+         },
+         "date_to": {
+          "type": "string",
+          "description": "History up to this month (YYYY-MM)."
+         },
+         "bing": {
+          "type": "boolean",
+          "description": "Add Bing search volume and trend (default true for metrics and autocomplete)."
+         },
+         "estimates": {
+          "type": "boolean",
+          "description": "Add a second volume and CPC estimate (default true for metrics and autocomplete)."
+         },
+         "related": {
+          "type": "boolean",
+          "description": "Add up to 10 related keywords to each row (default true)."
+         },
+         "intent": {
+          "type": "boolean",
+          "description": "Add the search intent (default true)."
+         },
+         "no_data_rows": {
+          "type": "boolean",
+          "description": "Keep a free row for keywords with no figures (default true)."
+         },
+         "compact": {
+          "type": "boolean",
+          "description": "Shorter rows: drops related keywords and long series."
+         },
+         "skip_empty": {
+          "type": "boolean",
+          "description": "Leave out empty fields."
+         },
+         "fresh": {
+          "type": "boolean",
+          "description": "Do not use answers kept from the last days."
+         },
+         "google": {
+          "type": "boolean",
+          "description": "Read Google Keyword Planner figures (default true). false answers faster with estimates only, at the estimate price."
+         },
+         "spell_check": {
+          "type": "boolean",
+          "description": "Add the corrected spelling of each keyword that looks misspelled (default: only on keywords with no figures)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "appendAlphabet": {
+            "type": "boolean"
+           },
+           "bypassCache": {
+            "type": "boolean"
+           },
+           "categoryId": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "compact": {
+            "type": "boolean"
+           },
+           "competition": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "countries": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "country": {
+            "type": "string"
+           },
+           "currency": {
+            "type": "string"
+           },
+           "dateFrom": {
+            "type": "string"
+           },
+           "dateTo": {
+            "type": "string"
+           },
+           "domains": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "excludeEmptyFields": {
+            "type": "boolean"
+           },
+           "excludeWords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "expandAutocomplete": {
+            "type": "boolean"
+           },
+           "expansionPatterns": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "historyMonths": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 48
+           },
+           "includeBing": {
+            "type": "boolean"
+           },
+           "includeEstimates": {
+            "type": "boolean"
+           },
+           "includeGoogle": {
+            "type": "boolean"
+           },
+           "includeKeywordsWithoutData": {
+            "type": "boolean"
+           },
+           "includeMetrics": {
+            "type": "boolean"
+           },
+           "includeMonthlySearches": {
+            "type": "boolean"
+           },
+           "includeRelatedKeywords": {
+            "type": "boolean"
+           },
+           "includeSearchIntent": {
+            "type": "boolean"
+           },
+           "includeSpellCheck": {
+            "type": "boolean"
+           },
+           "includeWords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keywords": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "keywordsText": {
+            "type": "string"
+           },
+           "language": {
+            "type": "string"
+           },
+           "location": {
+            "type": "string"
+           },
+           "locations": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "maxIdeasPerSeed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+           },
+           "maxItems": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "maxSuggestionsPerKeyword": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+           },
+           "maxVolume": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minVolume": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "mode": {
+            "type": "string",
+            "enum": [
+             "metrics",
+             "ideas",
+             "domain",
+             "autocomplete"
+            ]
+           },
+           "sortBy": {
+            "type": "string",
+            "enum": [
+             "relevance",
+             "search_volume",
+             "competition_index",
+             "cpc",
+             "low_top_of_page_bid",
+             "high_top_of_page_bid"
+            ]
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "q": "running shoes,coffee maker",
+         "country": "US"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/keyword-planner/search-volume": {
+   "get": {
+    "operationId": "keyword_planner_search_volume",
+    "summary": "Search Volume",
+    "description": "Monthly search volume, competition and top of page bids of your keywords in any country, city or region (Google Ads Keyword Planner figures).",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "running shoes"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "description": "3-letter currency of the bids, e.g. EUR. Default USD.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "monthly",
+      "in": "query",
+      "required": false,
+      "description": "Monthly history (estimated from search interest) with 3-month and year-over-year change.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "keyword_planner_search_volume_post",
+    "summary": "Search Volume (JSON body)",
+    "description": "Monthly search volume, competition and top of page bids of your keywords in any country, city or region (Google Ads Keyword Planner figures). Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+          "example": "running shoes"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+          "example": "US"
+         },
+         "location": {
+          "type": "string",
+          "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon."
+         },
+         "currency": {
+          "type": "string",
+          "description": "3-letter currency of the bids, e.g. EUR. Default USD."
+         },
+         "monthly": {
+          "type": "boolean",
+          "description": "Monthly history (estimated from search interest) with 3-month and year-over-year change."
+         }
+        },
+        "example": {
+         "q": "running shoes",
+         "country": "US"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/keyword-planner/keyword-ideas": {
+   "get": {
+    "operationId": "keyword_planner_keyword_ideas",
+    "summary": "Keyword Ideas",
+    "description": "Related keywords of a seed keyword, each with search volume, competition and bids.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "standing desk"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_ideas",
+      "in": "query",
+      "required": false,
+      "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the rows.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "search_volume",
+        "competition_index",
+        "cpc",
+        "low_top_of_page_bid",
+        "high_top_of_page_bid"
+       ]
+      }
+     },
+     {
+      "name": "min_volume",
+      "in": "query",
+      "required": false,
+      "description": "Only keywords with at least this monthly search volume.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "Keep only keywords with one of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "description": "Drop keywords with any of these words (comma-separated).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "keyword_planner_keyword_ideas_post",
+    "summary": "Keyword Ideas (JSON body)",
+    "description": "Related keywords of a seed keyword, each with search volume, competition and bids. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+          "example": "standing desk"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+          "example": "US"
+         },
+         "location": {
+          "type": "string",
+          "description": "City or region (\"Austin, Texas\"), country or Google location ID. Separate several with a semicolon."
+         },
+         "max_ideas": {
+          "type": "integer",
+          "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too.",
+          "example": "10"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the rows.",
+          "enum": [
+           "relevance",
+           "search_volume",
+           "competition_index",
+           "cpc",
+           "low_top_of_page_bid",
+           "high_top_of_page_bid"
+          ]
+         },
+         "min_volume": {
+          "type": "integer",
+          "description": "Only keywords with at least this monthly search volume."
+         },
+         "include": {
+          "type": "string",
+          "description": "Keep only keywords with one of these words (comma-separated)."
+         },
+         "exclude": {
+          "type": "string",
+          "description": "Drop keywords with any of these words (comma-separated)."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "q": "standing desk",
+         "country": "US",
+         "max_ideas": "10"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/keyword-planner/domain-keywords": {
+   "get": {
+    "operationId": "keyword_planner_domain_keywords",
+    "summary": "Website Keywords",
+    "description": "Keywords of a website with search volume, competition and bids, plus an overview with estimated search traffic.",
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "description": "Website domains, comma-separated (max 20): keywords for each site plus an overview with estimated search traffic.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "allbirds.com"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "max_ideas",
+      "in": "query",
+      "required": false,
+      "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "10"
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the rows.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevance",
+        "search_volume",
+        "competition_index",
+        "cpc",
+        "low_top_of_page_bid",
+        "high_top_of_page_bid"
+       ]
+      }
+     },
+     {
+      "name": "min_volume",
+      "in": "query",
+      "required": false,
+      "description": "Only keywords with at least this monthly search volume.",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "keyword_planner_domain_keywords_post",
+    "summary": "Website Keywords (JSON body)",
+    "description": "Keywords of a website with search volume, competition and bids, plus an overview with estimated search traffic. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "domain"
+        ],
+        "properties": {
+         "domain": {
+          "type": "string",
+          "description": "Website domains, comma-separated (max 20): keywords for each site plus an overview with estimated search traffic.",
+          "example": "allbirds.com"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+          "example": "US"
+         },
+         "max_ideas": {
+          "type": "integer",
+          "description": "ideas and domain modes: maximum keywords per seed or website (1-20000, default 25). Above 500 the ideas found are searched too.",
+          "example": "10"
+         },
+         "sort": {
+          "type": "string",
+          "description": "Order of the rows.",
+          "enum": [
+           "relevance",
+           "search_volume",
+           "competition_index",
+           "cpc",
+           "low_top_of_page_bid",
+           "high_top_of_page_bid"
+          ]
+         },
+         "min_volume": {
+          "type": "integer",
+          "description": "Only keywords with at least this monthly search volume."
+         },
+         "cursor": {
+          "type": "string",
+          "description": "Next page: the nextCursor of the previous answer. Send it alone; the first call's parameters are kept. Cursors last 24 hours."
+         }
+        },
+        "example": {
+         "domain": "allbirds.com",
+         "country": "US",
+         "max_ideas": "10"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  },
+  "/v1/keyword-planner/autocomplete": {
+   "get": {
+    "operationId": "keyword_planner_autocomplete",
+    "summary": "Autocomplete Keywords",
+    "description": "What people type after a keyword: autocomplete suggestions, also by letter and by your patterns, each with search volume.",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "protein powder"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "US"
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "description": "Two-letter language of the autocomplete suggestions. Planner figures cover all languages of the location.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "alphabet",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: also try the keyword followed by each letter.",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "patterns",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: your own patterns, comma-separated, e.g. best {keyword}, {keyword} for.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "suggestions",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: suggestions per query (default 10). Above 20 it is the total per keyword (up to 500), reached with the alphabet.",
+      "schema": {
+       "type": "integer"
+      },
+      "example": "5"
+     },
+     {
+      "name": "metrics",
+      "in": "query",
+      "required": false,
+      "description": "Autocomplete: give figures for each suggestion (default true). false returns the list only.",
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "keyword_planner_autocomplete_post",
+    "summary": "Autocomplete Keywords (JSON body)",
+    "description": "What people type after a keyword: autocomplete suggestions, also by letter and by your patterns, each with search volume. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "q"
+        ],
+        "properties": {
+         "q": {
+          "type": "string",
+          "description": "Keywords, separated by comma or new line (max 1000 per call). Give q or domain.",
+          "example": "protein powder"
+         },
+         "country": {
+          "type": "string",
+          "description": "Country codes or names, comma-separated (max 30). Default US. Worldwide is accepted.",
+          "example": "US"
+         },
+         "language": {
+          "type": "string",
+          "description": "Two-letter language of the autocomplete suggestions. Planner figures cover all languages of the location."
+         },
+         "alphabet": {
+          "type": "boolean",
+          "description": "Autocomplete: also try the keyword followed by each letter."
+         },
+         "patterns": {
+          "type": "string",
+          "description": "Autocomplete: your own patterns, comma-separated, e.g. best {keyword}, {keyword} for."
+         },
+         "suggestions": {
+          "type": "integer",
+          "description": "Autocomplete: suggestions per query (default 10). Above 20 it is the total per keyword (up to 500), reached with the alphabet.",
+          "example": "5"
+         },
+         "metrics": {
+          "type": "boolean",
+          "description": "Autocomplete: give figures for each suggestion (default true). false returns the list only."
+         }
+        },
+        "example": {
+         "q": "protein powder",
+         "country": "US",
+         "suggestions": "5"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          },
+          "nextCursor": {
+           "type": "string",
+           "description": "There is more: call again with cursor=<nextCursor> for the next page."
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "keyword": "coffee maker",
+           "type": "keyword",
+           "country": "US",
+           "location": "United States",
+           "searchVolume": 201000,
+           "competition": "HIGH",
+           "competitionIndex": 92,
+           "lowTopOfPageBid": 0.23,
+           "highTopOfPageBid": 1.51,
+           "currency": "USD",
+           "bingSearchVolume": 3619,
+           "searchIntent": "commercial",
+           "status": "ok"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}

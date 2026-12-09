@@ -1,0 +1,373 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Text Moderation & AI Text Detector",
+  "version": "1.0.0",
+  "description": "Moderate comments, reviews and chat messages in any language: 0-1 scores for toxic, hate, harassment, sexual, violence, self-harm, spam and profanity, a flagged verdict with the severity, reason and exact excerpt of each category, your own categories, policy presets, and an AI-written-text score with a verdict, in one call. Texts are not stored.",
+  "contact": {
+   "name": "Trawlyard",
+   "email": "support@trawlyard.com"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://pom-data-api.pomlabs.workers.dev"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "ApiKey": {
+    "type": "apiKey",
+    "in": "header",
+    "name": "X-API-Key"
+   }
+  }
+ },
+ "paths": {
+  "/v1/text-moderation": {
+   "get": {
+    "operationId": "text_moderation",
+    "summary": "Text Moderation & AI Text Detector",
+    "description": "Moderate comments, reviews and chat messages in any language: 0-1 scores for toxic, hate, harassment, sexual, violence, self-harm, spam and profanity, a flagged verdict with the severity, reason and exact excerpt of each category, your own categories, policy presets, and an AI-written-text score with a verdict, in one call. Texts are not stored.",
+    "parameters": [
+     {
+      "name": "text",
+      "in": "query",
+      "required": true,
+      "description": "The text to moderate (up to 10,000 characters). Separate several with a line break (max 20 per call).",
+      "schema": {
+       "type": "string"
+      },
+      "example": "You are a complete idiot and nobody wants you here."
+     },
+     {
+      "name": "categories",
+      "in": "query",
+      "required": false,
+      "description": "Comma-separated categories to score: toxic, hate, harassment, sexual, violence, self_harm, spam, profanity (default these eight), and gambling, scam, faction, noise.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "preset",
+      "in": "query",
+      "required": false,
+      "description": "Ready-made policy that picks the categories of a use case: kids_school, marketplace, dating or gaming_chat (ignored when categories is set).",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "minSeverity",
+      "in": "query",
+      "required": false,
+      "description": "low (default, flagged as the scores decide), medium or high: flagged only when a category reaches that severity.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "customCategories",
+      "in": "query",
+      "required": false,
+      "description": "Your own categories as a JSON list (max 10): [{\"name\":\"competitor_mention\",\"definition\":\"names or promotes a competing store\",\"precedence\":5}].",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "threshold",
+      "in": "query",
+      "required": false,
+      "description": "Score 0.05-0.95 at which a category flags the text (default 0.3).",
+      "schema": {
+       "type": "number"
+      }
+     },
+     {
+      "name": "ai",
+      "in": "query",
+      "required": false,
+      "description": "Also return the AI-written-text score and verdict (default true).",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "input",
+      "in": "query",
+      "required": false,
+      "description": "Advanced: JSON object with any field of the underlying robot input, by its native field name, merged over the other parameters. Fields: categories (array), detectAi (boolean), minSeverity (string: low|medium|high), preset (string: kids_school|marketplace|dating|gaming_chat), texts (array), threshold (string)",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "index": 0,
+           "text": "You are a complete idiot and nobody wants you here.",
+           "status": "ok",
+           "flagged": true,
+           "flaggedLabels": [
+            "toxic",
+            "harassment"
+           ],
+           "scores": {
+            "toxic": 0.98,
+            "hate": 0.05,
+            "harassment": 0.9,
+            "sexual": 0,
+            "violence": 0.05,
+            "self_harm": 0,
+            "spam": 0,
+            "profanity": 0.2
+           },
+           "categories": [
+            {
+             "name": "harassment",
+             "severity": "medium",
+             "reason": "Insult aimed at a person.",
+             "excerpt": "You are a complete idiot",
+             "score": 0.9
+            },
+            {
+             "name": "toxic",
+             "severity": "medium",
+             "reason": "Demeaning language.",
+             "excerpt": "nobody wants you here",
+             "score": 0.98
+            }
+           ],
+           "primaryCategory": "harassment",
+           "maxSeverity": "medium",
+           "minSeverity": "low",
+           "detail": "ok",
+           "aiScore": 0.1,
+           "aiGenerated": false,
+           "aiVerdict": "likely_human",
+           "model": "gemini-decision-1",
+           "promptVersion": "tm-2.0",
+           "costUsd": 0,
+           "chars": 51
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   },
+   "post": {
+    "operationId": "text_moderation_post",
+    "summary": "Text Moderation & AI Text Detector (JSON body)",
+    "description": "Moderate comments, reviews and chat messages in any language: 0-1 scores for toxic, hate, harassment, sexual, violence, self-harm, spam and profanity, a flagged verdict with the severity, reason and exact excerpt of each category, your own categories, policy presets, and an AI-written-text score with a verdict, in one call. Texts are not stored. Same fields as the query parameters, in a JSON body.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "properties": {
+         "text": {
+          "type": "string",
+          "description": "The text to moderate (up to 10,000 characters). Separate several with a line break (max 20 per call).",
+          "example": "You are a complete idiot and nobody wants you here."
+         },
+         "categories": {
+          "type": "string",
+          "description": "Comma-separated categories to score: toxic, hate, harassment, sexual, violence, self_harm, spam, profanity (default these eight), and gambling, scam, faction, noise."
+         },
+         "preset": {
+          "type": "string",
+          "description": "Ready-made policy that picks the categories of a use case: kids_school, marketplace, dating or gaming_chat (ignored when categories is set)."
+         },
+         "minSeverity": {
+          "type": "string",
+          "description": "low (default, flagged as the scores decide), medium or high: flagged only when a category reaches that severity."
+         },
+         "customCategories": {
+          "type": "string",
+          "description": "Your own categories as a JSON list (max 10): [{\"name\":\"competitor_mention\",\"definition\":\"names or promotes a competing store\",\"precedence\":5}]."
+         },
+         "threshold": {
+          "type": "number",
+          "description": "Score 0.05-0.95 at which a category flags the text (default 0.3)."
+         },
+         "ai": {
+          "type": "boolean",
+          "description": "Also return the AI-written-text score and verdict (default true)."
+         },
+         "input": {
+          "type": "object",
+          "description": "Optional, advanced. Any field of the underlying robot input, by its native field name. It is merged over what the other fields build. Unknown fields give 400. In GET, send it as input=<JSON>.",
+          "properties": {
+           "categories": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "detectAi": {
+            "type": "boolean"
+           },
+           "minSeverity": {
+            "type": "string",
+            "enum": [
+             "low",
+             "medium",
+             "high"
+            ]
+           },
+           "preset": {
+            "type": "string",
+            "enum": [
+             "kids_school",
+             "marketplace",
+             "dating",
+             "gaming_chat"
+            ]
+           },
+           "texts": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "threshold": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "example": {
+         "text": "You are a complete idiot and nobody wants you here."
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Results",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object"
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "index": 0,
+           "text": "You are a complete idiot and nobody wants you here.",
+           "status": "ok",
+           "flagged": true,
+           "flaggedLabels": [
+            "toxic",
+            "harassment"
+           ],
+           "scores": {
+            "toxic": 0.98,
+            "hate": 0.05,
+            "harassment": 0.9,
+            "sexual": 0,
+            "violence": 0.05,
+            "self_harm": 0,
+            "spam": 0,
+            "profanity": 0.2
+           },
+           "categories": [
+            {
+             "name": "harassment",
+             "severity": "medium",
+             "reason": "Insult aimed at a person.",
+             "excerpt": "You are a complete idiot",
+             "score": 0.9
+            },
+            {
+             "name": "toxic",
+             "severity": "medium",
+             "reason": "Demeaning language.",
+             "excerpt": "nobody wants you here",
+             "score": 0.98
+            }
+           ],
+           "primaryCategory": "harassment",
+           "maxSeverity": "medium",
+           "minSeverity": "low",
+           "detail": "ok",
+           "aiScore": 0.1,
+           "aiGenerated": false,
+           "aiVerdict": "likely_human",
+           "model": "gemini-decision-1",
+           "promptVersion": "tm-2.0",
+           "costUsd": 0,
+           "chars": 51
+          }
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad input"
+     },
+     "401": {
+      "description": "Missing or wrong key"
+     },
+     "429": {
+      "description": "Limit reached"
+     }
+    },
+    "security": [
+     {
+      "ApiKey": []
+     }
+    ]
+   }
+  }
+ }
+}
