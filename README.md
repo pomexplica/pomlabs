@@ -29,6 +29,8 @@ On claude.ai, connect the **Apify** connector (Settings, Connectors) and the ski
 | [`magalu-products`](skills/magalu-products/SKILL.md) | "Cheapest seller for this Magalu product" · "Which Magalu coupons lower my cart?" | Magalu (Brazil) | $0.0015 per product |
 | [`kabum-products`](skills/kabum-products/SKILL.md) | "Cheapest KaBuM listing for this SSD" · "Which KaBuM coupon lowers my cart?" | KaBuM (Brazil) | $0.0015 per product |
 | [`tiktok-shop-products`](skills/tiktok-shop-products/SKILL.md) | "Units sold and variants of this TikTok Shop product" · "Same TikTok Shop product for less" | TikTok Shop | $0.0018 per product |
+| [`cnpj-company-data`](skills/cnpj-company-data/SKILL.md) | "Restaurants opened in São Paulo this month, with phone" · "Look up these 200 CNPJs" · "Risk dossier for this CNPJ" | Receita Federal (Brazil) | $0.003 per company, $0.0009 per CNPJ looked up |
+| [`new-business-registrations`](skills/new-business-registrations/SKILL.md) | "LLCs registered in Connecticut this week, with e-mail" · "New software businesses in New Haven" | Connecticut business registry | $0.002 per business |
 | [`shein-products`](skills/shein-products/SKILL.md) | "Same Shein dress for less" · "Which Shein coupon lowers my cart?" | Shein | $0.0015 per product |
 | [`temu-products`](skills/temu-products/SKILL.md) | "Real Temu price after the item coupons" · "Total of my Temu cart with coupons" | Temu (Brazil) | $0.0025 per product |
 | [`casas-bahia-products`](skills/casas-bahia-products/SKILL.md) | "Which of Casas Bahia, Ponto or Extra sells this air fryer for less?" · "Cheapest store for each item in my cart" | Casas Bahia, Ponto, Extra (Brazil) | $0.0015 per product |
