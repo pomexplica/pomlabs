@@ -1,6 +1,6 @@
 ---
 name: creator-profile-stats
-description: Gets the public numbers of Instagram profiles as JSON - exact followers and posts count, bio, links, category, business address, the 12 latest posts with likes and comments, engagement rate - and, on request, related accounts, the About this account section (date joined, country) and the exact views of the latest Reels with the account's median, and the followers list and following list (who follows an account and who it follows, page by page with a cursor). Use when the user names an Instagram account or profile link and wants its follower count, posts, engagement rate, bio or links, similar accounts, when it was created or where it is based, how its Reels usually perform or which recent Reel beat the account's normal, wants a followers list or a following list (who follows them, who they follow), or wants to compare creators or vet an influencer. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no login to Instagram.
+description: Gets the public numbers of Instagram profiles as JSON - exact followers and posts count, bio, links, category, business address, the 12 latest posts with likes and comments, engagement rate - and, on request, related accounts, the About this account section (date joined, country) and the exact views of the latest Reels with the account's median, the followers list and following list (who follows an account and who it follows, page by page with a cursor), the public contact e-mail and phone, the live Stories, an account search by name or keyword, and any post or Reel by URL with its comments. Use when the user names an Instagram account or profile link and wants its follower count, posts, engagement rate, bio or links, similar accounts, when it was created or where it is based, how its Reels usually perform or which recent Reel beat the account's normal, wants a followers list or a following list (who follows them, who they follow), wants the e-mail or phone of a business or creator, the Stories an account has up now, to find accounts by a name or keyword, or the likes, views and comments of a post or Reel link, or wants to compare creators or vet an influencer. Runs on Apify with the user's own APIFY_TOKEN; pay per profile, no login to Instagram.
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ One Apify Actor by Trawlyard returns the public data of Instagram profiles. This
 | | |
 | --- | --- |
 | Actor | `pomlabs~instagram-profile-data` |
-| Price | $0.0025 per profile (latest posts, engagement and related accounts included); + $0.0063 with About this account; + $0.003 with Reels stats; + $0.0008 per account in the followers or following list |
+| Price | $0.0025 per profile, per search or per post (latest posts, engagement, related accounts, contact, live Stories and post comments included); + $0.0063 with About this account; + $0.003 with Reels stats; + $0.0008 per account in the followers or following list |
 | Auth | `Authorization: Bearer $APIFY_TOKEN` |
 | Typical time | 5 to 15 s per profile, several in parallel |
 
@@ -51,6 +51,24 @@ curl -sS -X POST \
 
 The response is a JSON array with one object per profile.
 
+## Contact, live Stories, account search and posts by URL
+
+All in the same Actor and at the profile price: `includeContact` adds `contact` (e-mail, phone, WhatsApp and address of the contact buttons, plus e-mails and phones written in the bio), `includeStories` adds `stories` (the live Stories, `maxStories` per profile), `searchQuery` returns one row with the accounts Instagram's own search shows for a name or keyword, and `postUrls` returns one row per post or Reel (`includeComments` adds its comments, `maxComments` per post). A search or posts can run without usernames: send `"usernames": []`.
+
+```bash
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"usernames":["nike"],"includeLatestPosts":false,"includeContact":true,"includeStories":true}'
+
+curl -sS -X POST \
+  "https://api.apify.com/v2/acts/pomlabs~instagram-profile-data/run-sync-get-dataset-items?timeout=280" \
+  -H "Authorization: Bearer $APIFY_TOKEN" -H "Content-Type: application/json" \
+  -d '{"usernames":[],"searchQuery":"coffee","postUrls":["https://www.instagram.com/p/DgqSvVqn29N/"],"includeComments":true,"maxComments":20}'
+```
+
+Rows of a search have `type: "search"`; rows of a post have `type: "post"` and `postType` (`reel`, `video`, `image` or `carousel`).
+
 ## Get the followers or following list
 
 Each call reads up to 2 pages of each list per profile (`maxFollowPages`): about 25 to 50 followers or up to 100 followed accounts. Several usernames can go in one call; a cursor continues one profile, so send it with a single username.
@@ -76,6 +94,11 @@ To read the next pages, send the same username again with the cursor from the la
 | `includeFollowers` | `true` adds `followersList`, the accounts that follow the profile. Charged per account listed |
 | `includeFollowing` | `true` adds `followingList`, the accounts the profile follows. Charged per account listed |
 | `maxFollowPages` | Pages of each list per call, 1 or 2 (default 2) |
+| `includeContact` | `true` adds `contact`: public e-mail, phone, WhatsApp and address, plus the ones written in the bio. Included in the profile price |
+| `includeStories`, `maxStories` | `true` adds `stories`, the live Stories (default 10 per profile). An empty list means no live Story now |
+| `searchQuery`, `searchLimit` | A name or keyword: one row with the accounts Instagram's search shows (default 30) |
+| `postUrls` | Post or Reel URLs or shortcodes: one row per post with caption, likes, comments count, views, date, owner, location, tagged users, every image or video of a carousel and the music |
+| `includeComments`, `maxComments` | With `postUrls`: the comments of each post (default 20) |
 | `followersCursor`, `followingCursor` | The `followersNextCursor` / `followingNextCursor` of your last result, to continue that profile's list (one username with it) |
 
 ## Output fields worth keeping
@@ -86,7 +109,9 @@ To read the next pages, send the same username again with the cursor from the la
 
 `postStats`: `avgLikes`, `medianLikes`, `avgComments`, `engagementRate` (percent of followers per post, pinned posts left out), `postsPerWeek`, `daysSinceLastPost`.
 
-`relatedProfiles` and `about` (`dateJoined`, `accountBasedIn`), when requested.
+`relatedProfiles` and `about` (`dateJoined`, `accountBasedIn`), `contact` and `stories`, when requested.
+
+Search rows: `users` (`id`, `username`, `fullName`, `isVerified`, `isPrivate`), plus matching `hashtags` and `places`. Post rows: `shortCode`, `postType`, `caption`, `timestamp`, `likesCount`, `commentsCount`, `viewsCount` (Reels and videos; listed in `unavailable` when Instagram no longer shows them), `owner`, `taggedUsers`, `coauthors`, `media` (every image or video, `carouselCount` for carousels), `music` and `comments` when requested.
 
 `followersList` and `followingList`, when requested: one object per account with `id`, `username`, `fullName`, `isPrivate`, `isVerified`, `profilePicUrl`, `profileUrl`. Next to each list: `followersHasMore` / `followingHasMore`, `followersNextCursor` / `followingNextCursor` (pass it back to continue) and `followersLimited: true` when Instagram returns only a rotating sample of about 50 for that profile (verified accounts).
 
@@ -116,7 +141,7 @@ To read the next pages, send the same username again with the cursor from the la
 
 ## Cost check before big batches
 
-Cost is `profiles x $0.0025`, plus $0.0063 per profile with About this account, $0.003 with Reels stats, and $0.0008 per account in a followers or following list (2 pages of 50 cost about $0.08). Above 500 profiles, or above 10,000 listed accounts, tell the user the estimate and wait for a yes.
+Cost is `(profiles + searches + posts) x $0.0025`, plus $0.0063 per profile with About this account, $0.003 with Reels stats, and $0.0008 per account in a followers or following list (2 pages of 50 cost about $0.08). Above 500 profiles, or above 10,000 listed accounts, tell the user the estimate and wait for a yes.
 
 ## Support, feedback and requests
 
