@@ -1,6 +1,6 @@
 ---
 name: ad-library
-description: "Gets the ads any advertiser runs on Google (Search, Display, YouTube, Shopping) from the Google Ads Transparency Center: ad id, format, first and last shown, days shown, preview, image and video links, ad copy, video transcripts, AI marketing analysis, political ad spend and a monitor for new, stopped or changed ads with webhook alerts. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, what they say, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
+description: "Every ad any advertiser runs on Google (Search, Display, YouTube, Shopping), read live, up to 800 ads per call: ad id, format, exact first and last shown time, days shown, preview, image and video links, ad copy, video transcripts, AI marketing analysis, political ad spend and a monitor for new, stopped or changed ads with webhook alerts. Search by domain, advertiser name or advertiser id, in any country. Use when the user asks what ads a competitor runs on Google, for how long, what they say, or wants creative inspiration or to see who advertises in a market. Runs on Apify with the user's own APIFY_TOKEN; pay per ad delivered."
 license: MIT
 ---
 
